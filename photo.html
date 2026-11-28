@@ -1,6 +1,5 @@
-<!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#34312F">
-<title>Фото в фирменной рамке</title>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#34312F"><title>Фото в фирменной рамке</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Раскладка: слева настройки, справа готовые кадры; на телефоне всё в одну колонку.
@@ -17,8 +16,7 @@
 :root[data-theme="dark"]{
   --bg:#141213;--card:#1E1B1C;--ink:#F1EDE8;--mute:#A9A3A0;--line:#38343A;
   --wine:#C9A56A;--wine-deep:#8A6B3A;--gold:#C9A56A;--on-wine:#1A1516;--ok:#7CC49A;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0}
+*{box-sizing:border-box}body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-body);padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1080px;margin:0 auto}
 .brand{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--wine)}
@@ -64,8 +62,7 @@ input[type=range]{width:100%;accent-color:var(--wine);min-height:32px}
 body[data-mode="slide"] .m-frame{display:none}
 body:not([data-mode="slide"]) .m-slide{display:none}
 </style>
-</head><body>
-<div class="wrap">
+</head><body><div class="wrap">
   <div class="brand">KalashnikovEstate · Сомелье недвижимости</div>
   <h1>Фото в фирменной рамке</h1>
   <p class="lead">Загрузите фото объекта, получите кадр с бордовой рамкой, логотипом и контактами. Вертикальные фото получают формат для сторис, горизонтальные для постов. Фото обрабатываются на вашем устройстве и никуда не отправляются.</p>
@@ -105,7 +102,6 @@ body:not([data-mode="slide"]) .m-slide{display:none}
       </div>
       <div class="m-frame">
       <div class="field"><label for="sty">Стиль рамки</label><select id="sty"><option value="wine">Бордо (классика)</option><option value="graph">Графит с бордовой линией</option><option value="glass">Стекло: фото под полосами</option><option value="light">Светлая, кремовая</option></select></div>
-      <div class="field"><div class="seg wrap"><button type="button" id="cg">Место для текста между двумя фото</button></div><label for="cgh" class="hint">Высота этого места (работает при раскладке «2 фото»)</label><input id="cgh" type="range" min="15" max="55" value="36"></div>
       <div class="field"><label for="lay">Раскладка кадра</label><select id="lay"><option value="1">Одно фото на кадр</option><option value="2">2 фото друг под другом</option><option value="3">3 фото друг под другом</option></select><span class="hint">Фото берутся по порядку: 1–3 в первый кадр, 4–6 во второй. Для 2–3 фото кадр всегда вертикальный.</span></div>
       <div class="field"><span class="lbl" id="l-fit">Как поместить фото</span>
         <div class="seg" id="fit" role="group" aria-labelledby="l-fit">
@@ -116,7 +112,8 @@ body:not([data-mode="slide"]) .m-slide{display:none}
       <div class="field"><span class="lbl">Защита от копирования</span>
         <div class="seg" id="wm" role="group" aria-label="Водяной знак"><button type="button" data-v="1" aria-pressed="true">Стеклянный знак по центру</button><button type="button" data-v="0" aria-pressed="false">Без знака</button></div>
         <div class="seg" id="pl" role="group" aria-label="Подложка"><button type="button" data-v="0" aria-pressed="true">Без плашки</button><button type="button" data-v="1" aria-pressed="false">С плашкой</button></div>
-        <label for="wmo" class="hint" id="wmoL">Прозрачность: чем правее, тем заметнее знак</label><input id="wmo" type="range" min="10" max="100" value="50"></div>
+        <label for="wmo" class="hint" id="wmoL">Прозрачность: чем правее, тем заметнее знак</label><input id="wmo" type="range" min="10" max="100" value="50">
+        <label for="wy" class="hint" id="wyL">Положение знака: выше ↔ ниже (поднимите, если закрывает лицо)</label><input id="wy" type="range" min="0" max="100" value="50"></div>
       <div class="field"><label for="ot">Заголовок на фото (по желанию)</label><input id="ot" type="text" maxlength="70" placeholder="Например: ЖК «Название»">
         <label for="od" class="lbl" style="margin-top:6px">Описание на фото</label><textarea id="od" maxlength="400" placeholder="Каждая строка отдельно. Строка с «-» в начале станет пунктом списка:
 - Сдача в 2027 году
@@ -128,11 +125,10 @@ body:not([data-mode="slide"]) .m-slide{display:none}
         <label for="os" class="hint">Размер текста</label><input id="os" type="range" min="60" max="220" value="100">
         <label for="ow" class="hint">Ширина текста</label><input id="ow" type="range" min="40" max="100" value="100"></div>
       <details class="grp"><summary>Цифры под заголовком (две колонки)</summary>
-        <span class="hint">Работают при раскладке «2 фото» с местом для текста между фото. Заполните одну или две колонки.</span>
         <div class="field"><label for="s1v">Колонка 1: цифра</label><input id="s1v" type="text" maxlength="24" placeholder="от 6,2 млн ₽"></div>
-        <div class="field"><label for="s1c">Колонка 1: подпись</label><input id="s1c" type="text" maxlength="30" placeholder="первый взнос"></div>
-        <div class="field"><label for="s2v">Колонка 2: цифра</label><input id="s2v" type="text" maxlength="24" placeholder="от 12 млн ₽"></div>
-        <div class="field"><label for="s2c">Колонка 2: подпись</label><input id="s2c" type="text" maxlength="30" placeholder="стоимость"></div>
+        <div class="field"><label for="s1c">Колонка 1: подпись</label><input id="s1c" type="text" maxlength="40" placeholder="цена за квартиру"></div>
+        <div class="field"><label for="s2v">Колонка 2: цифра</label><input id="s2v" type="text" maxlength="24" placeholder="2027"></div>
+        <div class="field"><label for="s2c">Колонка 2: подпись</label><input id="s2c" type="text" maxlength="40" placeholder="год сдачи"></div>
       </details>
       <details class="grp"><summary>Оформление текста на фото</summary>
         <div class="field"><label for="bx">Рамка вокруг текста</label><select id="bx"><option value="g">Мягкое затемнение</option><option value="d">Тёмная плашка</option><option value="gl">Стеклянная плашка</option><option value="c">Кремовая плашка (бордовый текст)</option><option value="b">Бордовая плашка</option><option value="f">Золотая рамка</option></select></div>
@@ -154,10 +150,6 @@ body:not([data-mode="slide"]) .m-slide{display:none}
       <details class="grp"><summary>Логотип и верхняя полоса</summary>
         <div class="field"><span class="lbl">Верхняя полоса</span><div class="seg" id="tb"><button type="button" data-v="true">Показывать</button><button type="button" data-v="false">Скрыть</button></div><span class="hint">Когда полоса скрыта, логотип можно поставить в любое место фото.</span></div>
         <div class="field"><span class="lbl">Логотип без полосы</span><div class="seg" id="lg"><button type="button" data-v="true">Показывать</button><button type="button" data-v="false">Скрыть</button></div></div>
-        <div class="field"><span class="lbl">Быстро поставить</span><div class="seg wrap" id="lc"><button type="button" data-v="tl">&#8598; слева</button><button type="button" data-v="tc">&#8593; центр</button><button type="button" data-v="tr">&#8599; справа</button><button type="button" data-v="bl">&#8601; слева</button><button type="button" data-v="bc">&#8595; центр</button><button type="button" data-v="br">&#8600; справа</button></div></div>
-        <div class="field"><label for="lx">Логотип: влево ↔ вправо</label><input id="lx" type="range" min="0" max="100" value="0"></div>
-        <div class="field"><label for="ly">Логотип: выше ↔ ниже</label><input id="ly" type="range" min="0" max="100" value="0"></div>
-        <div class="field"><label for="ls">Логотип: размер</label><input id="ls" type="range" min="50" max="180" value="100"></div>
       </details>
       <details class="grp"><summary>Метка, QR-код, украшения</summary>
         <div class="field"><label for="lb">Метка-ярлык (по желанию)</label><input id="lb" type="text" maxlength="28" placeholder="Например: Выбор сомелье, Новинка, 11 млн ₽"></div>
@@ -1810,7 +1802,7 @@ var qrcode = function() {
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var KEY='ke-photo-frame',st={tb:true,lg:true,lx:0,ly:0,ls:100,cg:true,cgh:36,s1v:'',s1c:'',s2v:'',s2c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'auto',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
+  var KEY='ke-photo-frame',st={tb:true,lg:true,wy:50,s1v:'',s1c:'',s2v:'',s2c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'auto',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(st,s)}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
   var items=[],frames=[],timer=0,gen=0;
@@ -1882,8 +1874,6 @@ var qrcode = function() {
     if(!fo){ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}else if(st.sty!=='glass'){ctx.fillStyle=g;ctx.fillRect(0,0,W,topH);ctx.fillRect(0,H-botH,W,botH)}
     // фото
     var rx=0,ry=topH,rw=W,rh=H-topH-botH,gl=st.sty==='glass',fy=gl?0:ry,fh=gl?H:rh;
-    var cgOn=!fo&&fr.length===2&&st.lay==='2'&&st.cg!==false,cgY=0,cgH=0;
-    function hexA(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'}
     ctx.save();ctx.beginPath();ctx.rect(rx,fy,rw,fh);ctx.clip();
     function paintCell(im,iw,ih,cx,cy,cw,ch){
       ctx.save();ctx.beginPath();ctx.rect(cx,cy,cw,ch);ctx.clip();
@@ -1904,13 +1894,6 @@ var qrcode = function() {
     }
     if(!fo){
       if(fr.length<2)paintCell(it.img,it.w,it.h,rx,fy,rw,fh);
-      else if(cgOn){
-        var gmid=fy+fh/2,gH=fh*st.cgh/100,ov=gH*0.2,fd=gH*0.42;
-        paintCell(fr[0].img,fr[0].w,fr[0].h,rx,fy,rw,fh/2+ov);paintCell(fr[1].img,fr[1].w,fr[1].h,rx,gmid-ov,rw,fh/2+ov);
-        var bys=gmid-gH/2-fd,bye=gmid+gH/2+fd,bgg=ctx.createLinearGradient(0,bys,0,bye),bdk=(st.sty==='light'?P.bg[1]:P.bg[2]);
-        bgg.addColorStop(0,hexA(bdk,0));bgg.addColorStop(fd/(bye-bys),hexA(bdk,.94));bgg.addColorStop(1-fd/(bye-bys),hexA(bdk,.94));bgg.addColorStop(1,hexA(bdk,0));
-        ctx.fillStyle=bgg;ctx.fillRect(rx,bys,rw,bye-bys);cgY=gmid-gH/2;cgH=gH;
-      }
       else{var gn=fr.length,gp=Math.round(6*u),chh=(fh-gp*(gn-1))/gn;
         fr.forEach(function(q,i){paintCell(q.img,q.w,q.h,rx,fy+i*(chh+gp),rw,chh)});
         ctx.fillStyle=C.gold;for(var gi=1;gi<gn;gi++)ctx.fillRect(rx,fy+gi*(chh+gp)-gp,rw,gp)}
@@ -1920,7 +1903,7 @@ var qrcode = function() {
       ctx.font='700 '+wf+'px "Cormorant Garamond",Georgia,serif';
       wf=Math.floor(wf*Math.min(rw*0.8,1400*u)/ctx.measureText(txt).width);
       ctx.font='700 '+wf+'px "Cormorant Garamond",Georgia,serif';
-      var tw=ctx.measureText(txt).width,bw=tw+wf*0.9,bh=wf*1.7,bx=rx+(rw-bw)/2,by2=(cgOn?fy+(cgY-fy)/2-bh/2:ry+(rh-bh)/2),r=bh*0.18;
+      var tw=ctx.measureText(txt).width,bw=tw+wf*0.9,bh=wf*1.7,bx=rx+(rw-bw)/2,by2=ry+(rh-bh)*st.wy/100,r=bh*0.18;
       ctx.beginPath();ctx.moveTo(bx+r,by2);ctx.arcTo(bx+bw,by2,bx+bw,by2+bh,r);ctx.arcTo(bx+bw,by2+bh,bx,by2+bh,r);ctx.arcTo(bx,by2+bh,bx,by2,r);ctx.arcTo(bx,by2,bx+bw,by2,r);ctx.closePath();
       var gg=ctx.createLinearGradient(0,by2,0,by2+bh);gg.addColorStop(0,'rgba(255,255,255,'+(0.22*k+0.04)+')');gg.addColorStop(1,'rgba(255,255,255,'+(0.06*k+0.02)+')');
       if(st.pl){ctx.fillStyle=gg;ctx.fill();ctx.lineWidth=Math.max(2,2.5*u);ctx.strokeStyle='rgba(255,255,255,'+(0.5*k+0.08)+')';ctx.stroke();}
@@ -1951,7 +1934,8 @@ var qrcode = function() {
     };
     if(st.tfront!==false)drawMe();
     var ot=(st.ot||'').trim(),od=(st.od||'').trim();
-    if((ot||od)&&!cgOn){
+    var osts=[[st.s1v,st.s1c],[st.s2v,st.s2c]].filter(function(q){return (q[0]||'').trim()});
+    if(ot||od||osts.length){
       var olt=st.bx==='c',pd=44*u,ip=26*u,isG=st.bx==='g',sz=st.os/100;
       var mw=(rw-2*pd-(isG?0:2*ip))*st.ow/100,px=isG?pd:pd+ip;
       var tfs=Math.round(66*u*sz),dfs=Math.round(34*u*sz),gap=Math.round(18*u),acc=Math.round(34*u);
@@ -1964,14 +1948,14 @@ var qrcode = function() {
       if(ot){var ttk=tokens(st.tcp?ot.toUpperCase():ot);
         do{tl=rwrap(ctx,ttk,mw,tfn);if(tl.length>2)tfs-=3}while(tl.length>2&&tfs>28);
         if(tl.length>2)tl=tl.slice(0,2)}
-      var th=tl.length*tfs*1.1,ind=dfs*0.85;
-      if(od){var maxL=Math.max(1,Math.floor((rh*0.62-th-gap-acc-pd*2)/(dfs*1.38)));
+      var th=tl.length*tfs*1.1,ind=dfs*0.85,stH=osts.length?Math.round(dfs*3.3):0,tg1=th>0&&(stH||od)?gap:0;
+      if(od){var maxL=Math.max(1,Math.floor((rh*0.62-th-gap-stH-gap-acc-pd*2)/(dfs*1.38)));
         (st.dcp?od.toUpperCase():od).split(/\n+/).forEach(function(p){p=p.trim();if(!p)return;
           var bl=/^[-•]\s*/.test(p);p=p.replace(/^[-•]\s*/,'');var tk=tokens(p);if(bl)tk.unshift([{t:'•',h:false}]);
           rwrap(ctx,tk,mw-(bl?ind:0),dfn).forEach(function(l,i){l.ind=bl&&i>0;dl.push(l)})});
         if(dl.length>maxL){dl=dl.slice(0,maxL);var lt=dl[maxL-1].toks,lp=lt[lt.length-1];lp[lp.length-1].t+='…'}}
-      var maxLW=0;tl.concat(dl).forEach(function(l){maxLW=Math.max(maxLW,l.w+(l.ind?ind:0))});
-      var cH=acc+th+(ot&&od?gap:0)+dl.length*dfs*1.38,bh2=pd*2+cH,oy=st.oy,y0=ry+Math.max(0,rh-bh2)*oy/100,py=y0+pd;
+      var maxLW=0;tl.concat(dl).forEach(function(l){maxLW=Math.max(maxLW,l.w+(l.ind?ind:0))});if(stH)maxLW=Math.max(maxLW,osts.length>1?mw:mw*0.5);
+      var cH=acc+th+tg1+stH+(stH&&od?gap:0)+dl.length*dfs*1.38,bh2=pd*2+cH,oy=st.oy,y0=ry+Math.max(0,rh-bh2)*oy/100,py=y0+pd;
       if(isG){
         var ys=Math.max(ry,y0-pd*0.8),ye=Math.min(ry+rh,y0+bh2+pd*0.8),sg=ctx.createLinearGradient(0,ys,0,ye);
         if(y0+bh2>=ry+rh-2){sg.addColorStop(0,'rgba(24,6,12,0)');sg.addColorStop(.35,'rgba(24,6,12,.55)');sg.addColorStop(1,'rgba(24,6,12,.86)')}
@@ -1994,39 +1978,18 @@ var qrcode = function() {
       var cy2=py;ctx.fillStyle=olt?'#B08D57':C.gold;ctx.fillRect(px,cy2,Math.round(90*u),Math.round(4*u));cy2+=acc;
       if(isG||st.bx==='f'){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=10*u}
       tl.forEach(function(l,i){drawLine(ctx,l,px,cy2+tfs*0.85+i*tfs*1.1,tfn,tcol,thl,st.tg,u)});
-      cy2+=th+(ot&&od?gap:0);
-      dl.forEach(function(l,i){drawLine(ctx,l,px+(l.ind?ind:0),cy2+dfs*0.95+i*dfs*1.38,dfn,dcol,hcol,false,u)});
-      ctx.shadowColor='transparent';ctx.shadowBlur=0;
-    }
-    if(cgOn){
-      var bt=(st.ot||'').trim(),bd=(st.od||'').trim(),sts=[[st.s1v,st.s1c],[st.s2v,st.s2c]].filter(function(q){return (q[0]||'').trim()});
-      var blt=st.sty==='light',bcx=rx+rw/2,bmw=rw*0.9*st.ow/100,bsz=st.os/100;
-      var BS='"Cormorant Garamond",Georgia,serif',BN='Inter,system-ui,sans-serif',bfam=st.tf==='n'?BN:BS;
-      var bcol=blt?'#2A0F17':({w:'#FFFFFF',g:'#E3C084',b:'#E0587A'}[st.pt]||'#FFFFFF'),bhl=blt?'#8E1F3A':((st.pt==='g')?'#FFFFFF':'#E3C084');
-      var bts=Math.round(74*u*bsz),bds=Math.round(32*u*bsz),btl=[],bdl=[];
-      var bfn=function(){return '700 '+bts+'px '+bfam},bdf=function(h){return (h?'700 ':'500 ')+bds+'px '+BN};
-      ctx.textBaseline='alphabetic';ctx.textAlign='left';
-      var bgap=Math.round(24*u),bsh=sts.length?Math.round(118*u*Math.min(1.3,bsz)):0;
-      function bTitle(){btl=bt?rbal(ctx,tokens(st.tcp?bt.toUpperCase():bt),bmw,bfn):[]}
-      function bDesc(){bdl=[];if(bd)(st.dcp?bd.toUpperCase():bd).split(/\n+/).forEach(function(p){p=p.trim();if(p)rbal(ctx,tokens(p),bmw,bdf).forEach(function(l){bdl.push(l)})})}
-      function btot(){return btl.length*bts*1.08+(btl.length&&(bsh||bdl.length)?bgap:0)+bsh+(bsh&&bdl.length?bgap*0.6:0)+bdl.length*bds*1.4}
-      bTitle();bDesc();var bgd=0;
-      while(bgd++<40&&bts>28&&(btl.length>3||btot()>cgH*0.94)){bts-=3;bds=Math.max(20*u,bds-1);bTitle();bDesc()}
-      var by0=cgY+(cgH-btot())/2;
-      if(!blt){ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=8*u}
-      btl.forEach(function(l,i){drawLine(ctx,l,bcx-l.w/2,by0+bts*0.85+i*bts*1.08,bfn,bcol,bhl,st.tg,u)});
-      by0+=btl.length*bts*1.08+(btl.length&&(bsh||bdl.length)?bgap:0);
-      if(sts.length){
-        var cxs=sts.length===1?[bcx]:[rx+rw*0.27,rx+rw*0.73],vs=Math.round(64*u*Math.min(1.3,bsz)),cs=Math.round(30*u*Math.min(1.3,bsz));
-        ctx.textAlign='center';
-        sts.forEach(function(q,i){var v=(q[0]||'').trim(),c=(q[1]||'').trim(),vf=vs;
-          ctx.font='700 '+vf+'px '+BN;while(ctx.measureText(v).width>rw*0.42&&vf>20){vf-=2;ctx.font='700 '+vf+'px '+BN}
-          ctx.fillStyle=blt?'#6B1527':'#E3C084';ctx.fillText(v,cxs[i],by0+vs*0.8);
-          if(c){ctx.font='500 '+cs+'px '+BN;ctx.fillStyle=blt?'#4A4144':'rgba(255,255,255,.92)';ctx.fillText(c,cxs[i],by0+vs*0.8+cs*1.35)}});
-        if(sts.length===2){ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.strokeStyle=blt?'rgba(42,15,23,.3)':'rgba(255,255,255,.4)';ctx.lineWidth=Math.max(1.5,2*u);ctx.beginPath();ctx.moveTo(bcx,by0+4*u);ctx.lineTo(bcx,by0+bsh*0.95);ctx.stroke();if(!blt){ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=8*u}}
-        ctx.textAlign='left';by0+=bsh+(bdl.length?bgap*0.6:0);
+      cy2+=th+tg1;
+      if(stH){
+        var cwid=osts.length>1?mw/2:mw,svs=Math.round(dfs*1.75),scs=Math.round(dfs*0.85);
+        ctx.textAlign='left';
+        osts.forEach(function(q,i){var v=(q[0]||'').trim(),c=(q[1]||'').trim(),vf=svs,cx0=px+i*cwid+(i?dfs*0.7:0);
+          ctx.font='700 '+vf+'px '+SAN;while(ctx.measureText(v).width>cwid-dfs&&vf>18){vf-=2;ctx.font='700 '+vf+'px '+SAN}
+          ctx.fillStyle=hcol;ctx.fillText(v,cx0,cy2+svs*0.85);
+          if(c){ctx.font='500 '+scs+'px '+SAN;ctx.fillStyle=dcol;ctx.fillText(c,cx0,cy2+svs*0.85+scs*1.5,cwid-dfs)}});
+        if(osts.length>1){ctx.fillStyle=olt?'rgba(42,15,23,.3)':'rgba(255,255,255,.4)';ctx.fillRect(px+cwid-1*u,cy2+4*u,Math.max(1.5,2*u),stH*0.8)}
+        cy2+=stH+(od?gap:0);
       }
-      bdl.forEach(function(l,i){drawLine(ctx,l,bcx-l.w/2,by0+bds*0.95+i*bds*1.4,bdf,blt?'#4A4144':'rgba(255,255,255,.94)',bhl,false,u)});
+      dl.forEach(function(l,i){drawLine(ctx,l,px+(l.ind?ind:0),cy2+dfs*0.95+i*dfs*1.38,dfn,dcol,hcol,false,u)});
       ctx.shadowColor='transparent';ctx.shadowBlur=0;
     }
     if(st.tfront===false)drawMe();
@@ -2083,14 +2046,14 @@ var qrcode = function() {
       spaced(ctx,'СОМЕЛЬЕ НЕДВИЖИМОСТИ',W-padX,cy,3.2*u,'right');
     }
     }else if(st.lg!==false){
-      var lgs=u*st.ls/100,lgm=28*u,lgq=58*lgs;
+      var lgs=u,lgm=28*u,lgq=58*lgs;
       ctx.textBaseline='middle';ctx.textAlign='left';
       ctx.font='700 '+Math.round(38*lgs)+'px Inter,system-ui,sans-serif';
       var lgnw=0,lgt='KalashnikovEstate';for(var lgi=0;lgi<lgt.length;lgi++)lgnw+=ctx.measureText(lgt.charAt(lgi)).width+1.5*lgs;
       ctx.font='600 '+Math.round(19*lgs)+'px Inter,system-ui,sans-serif';
       var lgtg='СОМЕЛЬЕ НЕДВИЖИМОСТИ',lgtw=0;for(var lgj=0;lgj<lgtg.length;lgj++)lgtw+=ctx.measureText(lgtg.charAt(lgj)).width+3*lgs;
       var lgw=lgq+Math.max(lgnw,lgtw),lgh=76*lgs;
-      var lgx=rx+lgm+(rw-2*lgm-lgw)*st.lx/100,lgy=lgm+(H-botH-2*lgm-lgh)*st.ly/100;
+      var lgx=rx+lgm,lgy=lgm;
       ctx.save();ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=18*u;
       ctx.fillStyle=C.gold;ctx.font='700 '+Math.round(112*lgs)+'px "Cormorant Garamond",Georgia,serif';ctx.fillText('“',lgx,lgy+lgh*0.62);
       ctx.fillStyle='#FFFFFF';ctx.font='700 '+Math.round(38*lgs)+'px Inter,system-ui,sans-serif';spaced(ctx,lgt,lgx+lgq,lgy+lgh*0.3,1.5*lgs,'left');
@@ -2267,10 +2230,12 @@ var qrcode = function() {
   $('focus').value=st.focus;$('focus').addEventListener('input',function(){st.focus=+this.value;save();sched()});
   $('cap').value=st.cap;$('cap').addEventListener('input',function(){st.cap=this.value;save();sched()});
   $('con').value=st.con;$('con').addEventListener('input',function(){st.con=this.value;save();sched()});
-  function setWm(v){st.wm=v;$('wm').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='1')===v))});$('wmo').hidden=$('wmoL').hidden=$('pl').hidden=!v}
+  function setWm(v){st.wm=v;$('wm').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='1')===v))});$('wmo').hidden=$('wmoL').hidden=$('wy').hidden=$('wyL').hidden=$('pl').hidden=!v}
   function setPl(v){st.pl=v;$('pl').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='1')===v))})}
   setPl(st.pl);$('pl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setPl(b.dataset.v==='1');save();sched()});
   setWm(st.wm);$('wm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setWm(b.dataset.v==='1');save();sched()});
+  ['s1v','s1c','s2v','s2c'].forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
+  $('wy').value=st.wy;$('wy').addEventListener('input',function(){st.wy=+this.value;save();sched()});
   $('wmo').value=st.wmo;$('wmo').addEventListener('input',function(){st.wmo=+this.value;save();sched()});
   $('ot').value=st.ot;$('ot').addEventListener('input',function(){st.ot=this.value;save();sched()});
   $('od').value=st.od;$('od').addEventListener('input',function(){st.od=this.value;save();sched()});
@@ -2308,13 +2273,7 @@ var qrcode = function() {
   var POS={sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100};
   Object.keys(POS).forEach(function(id){$(id).value=st[id];$(id).addEventListener('input',function(){st[id]=+this.value;save();sched()})});
   $('posR').addEventListener('click',function(){Object.keys(POS).forEach(function(id){st[id]=POS[id];$(id).value=POS[id]});save();sched()});
-  togBind('cg','cg');
-  $('cgh').value=st.cgh;$('cgh').addEventListener('input',function(){st.cgh=+this.value;save();sched()});
-  ['s1v','s1c','s2v','s2c'].forEach(function(id){$(id).value=st[id];$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
   segBind('tb','tb',function(v){return v==='true'});segBind('lg','lg',function(v){return v==='true'});
-  var LC={tl:[0,0],tc:[50,0],tr:[100,0],bl:[0,100],bc:[50,100],br:[100,100]};
-  $('lc').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=LC[b.dataset.v];st.lx=p[0];st.ly=p[1];$('lx').value=st.lx;$('ly').value=st.ly;save();sched()});
-  ['lx','ly','ls'].forEach(function(id){$(id).value=st[id];$(id).addEventListener('input',function(){st[id]=+this.value;save();sched()})});
   $('lay').value=st.lay;$('lay').addEventListener('change',function(){st.lay=this.value;save();sched()});
   togBind('tfront','tfront');togBind('bd','bd');
   $('lb').value=st.lb;$('lb').addEventListener('input',function(){st.lb=this.value;save();sched()});
