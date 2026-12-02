@@ -1,4 +1,11 @@
-<title>Расчёт от сомелье</title>
+<!doctype html>
+<!--
+  © 2026 Калашников Николай Анатольевич · KalashnikovEstate · Сомелье недвижимости. Все права защищены.
+  Дизайн, тексты, структура расчётов и исходный код являются объектом авторского права (ст. 1259 ГК РФ).
+  Копирование, воспроизведение и использование без письменного разрешения автора запрещены. Связь: +7 913 001 90 41.
+-->
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Расчёт от сомелье</title>
 <!-- seo:start -->
 <meta name="description" content="Платёж, взнос и лимиты семейной ипотеки и ипотеки застройщика за минуту. Николай Калашников, KalashnikovEstate, Новосибирск.">
 <meta name="theme-color" content="#6B1527">
@@ -7,22 +14,22 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="Расчёт от сомелье · ипотечный калькулятор">
 <meta property="og:description" content="Платёж, взнос и лимиты семейной ипотеки и ипотеки застройщика за минуту. Николай Калашников, KalashnikovEstate, Новосибирск.">
-<meta property="og:image" content="https://nikolaykalashnikov.github.io/calc-ipoteka.KalashnikovEstate/og-image.jpg">
+<meta property="og:image" content="https://kalashnikovestate.ru/og-image.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Николай Калашников · Расчёт от сомелье">
-<meta property="og:url" content="https://nikolaykalashnikov.github.io/calc-ipoteka.KalashnikovEstate/">
-<link rel="canonical" href="https://nikolaykalashnikov.github.io/calc-ipoteka.KalashnikovEstate/">
+<meta property="og:url" content="https://kalashnikovestate.ru/">
+<link rel="canonical" href="https://kalashnikovestate.ru/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Расчёт от сомелье · ипотечный калькулятор">
 <meta name="twitter:description" content="Платёж, взнос и лимиты семейной ипотеки и ипотеки застройщика за минуту. Николай Калашников, KalashnikovEstate, Новосибирск.">
-<meta name="twitter:image" content="https://nikolaykalashnikov.github.io/calc-ipoteka.KalashnikovEstate/og-image.jpg">
+<meta name="twitter:image" content="https://kalashnikovestate.ru/og-image.jpg">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <!-- seo:end -->
-<meta name="claude:viewport-fit-sides" content="cover">
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Concept: wine-cellar ledger on a phone — burgundy header band, cream paper, gold input fields, a sticky payment bar at the bottom. */
@@ -196,6 +203,10 @@ details.card>.row2{display:grid}
 .ovt{font-size:11.5px;table-layout:fixed}.ovt td,.ovt th{padding-left:4px;padding-right:0}.ovt td:first-child,.ovt th:first-child{padding-left:0;padding-right:6px;width:31%}.ovt td{white-space:nowrap;letter-spacing:-.2px}.ovt th{font-size:11px;line-height:1.2;vertical-align:bottom}
 @media(max-width:400px){.seg button{font-size:13px;padding:6px 2px}}
 
+.modeseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modeseg button{padding:12px 8px;line-height:1.25}
+.mhint{margin-top:10px;padding:11px 12px;border-radius:10px;background:var(--card2,rgba(0,0,0,.04));font-size:13.5px;line-height:1.5}.mhint b{display:block;margin-bottom:3px}.mhint ol{margin:4px 0 0;padding-left:18px}
+#cMore .card{box-shadow:none;margin-top:10px;border:1px solid var(--line)}
+.nm{display:inline;padding:1px 7px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-weight:700}.nm.my{background:rgba(217,180,90,.30);box-shadow:inset 0 0 0 1px rgba(217,180,90,.55)}.nm.bt{background:var(--ok-bg);box-shadow:inset 0 0 0 1px var(--ok)}.nmleg{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px}
 .bs{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px}
 .bs.best{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}.bs.no{opacity:.88}
 .bs .bsh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.bs h3{margin:0;font-size:15px;line-height:1.3}
@@ -207,8 +218,41 @@ details.card>summary>.sv{max-width:46%;white-space:nowrap;overflow:hidden;text-o
 .trprev{border:1px dashed var(--line);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--muted)}.trprev b{color:var(--ink)}
 details.sub{border:1px dashed var(--line);border-radius:10px;padding:10px 12px}details.sub>summary{cursor:pointer;font-weight:700;font-size:14px}
 details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:column;gap:6px}.kr,.krh{display:grid;grid-template-columns:76px minmax(0,1fr) 92px 38px;gap:6px;align-items:center}.krh{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:uppercase}.kr input,.kr select{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 8px;background:var(--card,#fff);color:var(--ink)}.kr input:disabled{color:var(--muted);background:transparent}.kx{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}.kpw{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px}.kpw select{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:9px 8px;background:var(--card,#fff);color:var(--ink)}details.sub>summary>span:first-child{white-space:nowrap;letter-spacing:.04em}.uw{position:relative;display:block}.uw::after{content:attr(data-u);position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:700;font-size:14px;pointer-events:none}.uw>input{padding-right:46px!important}.svk{font-size:12px;font-weight:700;color:var(--ink);margin-left:8px}details.sub>summary{display:flex;justify-content:space-between;gap:8px}.bgrp{font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+
+
+
+body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.quick #cCmp,body.quick #cTax,body.quick #afterCard{display:none!important}
 </style>
 
+<style id="gateHide">body>*:not(#gate):not(script):not(style){display:none!important}</style>
+<style>
+#gate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#78192D,#560E20);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#gate .gb{width:100%;max-width:340px;background:#fff;border-radius:18px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#gate small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6B1527;font-weight:700}
+#gate h1{font:700 24px Georgia,serif;color:#2A0F17;margin:8px 0 6px}
+#gate p{margin:0 0 14px;font-size:14px;color:#6F5A5E}
+#gate input{width:100%;box-sizing:border-box;font-size:18px;text-align:center;letter-spacing:.12em;padding:12px;border:1.5px solid #D9CBBE;border-radius:12px;outline:none}
+#gate input:focus{border-color:#6B1527;box-shadow:0 0 0 3px rgba(107,21,39,.18)}
+#gate button{width:100%;margin-top:12px;min-height:46px;border:0;border-radius:12px;background:#6B1527;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#gate .er{min-height:18px;margin-top:8px;font-size:13px;color:#b3261e}
+</style>
+<div id="gate" role="dialog" aria-modal="true" aria-label="Вход"><form class="gb" id="gateF" autocomplete="off"><small>KalashnikovEstate</small><h1>Расчёт от сомелье</h1><p>Рабочий калькулятор. Введите пароль.</p><input id="gateP" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Пароль" aria-label="Пароль"><button type="submit">Войти</button><div class="er" id="gateE" role="alert"></div><p style="margin:10px 0 0;font-size:12px">Клиентский отчёт открывается по вашей ссылке без пароля.</p></form></div>
+<script>
+(function(){
+  var SHA='be52ed705e596782b098910627cabaeaa022e27e9b1e437918d9071544842d69',FNV='c3df5d73',KEY='ke-auth',DAYS=1;
+  function fnv(s){var h=0x811c9dc5;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return ('00000000'+h.toString(16)).slice(-8)}
+  function ok(){try{var t=+localStorage.getItem(KEY);return t&&Date.now()-t<DAYS*864e5}catch(e){return false}}
+  function open(rem){var g=document.getElementById('gate'),s=document.getElementById('gateHide');if(g)g.remove();if(s)s.remove();if(rem){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}window.dispatchEvent(new Event('resize'))}
+  if(ok()){open(false);return}
+  var f=document.getElementById('gateF'),p=document.getElementById('gateP'),e=document.getElementById('gateE');
+  setTimeout(function(){try{p.focus()}catch(_){}},50);
+  async function check(v){var s='ke|'+v;
+    if(window.crypto&&crypto.subtle&&window.TextEncoder){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')===SHA}catch(_){}}
+    return fnv(s)===FNV}
+  f.addEventListener('submit',async function(ev){ev.preventDefault();var v=p.value.trim();if(!v)return;
+    if(await check(v)){open(true)}else{e.textContent='Неверный пароль';p.value='';p.focus()}});
+})();
+</script>
 <header class="band"><div class="inner"><div class="q" aria-hidden="true">“</div>
   <div class="brand">KalashnikovEstate · Сомелье недвижимости</div>
   <div class="qs" aria-hidden="true">“</div>
@@ -227,20 +271,29 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
 
   <div id="statuses" style="display:flex;flex-direction:column;gap:8px"></div>
 
-  <section class="card" aria-labelledby="h-prog">
+  <div class="card qm" id="qmWrap" style="padding:12px 16px"><div class="seg" id="qmode" role="group" aria-label="Режим экрана"><button type="button" data-v="q" aria-pressed="true">Быстрый расчёт</button><button type="button" data-v="f" aria-pressed="false">Все блоки</button></div><span class="hint" id="qmHint">Показаны только главные поля. Сравнения, сроки, налоговый вычет, рассрочки и траншевая ипотека спрятаны: нажмите «Все блоки».</span></div>
+  <section class="card" id="modeCard" aria-labelledby="h-mode" hidden style="display:none">
+    <h2 id="h-mode">Как клиент покупает</h2>
+    <div class="seg modeseg" id="pmode" role="group" aria-labelledby="h-mode"></div>
+    <div class="mhint" id="pmodeHint"></div>
+  </section>
+
+  <section class="card" id="progCard" aria-labelledby="h-prog">
     <h2 id="h-prog">Программа</h2>
     <div class="seg" id="prog" role="group" aria-labelledby="h-prog"></div>
     <span class="hint" id="progHint"></span>
   </section>
 
   <section class="card" id="mktCard" aria-labelledby="h-mkt" hidden>
-    <h2 id="h-mkt">Ставка застройщика</h2>
+    <h2 id="h-mkt">Рыночная ипотека</h2>
     <div class="row2">
-      <div class="field"><label for="mrate">Субсидированная ставка, %</label><input type="text" id="mrate" inputmode="decimal"></div>
-      <div class="field"><label for="myrs">Действует, лет</label><input type="text" id="myrs" inputmode="numeric"></div>
+      <div class="field"><label for="mrate">Ставка первые годы, %</label><input type="text" id="mrate" inputmode="decimal"></div>
+      <div class="field"><label for="myrs">Льготный период, лет</label><input type="text" id="myrs" inputmode="numeric"></div>
     </div>
-    <div class="field"><label for="mafter">Ставка после субсидии, %</label><input type="text" id="mafter" inputmode="decimal">
-      <span class="hint">Подходит любому заёмщику, дети не нужны. Лимита кредита нет. Если субсидия на весь срок, поставьте срок субсидии равным сроку кредита. Ставку после субсидии уточните у застройщика и банка.</span></div>
+    <div class="field"><label for="mpay">Или платёж первые годы, ₽/мес</label><input type="text" id="mpay" inputmode="numeric" placeholder="вместо ставки">
+      <span class="hint">Если застройщик фиксирует платёж (например, 10 000 ₽ два года), впишите его: тогда ставка первых лет не нужна. Платёж долг не гасит.</span></div>
+    <div class="field"><label for="mafter">Ставка после этого срока (рыночная), %</label><input type="text" id="mafter" inputmode="decimal">
+      <span class="hint">Подходит любому заёмщику, дети не нужны. Лимита кредита нет. Если ставка застройщика на весь срок, поставьте его равным сроку кредита. Ставку после него уточните у застройщика и банка.</span></div>
   </section>
 
   <section class="card" id="izCard" aria-labelledby="h-iz" hidden>
@@ -320,6 +373,8 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
     <span class="hint">Рыночная ставка для примера: средняя по новостройкам без субсидий на 5.11.2026 около 18,8 % (ключевая ставка ЦБ 14 %). Обновляйте под день расчёта. Аренду можно не вводить.</span>
     <div id="vzCmp"></div></details>
 
+    <details class="card" id="cMore"><summary><span>Другие способы для сравнения</span></summary>
+<span class="hint">Необязательно. Что здесь заполнено, появится в сравнении «Способы покупки» и в отчёте клиенту. Блок «Кэшбэк застройщика»: сравнение «по прайсу» и «с завышением».</span>
     <details class="card" id="cDev"><summary><span>Условия застройщика</span></summary>
 <span class="hint">Скидки и субсидированная ставка. Пустое поле — условие не применяется.</span>
 <div class="bgrp">Скидки, %</div>
@@ -329,9 +384,6 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
       <div class="bgrp">Ипотека от застройщика со своей ставкой</div>
 <div class="row2"><div class="field"><label for="brr">Ставка, %</label><input type="text" id="brr" inputmode="decimal" autocomplete="off"></div><div class="field"><label for="brl">Лимит кредита, ₽ (если есть)</label><input type="text" id="brl" inputmode="decimal" autocomplete="off"></div></div><div class="field"><label for="bpr">Цена, ₽ (с ремонтом, если он входит)</label><input type="text" id="bpr" inputmode="decimal" autocomplete="off"></div>
       <div class="hint">Для ставки «для всех» с лимитом (например, 10 % до 6 млн ₽) заполните ставку, лимит и цену. Всё, что выше лимита, станет взносом.</div>
-      <div class="bgrp">Ипотека со сниженным платежом на первые месяцы</div>
-<div class="row2"><div class="field"><label for="hm">Льготный период, мес</label><input type="text" id="hm" inputmode="decimal" autocomplete="off"></div><div class="field"><label for="hp">Платёж в этот период, ₽/мес</label><input type="text" id="hp" inputmode="decimal" autocomplete="off"></div></div><div class="row2"><div class="field"><label for="hr">Или ставка в этот период, %</label><input type="text" id="hr" inputmode="decimal" autocomplete="off"></div><div class="field"><label for="hq">Ставка после периода, %</label><input type="text" id="hq" inputmode="decimal" autocomplete="off"></div></div><div class="field"><label for="hpr">Цена, ₽</label><input type="text" id="hpr" inputmode="decimal" autocomplete="off"></div>
-      <div class="hint">Например: два года платёж 10 000 ₽, потом ставка 20 %. Заполните либо «Платёж», либо «Ставку» на период. Если «Ставка после периода» пуста, берётся рыночная из сравнения ниже. Платёж в ₽ не уменьшает долг (разницу покрывает застройщик).</div>
       <div class="hint">Рыночная ставка и аренда берутся из блока «Сравнение с рыночной ипотекой» ниже.</div>
       </details>
 
@@ -359,6 +411,7 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
       <div class="stp"><span class="sn">5</span><div class="sb"><div class="st">Транш 3 — последний (если есть)</div><div class="field"><label for="bt3m">Через сколько месяцев</label><input type="text" id="bt3m" inputmode="decimal" autocomplete="off" placeholder="мес."></div><div class="hint">Сумма — весь остаток кредита, считается сама. Если траншей два — оставьте пустым.</div></div></div>
       <div class="trprev" id="trPrev"></div>
       </details>
+    </details>
 
 <details class="card" id="cBuy"><summary><span id="h-buy">Способы покупки: сравнение</span><span class="sv" id="svBuy"></span></summary>
 <span class="hint">Считается по данным выше: цена, ваши средства, дети, срок. Условия — в блоках «Условия застройщика», «Рассрочки» и «Траншевая ипотека». Пустая схема не считается.</span>
@@ -379,14 +432,16 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
   </details>
 
   <details class="card" id="cOver">
-    <summary>Завышение цены застройщиком (для вас)</summary>
-    <span class="hint">Во сколько клиенту обходится «взнос от застройщика»: цену в договоре поднимают, часть взноса закрывает рост цены, кредит и платёж растут. В отчёт клиенту этот блок не попадает.</span>
-    <div class="field"><label for="ovOwn">Свои деньги клиента на взнос, ₽</label><input type="text" id="ovOwn" inputmode="numeric"></div>
-    <div class="field"><span class="lbl" id="l-ov">Как завышают цену</span><div class="seg" id="ovMode" role="group" aria-labelledby="l-ov"></div></div>
+    <summary>Кэшбэк застройщика (завышение цены)</summary>
+    <span class="hint">Кэшбэк и завышение цены это одно и то же: застройщик поднимает цену в договоре (ДДУ), а недостающую часть взноса закрывает кэшбэком. Кредит и платёж при этом растут. Здесь видно, во сколько это обходится клиенту. Если у застройщика есть свой калькулятор кэшбэка, выберите «по цене ДДУ» и впишите цену ДДУ из него. В отчёт клиенту этот блок не попадает.</span>
+    <div class="field"><span class="lbl" id="l-ovs">Что платит клиент</span><div class="seg" id="ovScen" role="group" aria-labelledby="l-ovs"></div></div>
+    <div class="field" id="ovOwnF"><label for="ovOwn">Сколько клиент реально вносит в ПВ, ₽</label><input type="text" id="ovOwn" inputmode="numeric" placeholder="пусто: все свои средства из «Взнос и срок»"><span class="hint">Если клиент хочет оставить часть денег себе (например, на ремонт), впишите только ту сумму, которую он вносит в ПВ. Остальное застройщик «показывает» кэшбэком.</span></div>
+    <div class="field"><span class="lbl" id="l-ov">Как задано завышение</span><div class="seg" id="ovMode" role="group" aria-labelledby="l-ov"></div></div>
     <div class="row2">
-      <div class="field"><label for="ovPct">Завышение, % от цены</label><input type="text" id="ovPct" inputmode="decimal"></div>
+      <div class="field"><label for="ovPct">Завышение цены (коэффициент), %</label><input type="text" id="ovPct" inputmode="decimal"></div>
       <div class="field"><label for="ovRub">Завышение, ₽</label><input type="text" id="ovRub" inputmode="numeric"></div>
     </div>
+    <div class="field"><label for="ovDdu">Цена по ДДУ из калькулятора застройщика, ₽</label><input type="text" id="ovDdu" inputmode="numeric" placeholder="для режима «по цене ДДУ»"></div>
     <div id="vzOver"></div>
   </details>
 
@@ -401,7 +456,7 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
   <section class="card" id="phSel" aria-labelledby="h-ph">
     <h2 id="h-ph">Что вывести в кадр для сторис</h2>
     <div class="field"><label for="phScheme">Для какой схемы делаем кадр</label><select id="phScheme" style="width:100%;min-height:46px;border-radius:8px;font:inherit;padding:0 10px"></select><span class="hint">Выберите ипотеку, рассрочку или траншевую: цифры подставятся по выбранной схеме. Если схема не заполнена, подскажу, где её настроить.</span></div>
-    <div class="field"><label for="phMode">Как показать цифры в кадре</label><select id="phMode" style="width:100%;min-height:46px;border-radius:8px;font:inherit;padding:0 10px"><option value="cols">Колонками по периодам (удобнее клиенту)</option><option value="flat">Отдельными цифрами</option></select></div>
+    <div class="field"><label for="phMode">Как показать цифры в кадре</label><select id="phMode" style="width:100%;min-height:46px;border-radius:8px;font:inherit;padding:0 10px"><option value="cols">Колонками по периодам</option><option value="flat">Отдельными цифрами</option></select></div>
     <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="phAll" type="button">Выбрать все</button><button class="btn ghost" id="phNone" type="button">Снять все</button></div>
     <div id="phList"></div>
     <span class="hint" id="phMsg">Отметьте любые значения (если какого-то нет в расчёте, оно пропускается), затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.</span>
@@ -418,6 +473,7 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
   <footer>
     <span>Расчёт предварительный и не является офертой банка. Ставка и платёж после 15 лет — оценка по вашему прогнозу ключевой ставки. Окончательные условия определяет банк.</span>
     <span>Калашников Николай Анатольевич · +7 913 001 90 41 · <a href="card.html" style="color:inherit">Об агенте и контакты</a></span>
+    <span>© 2026 Калашников Николай Анатольевич · KalashnikovEstate. Материалы и расчёты защищены авторским правом; копирование без разрешения запрещено.</span>
   </footer>
 </main>
 
@@ -429,7 +485,7 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
 <script>
 (function(){
 'use strict';
-var DEF={reg:'nsk',izlim:6000000,itmkt:'21',itl:9000000,itmax:18000000,inc:'',ins:'',ovOwn:0,ovMode:'в процентах',ovPct:'10',ovRub:0,tax:'Нет',cmp:'18,8',rent:'',cname:'',prog:'fam',mrate:'10',myrs:'3',mafter:'21',kids:2,half:'Нет',subsidy:'',price:11400000,ddu:'Да',area:'46',rub:24000,norm:'20,1',years:30,mat:728921.9,own:3775078.1,key:'14',bim:'12',bdd:'1',bhide:'',btpl:'',ke1:'cash',ke2:'cash',ke3:'cash',ke4:'cash'};
+var DEF={reg:'nsk',izlim:6000000,itmkt:'21',itl:9000000,itmax:18000000,inc:'',ins:'',ovOwn:0,pmode:'',ovScen:'part',ovMode:'авто',ovPct:'10',ovRub:0,ovDdu:'',tax:'Нет',cmp:'18,8',rent:'',cname:'',prog:'fam',mrate:'10',myrs:'3',mafter:'21',kids:2,half:'Нет',subsidy:'',price:11400000,ddu:'Да',area:'46',rub:24000,norm:'20,1',years:30,mat:728921.9,own:3775078.1,key:'14',bim:'12',bdd:'1',bhide:'',btpl:'',ke1:'cash',ke2:'cash',ke3:'cash',ke4:'cash'};
 var KEY='ke-calc-v1', S=Object.assign({},DEF);
 try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){S=Object.assign({},DEF,p);document.getElementById('sample').hidden=true;}}}catch(e){}
 
@@ -472,7 +528,9 @@ function core(S){
     if(it){lo=Math.min(L,IT_L);hi=Math.max(L-IT_L,0);plo=pm(eff/12,k,lo);phi=pm(itm/12,k,hi);f=plo+phi;tot=f*k}
     else{f=pm(eff/12,k,L);tot=f*k;
       if(mk){var sy=Math.min(Math.max(Math.round(num(S.myrs))||0,0),t);
-        if(sy>0&&sy<t){var rm=num(S.mafter)/100,b=ba(eff/12,k,sy*12,L),ap=pm(rm/12,k-sy*12,b);tot=f*sy*12+ap*(k-sy*12);a={bal:b,rate:rm,pay:ap,p:ap,k:sy*12,sy:sy,y:sy}}}
+        if(sy>0&&sy<t){var rm=num(S.mafter)/100,mp=num(S.mpay),b,ap;
+          if(mp>0){b=L;for(var jj=0;jj<sy*12;jj++){b=Math.max(b-Math.max(mp-b*rm/12,0),0)}f=mp}else b=ba(eff/12,k,sy*12,L);
+          ap=pm(rm/12,k-sy*12,b);tot=f*sy*12+ap*(k-sy*12);a={bal:b,rate:rm,pay:ap,p:ap,k:sy*12,sy:sy,y:sy}}}
       else if(step&&t>15){var ra=eff+0.04,rb=key+spread,rn=Math.min(ra,rb),b2=ba(eff/12,k,180,L),ap2=pm(rn/12,k-180,b2);tot=f*180+ap2*(k-180);a={bal:b2,rate:rn,pay:ap2,p:ap2,k:180,sy:15,y:15,ra:ra,rb:rb}}}
     return {f:f,a:a,tot:tot,lo:lo,hi:hi,plo:plo,phi:phi}
   }
@@ -489,29 +547,30 @@ function core(S){
     price:price,ddu:ddu,area:area,rpm:rpm,repairAll:repairAll,repair:repair,T:T,norm:norm,mat:mat,own:own,total:total,years:years,n:n,
     need:need,loan:loan,pay:cur.f,after:cur.a,tot:cur.tot,cur:cur,fixedWhole:fixedWhole,key:key,spread:spread,step:step,plan:plan,
     mrk:mrk,combo:combo,needShow:needShow,altNeed:altNeed,altPay:altPay,altL:altL,pvOk:total>=needShow-0.5,limOk:combo&&!it?loan>=0:(loan<=limit+0.5&&loan>=0),ins:num(S.ins),inc:num(S.inc),
-    name:mk?'Ипотека со ставкой застройщика':it?'ИТ-ипотека':iz?'Семейная ипотека · ИЖС':ms?'Семейная ипотека · Москва, СПб, МО, ЛО':'Семейная ипотека · Новосибирск и регионы'};
+    name:mk?'Рыночная ипотека':it?'ИТ-ипотека':iz?'Семейная ипотека · ИЖС':ms?'Семейная ипотека · Москва, СПб, МО, ЛО':'Семейная ипотека · Новосибирск и регионы'};
 }
 
 
 function seg(id,opts,get,set){var el=$(id);el.innerHTML='';opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o.t;b.dataset.v=o.v;
   b.addEventListener('click',function(){set(o.v);sync();calc();save()});el.appendChild(b)});
   el._get=get}
-function sync(){['prog','reg','kids','half','ddu','tax','ovMode','btpl','ke1','ke2','ke3','ke4'].forEach(function(id){var el=$(id);Array.prototype.forEach.call(el.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[id]))})})}
+function sync(){['prog','reg','kids','half','ddu','tax','ovMode','ovScen','btpl','ke1','ke2','ke3','ke4'].forEach(function(id){var el=$(id);Array.prototype.forEach.call(el.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.v)===String(S[id]))})})}
 function defYears(){var d=S.prog==='it'?15:(S.prog==='fam'&&S.reg==='izhs'?20:30);if([15,20,30].indexOf(Math.round(num(S.years)))>-1){S.years=d;fmtField('years')}}
-seg('prog',[{t:'Семейная',v:'fam'},{t:'ИТ-ипотека',v:'it'},{t:'Застройщик',v:'mkt'}],null,function(v){S.prog=v;defYears()});
+seg('prog',[{t:'Семейная',v:'fam'},{t:'ИТ-ипотека',v:'it'},{t:'Рыночная',v:'mkt'}],null,function(v){S.prog=v;defYears()});
 seg('reg',[{t:'Новосибирск',v:'nsk'},{t:'Москва, СПб',v:'msk'},{t:'ИЖС',v:'izhs'}],null,function(v){S.reg=v;defYears()});
-seg('ovMode',[{t:'в процентах',v:'в процентах'},{t:'в рублях',v:'в рублях'}],null,function(v){S.ovMode=v});
+seg('ovScen',[{t:'Свои деньги, остальное кэшбэк',v:'part'},{t:'Взнос 0, всё кэшбэк',v:'zero'},{t:'Всё платит клиент',v:'none'}],null,function(v){S.ovScen=v});
+seg('ovMode',[{t:'авто',v:'авто'},{t:'без завышения',v:'без завышения'},{t:'в процентах',v:'в процентах'},{t:'в рублях',v:'в рублях'},{t:'по цене ДДУ',v:'по цене ДДУ'}],null,function(v){S.ovMode=v});
 seg('kids',[1,2,3,4,5].map(function(n){return{t:String(n),v:n}}),null,function(v){S.kids=+v});
 seg('half',[{t:'Да',v:'Да'},{t:'Нет',v:'Нет'}],null,function(v){S.half=v});
 seg('tax',[{t:'Нет',v:'Нет'},{t:'Да',v:'Да'}],null,function(v){S.tax=v});
 seg('ddu',[{t:'Да, в ДДУ',v:'Да'},{t:'Нет, вторым договором',v:'Нет'}],null,function(v){S.ddu=v});
-var BKL=['kn1', 'kp1', 'ks1', 'kd1', 'ku1', 'ki1', 'kr1', 'kn2', 'kp2', 'ks2', 'kd2', 'ku2', 'ki2', 'kr2', 'kn3', 'kp3', 'ks3', 'kd3', 'ku3', 'ki3', 'kr3', 'kn4', 'kp4', 'ks4', 'kd4', 'ku4', 'ki4', 'kr4'].concat(['hm','hp','hr','hq','hpr','bapv','brl','bapv','bsub','bdis','bnos','bcash','bsvo','bi1pv','bi1d','bi2pv','bi2d','bim','bdpv','bdm','bdd','bsp','bsd','bs1m','bs1p','bs2m','bs2p','bs3m','bs3p','bsend','btr','btpv','bt1','bt2m','bt2','bt3m','bpr','brr','bpay']);
+var BKL=['kn1', 'kp1', 'ks1', 'kd1', 'ku1', 'ki1', 'kr1', 'kn2', 'kp2', 'ks2', 'kd2', 'ku2', 'ki2', 'kr2', 'kn3', 'kp3', 'ks3', 'kd3', 'ku3', 'ki3', 'kr3', 'kn4', 'kp4', 'ks4', 'kd4', 'ku4', 'ki4', 'kr4'].concat(['bapv','brl','bapv','bsub','bdis','bnos','bcash','bsvo','bi1pv','bi1d','bi2pv','bi2d','bim','bdpv','bdm','bdd','bsp','bsd','bs1m','bs1p','bs2m','bs2p','bs3m','bs3p','bsend','btr','btpv','bt1','bt2m','bt2','bt3m','bpr','brr','bpay']);
 var BSAMPLE={kn1:'20 % + по 20 % каждые 6 мес',kp1:'20%',ks1:'20%@6, 20%@12, 20%@18, rest@24',ke1:'cash',bdis:'',bnos:'7',bcash:'7',bsvo:'8',bsub:'',bim:'12',bi1pv:'70',bi1d:'5',bi2pv:'50',bi2d:'3',bdpv:'30',bdm:'34',bdd:'1',bsp:'30',bsd:'',bs1m:'6',bs1p:'10',bs2m:'12',bs2p:'20',bs3m:'18',bs3p:'10',bsend:'24',bpay:'',btr:'19,7',btpv:'20,1',bt1:'100000',bt2m:'9',bt2:'20',bt3m:'14',bpr:'',brr:'12,9'};
 var BTPL={classic:{bt1:'100000',bt2m:'9',bt2:'20',bt2u:'%',bt3m:'14'},two:{bt1:'20%',bt2m:'12',bt2:'',bt2u:'%',bt3m:''},big:{bt1:'10%',bt2m:'6',bt2:'10',bt2u:'%',bt3m:'18'}};
 seg('btpl',[{t:'Классика: 100 тыс → 20 % → остаток',v:'classic'},{t:'Два транша: 20 % → остаток',v:'two'},{t:'Большой последний',v:'big'}],null,function(v){S.btpl=v;Object.keys(BTPL[v]).forEach(function(k){S[k]=BTPL[v][k];fmtField(k)})});
 
 
-(function(){var UM={"hm": "мес", "hp": "₽", "hr": "%", "hq": "%", "hpr": "₽", "bapv": "%", "brl": "₽", "bsub": "%", "bdis": "%", "bnos": "%", "bcash": "%", "bsvo": "%", "bi1pv": "%", "bi1d": "%", "bi2pv": "%", "bi2d": "%", "bdpv": "%", "bdd": "%", "bsp": "%", "bsd": "%", "bs1p": "%", "bs2p": "%", "bs3p": "%", "btr": "%", "btpv": "%", "brr": "%", "cmp": "%", "mrate": "%", "mafter": "%", "subsidy": "%", "norm": "%", "key": "%", "itmkt": "%", "ovPct": "%", "kd1": "%", "kd2": "%", "kd3": "%", "kd4": "%", "ku1": "%", "ku2": "%", "ku3": "%", "ku4": "%", "ki1": "%", "ki2": "%", "ki3": "%", "ki4": "%", "kr1": "%", "kr2": "%", "kr3": "%", "kr4": "%", "price": "₽", "rub": "₽", "mat": "₽", "own": "₽", "rent": "₽", "izlim": "₽", "inc": "₽", "ins": "₽", "ovOwn": "₽", "ovRub": "₽", "itl": "₽", "itmax": "₽", "bpr": "₽", "bpay": "₽", "bim": "мес", "bdm": "мес", "bs1m": "мес", "bs2m": "мес", "bs3m": "мес", "bsend": "мес", "bt2m": "мес", "bt3m": "мес", "years": "лет", "area": "м²"};Object.keys(UM).forEach(function(id){var el=$(id);if(!el||el.type==='hidden')return;var w=document.createElement('span');w.className='uw';w.dataset.u=UM[id];el.parentNode.insertBefore(w,el);w.appendChild(el)})})();
+(function(){var UM={"ovDdu": "₽", "mpay": "₽", "bapv": "%", "brl": "₽", "bsub": "%", "bdis": "%", "bnos": "%", "bcash": "%", "bsvo": "%", "bi1pv": "%", "bi1d": "%", "bi2pv": "%", "bi2d": "%", "bdpv": "%", "bdd": "%", "bsp": "%", "bsd": "%", "bs1p": "%", "bs2p": "%", "bs3p": "%", "btr": "%", "btpv": "%", "brr": "%", "cmp": "%", "mrate": "%", "mafter": "%", "subsidy": "%", "norm": "%", "key": "%", "itmkt": "%", "ovPct": "%", "kd1": "%", "kd2": "%", "kd3": "%", "kd4": "%", "ku1": "%", "ku2": "%", "ku3": "%", "ku4": "%", "ki1": "%", "ki2": "%", "ki3": "%", "ki4": "%", "kr1": "%", "kr2": "%", "kr3": "%", "kr4": "%", "price": "₽", "rub": "₽", "mat": "₽", "own": "₽", "rent": "₽", "izlim": "₽", "inc": "₽", "ins": "₽", "ovOwn": "₽", "ovRub": "₽", "itl": "₽", "itmax": "₽", "bpr": "₽", "bpay": "₽", "bim": "мес", "bdm": "мес", "bs1m": "мес", "bs2m": "мес", "bs3m": "мес", "bsend": "мес", "bt2m": "мес", "bt3m": "мес", "years": "лет", "area": "м²"};Object.keys(UM).forEach(function(id){var el=$(id);if(!el||el.type==='hidden')return;var w=document.createElement('span');w.className='uw';w.dataset.u=UM[id];el.parentNode.insertBefore(w,el);w.appendChild(el)})})();
 function tui(){var t=String(S.bt1==null?'':S.bt1).trim();$('bt1a').value=t.replace('%','').trim().replace('.',',');$('bt1u').value=(/%$/.test(t)||!t)?'%':'₽';$('bt2u').value=S.bt2u==='₽'?'₽':'%'}
 function bt1set(){var a=$('bt1a').value.trim(),u=$('bt1u').value;S.bt1=a?(a+(u==='%'?'%':'')):'';$('bt1').value=S.bt1;calc();save()}
 $('bt1a').addEventListener('input',bt1set);$('bt1u').addEventListener('change',bt1set);
@@ -542,12 +601,35 @@ function kui(){if(typeof KR==='undefined'||!KR)KR={};[1,2,3,4].forEach(function(
   function kp(){var a=$('kpa'+n).value.trim(),u=$('kpu'+n).value;S['kp'+n]=a?(a+(u==='%'?'%':'')):'';$('kp'+n).value=S['kp'+n];calc();save()}
   $('kpa'+n).addEventListener('input',kp);$('kpu'+n).addEventListener('change',kp)});
 var _sync0=sync;sync=function(){_sync0();kui();tui()};
+/* === способ покупки (шаг 1) */
+var PM=[{t:'Семейная ипотека',v:'fam'},{t:'Рыночная ипотека',v:'mkt'},{t:'Рассрочка застройщика',v:'inst'}];
+var PMH={fam:'<b>Семейная ипотека</b>Заполните ниже по порядку: <ol><li>вид (семейная или ИТ) и регион;</li><li>дети, цена, свои деньги, срок.</li></ol>Результат сразу вверху и ниже.',
+ mkt:'<b>Рыночная ипотека</b>Ниже в блоке «Рыночная ипотека» введите: <ol><li>ставку первых лет (или платёж в ₽/мес, если застройщик его фиксирует);</li><li>сколько лет он действует;</li><li>ставку после. Пример: платёж 10 000 ₽, 2 года, потом 20 %.</li></ol>',
+ inst:'<b>Рассрочка застройщика</b>Откройте блок «Рассрочки» и заполните «Своя рассрочка 1»: взнос, платежи по месяцам и чем закрывается остаток (ипотекой или наличными). Для типовых условий возьмите «Быстрый старт».',};
+var _ovHome=null,_instHome=null;
+function pmodeVal(){return S.prog==='mkt'?'mkt':'fam'}
+function applyMode(){
+  var m=pmodeVal();
+  Array.prototype.forEach.call($('pmode').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.v===m))});
+  $('pmodeHint').innerHTML=PMH[m]||'';
+  
+  $('progCard').hidden=false;
+  var cI=$('cInst'),cO=$('cOver'),cM=$('cMore'),res=$('cRes');
+  if(!_ovHome)_ovHome=cO.nextSibling;
+  if(m==='inst'){if(cI.parentNode!==res.parentNode)res.parentNode.insertBefore(cI,res);cI.open=true}
+  else if(cI.parentNode!==cM){var tr=$('cTr');cM.insertBefore(cI,tr)}
+  if(cO.parentNode!==cM)cM.appendChild(cO);
+  var om=S.ovMode||'авто',os=S.ovScen||'part';[['ovPct','в процентах'],['ovRub','в рублях'],['ovDdu','по цене ДДУ']].forEach(function(x){var fe=$(x[0]).closest('.field');if(fe)fe.hidden=(om!==x[1])||os==='none'});var fo=$('ovOwnF');if(fo)fo.hidden=(os!=='part');var fm=$('ovMode').closest('.field');if(fm)fm.hidden=(os==='none')
+}
+seg('pmode',PM,null,function(v){S.pmode=v});
+var _sync1=sync;sync=function(){_sync1();applyMode()};
+
 $('bEx').addEventListener('click',function(){Object.keys(BSAMPLE).forEach(function(k){S[k]=BSAMPLE[k];fmtField(k)});S.btpl='classic';sync();calc();save()});
 $('bClr').addEventListener('click',function(){BKL.forEach(function(k){S[k]='';fmtField(k)});S.bim='12';S.bdd='1';S.bt2u='%';[1,2,3,4].forEach(function(n){S['ke'+n]='cash'});fmtField('bim');fmtField('bdd');S.btpl='';S.bhide='';sync();calc();save()});
 $('vzBuy').addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.bsx');if(!b)return;var id=b.dataset.id,a=String(S.bhide||'').split(',').filter(Boolean),i=a.indexOf(id);if(i<0)a.push(id);else a.splice(i,1);S.bhide=a.join(',');calc();save()});
 
 
-var TXT=['kn1', 'kp1', 'ks1', 'kn2', 'kp2', 'ks2', 'kn3', 'kp3', 'ks3', 'kn4', 'kp4', 'ks4'];var money=['price','rub','mat','own','years','rent','izlim','inc','ins','ovOwn','ovRub','itl','itmax','brl','hp','hpr'], dec=['hm','hr','hq','kd1', 'ku1', 'ki1', 'kr1', 'kd2', 'ku2', 'ki2', 'kr2', 'kd3', 'ku3', 'ki3', 'kr3', 'kd4', 'ku4', 'ki4', 'kr4'].concat(['bsub','bdis','bnos','bcash','bsvo','bi1pv','bi1d','bi2pv','bi2d','bim','bdpv','bdm','bdd','bsp','bsd','bs1m','bs1p','bs2m','bs2p','bs3m','bs3p','bsend','btr','btpv','bt1','bt2m','bt2','bt3m','bpr','brr','bpay','cmp','mrate','myrs','mafter','subsidy','area','norm','key','itmkt','ovPct']);
+var TXT=['kn1', 'kp1', 'ks1', 'kn2', 'kp2', 'ks2', 'kn3', 'kp3', 'ks3', 'kn4', 'kp4', 'ks4'];var money=['price','rub','mat','own','years','rent','izlim','inc','ins','ovOwn','ovRub','ovDdu','itl','itmax','brl','mpay'], dec=['kd1', 'ku1', 'ki1', 'kr1', 'kd2', 'ku2', 'ki2', 'kr2', 'kd3', 'ku3', 'ki3', 'kr3', 'kd4', 'ku4', 'ki4', 'kr4'].concat(['bsub','bdis','bnos','bcash','bsvo','bi1pv','bi1d','bi2pv','bi2d','bim','bdpv','bdm','bdd','bsp','bsd','bs1m','bs1p','bs2m','bs2p','bs3m','bs3p','bsend','btr','btpv','bt1','bt2m','bt2','bt3m','bpr','brr','bpay','cmp','mrate','myrs','mafter','subsidy','area','norm','key','itmkt','ovPct']);
 function fmtField(id){if(TXT.indexOf(id)>-1){$(id).value=String(S[id]==null?'':S[id]);return}var v=S[id];if(money.indexOf(id)>-1){$(id).value=(v===''||v==null)?'':nf.format(num(v))}else{$(id).value=String(v==null?'':v).replace('.',',')}}
 money.concat(dec,TXT).forEach(function(id){var el=$(id);fmtField(id);
   el.addEventListener('focus',function(){if(money.indexOf(id)>-1)el.value=String(num(el.value)||'').replace(/\s/g,'');el.select&&el.select()});
@@ -605,8 +687,8 @@ function buyCompare(S,M){
   // MAIN: выбранная программа вверху калькулятора (то, что в шапке отчёта), с полной раскладкой
   if(!M.noAlt&&M.loan>0&&M.pay>0){var aft=M.after,mkMain=M.mk;
     var rowsM=[['Цена для клиента',M.T],['Минимальный взнос по условиям',M.needShow],['Ваши средства',O],['Кредит (цена минус ваши средства)',M.loan],['Платёж в месяц',M.pay]];
-    if(aft)rowsM.push([mkMain?'Платёж после льготного периода':'Платёж после '+aft.y+' лет (оценка)',aft.pay]);
-    add({id:'MAIN',name:'Ваш расчёт: '+M.name,price:M.T,note:(mkMain&&num(S.mpay)>0&&aft)?'Платёж '+rub(num(S.mpay))+' в льготный период, затем ставка '+pct(aft.rate):'Ставка '+pct(M.eff),need:M.needShow,pay1:M.pay,pay2:aft?aft.pay:null,pay2n:aft?(mkMain?'после льготного периода':'после '+aft.y+' лет'):'',total:O+M.tot,ok:!!(M.pvOk&&M.limOk&&M.loan>=0),short:Math.max(M.needShow-O,0),rows:rowsM,limBad:!M.limOk,combo:M.cur&&M.cur.hi>0,loan:M.loan})}
+    if(aft)rowsM.push([mkMain?'Платёж после смены ставки':'Платёж после '+aft.y+' лет (оценка)',aft.pay]);
+    add({id:'MAIN',name:'Ваш расчёт: '+M.name,price:M.T,note:(mkMain&&num(S.mpay)>0&&aft)?'Платёж '+rub(num(S.mpay))+' первые годы, затем ставка '+pct(aft.rate):'Ставка '+pct(M.eff),need:M.needShow,pay1:M.pay,pay2:aft?aft.pay:null,pay2n:aft?(mkMain?'после льготного периода':'после '+aft.y+' лет'):'',total:O+M.tot,ok:!!(M.pvOk&&M.limOk&&M.loan>=0),short:Math.max(M.needShow-O,0),rows:rowsM,limBad:!M.limOk,combo:M.cur&&M.cur.hi>0,loan:M.loan})}
   // A: семейная с субсидией застройщика
   var bsub=num(S.bsub);
   if(M.fam&&bsub>0){var dA=pc_('bdis'),apvT=String(S.bapv==null?'':S.bapv).trim(),apvN=apvT===''?'':(num(apvT)>0?apvT:'0,000001');famItem('A','Семейная ипотека с субсидией застройщика',priceAfter(dA),bsub,'Ставка '+pct(bsub/100)+(dA>0?', скидка '+pct(dA):'')+(apvT!==''?(num(apvT)>0?', минимальный взнос '+pct(num(apvT)/100):', без первоначального взноса'):''),apvN)}
@@ -761,33 +843,49 @@ function sg(x){return (x>0.5?'+':'')+nf.format(Math.round(x))}
 function renderOver(M){
   var el=$('vzOver');
   if(!(M.T>0)){el.innerHTML='';return}
-  var own=num(S.ovOwn), byPct=S.ovMode!=='в рублях';
-  var P2=byPct?M.T*(1+num(S.ovPct)/100):M.T+num(S.ovRub);
-  function sc(P,over){
-    var pv=Math.max(P*M.norm,P-M.limit,0), real=over?Math.min(own,pv):pv, L=Math.max(P-pv,0), pl=L>0?M.plan(M.years,L):{f:0,tot:0};
-    return {P:P,pv:pv,real:real,shown:pv-real,L:L,pay:pl.f,tot:pl.tot,inter:pl.tot-L,all:real+pl.tot,dev:real+L,lim:L>M.limit+0.5};
+  var scen=S.ovScen||'part', R=scen==='zero'?0:(num(S.ovOwn)>0?num(S.ovOwn):M.total), mode=S.ovMode||'авто', P=M.T;
+  var P2=P;
+  if(scen!=='none'){
+    if(mode==='без завышения')P2=P;
+    else if(mode==='в процентах')P2=P*(1+num(S.ovPct)/100);
+    else if(mode==='в рублях')P2=P+num(S.ovRub);
+    else if(mode==='по цене ДДУ'&&num(S.ovDdu)>0)P2=num(S.ovDdu);
+    else P2=M.norm<1?Math.max((P-R)/(1-M.norm),P):P}
+  function sc(Pc,over){
+    var pv=Math.max(Pc*M.norm,Pc-M.limit,0), real=over?Math.min(R,pv):pv, L=Math.max(Pc-pv,0), pl=L>0?M.plan(M.years,L):{f:0,tot:0};
+    return {P:Pc,pv:pv,real:real,shown:pv-real,L:L,pay:pl.f,tot:pl.tot,inter:pl.tot-L,all:real+pl.tot,dev:real+L,lim:L>M.limit+0.5};
   }
-  var a=sc(M.T,false), b=sc(P2,true);
+  var a=sc(P,false), b=sc(P2,scen!=='none');
   var rows=[
-    ['Цена в договоре',a.P,b.P],
+    ['Цена в договоре (ДДУ)',a.P,b.P],
     ['Взнос по требованию банка',a.pv,b.pv],
-    ['Вносит клиент реально',a.real,b.real],
-    ['«Показывает» застройщик',a.shown,b.shown],
+    ['Вносит клиент реально'+(two?'':' (нужно)'),a.real,b.real],
+    ['Кэшбэк: эту часть взноса «показывает» застройщик',a.shown,b.shown],
     ['Сумма кредита',a.L,b.L],
     ['Платёж в месяц',a.pay,b.pay],
     ['Всего выплат банку',a.tot,b.tot],
     ['из них проценты',a.inter,b.inter],
     ['Всего потратит клиент',a.all,b.all],
-    ['Застройщик получит',a.dev,b.dev],
-    ['к цене по прайсу',a.dev-M.T,b.dev-M.T]
+    ['Застройщик получает (взнос клиента + кредит банка)',a.dev,b.dev],
+    ['к цене по прайсу',a.dev-P,b.dev-P]
   ];
-  var h='<table class="ovt"><thead><tr><th></th><th>По прайсу</th><th>С завышением</th><th>Разница</th></tr></thead><tbody>'+rows.map(function(r,i){
+  var two=scen!=='none';
+  var h='<table class="ovt"><thead><tr><th></th><th>'+(two?'По прайсу (без завышения)':'По прайсу')+'</th>'+(two?'<th>С завышением</th><th>Разница</th>':'')+'</tr></thead><tbody>'+rows.map(function(r,i){
     var strong=(i===8||i===5)?' class="st"':'';
-    return '<tr'+strong+'><td>'+r[0]+'</td><td>'+nf.format(Math.round(r[1]))+'</td><td>'+nf.format(Math.round(r[2]))+'</td><td>'+sg(r[2]-r[1])+'</td></tr>'}).join('')+'</tbody></table>';
-  if(a.lim||b.lim)h+='<p class="vz-n" style="color:var(--bad)">'+(b.lim?'С завышением':'По прайсу')+' кредит выходит за лимит программы.</p>';
-  var dAll=b.all-a.all;
-  h+='<p class="vz-n"><b>Вывод для клиента.</b> При своих '+rub(own)+' и завышении цены на '+rub(P2-M.T)+' ('+pct(M.T>0?P2/M.T-1:0)+') клиент вносит сейчас на '+rub(a.real-b.real)+' меньше, но кредит больше на '+rub(b.L-a.L)+', платёж выше на '+rub(b.pay-a.pay)+' в месяц, а всего за срок отдаёт на '+rub(Math.abs(dAll))+' '+(dAll>=0?'больше':'меньше')+'.</p>';
-  if(M.norm<1){var Ps=(M.T-own)/(1-M.norm);h+='<p class="vz-n">Чтобы застройщик получил цену по прайсу, цена в договоре должна быть '+rub(Ps)+' (завышение '+pct(Ps/M.T-1)+'). Верно, пока лимит кредита не ограничивает взнос.</p>'}
+    return '<tr'+strong+'><td>'+r[0]+'</td><td>'+nf.format(Math.round(r[1]))+'</td>'+(two?'<td>'+nf.format(Math.round(r[2]))+'</td><td>'+sg(r[2]-r[1])+'</td>':'')+'</tr>'}).join('')+'</tbody></table>';
+  if(a.real>M.total+0.5)h+='<p class="vz-n" style="color:var(--bad)">По прайсу клиенту нужно внести '+rub(a.real)+', а своих денег '+rub(M.total)+': не хватает '+rub(a.real-M.total)+'.</p>';
+  if(two&&b.dev<P-0.5&&isFinite(M.limit)&&b.L>=M.limit-0.5)h+='<p class="vz-n" style="color:var(--bad)">Застройщик получит на '+rub(P-b.dev)+' меньше прайса: кредит ограничен лимитом программы '+rub(M.limit)+'. Чтобы получить цену прайса, клиент должен внести не менее '+rub(P-M.limit)+'.</p>';
+  if(a.lim||(two&&b.lim))h+='<p class="vz-n" style="color:var(--bad)">'+((two&&b.lim)?'С завышением':'По прайсу')+' кредит выходит за лимит программы.</p>';
+  if(!two){
+    h+='<p class="vz-n"><b>Всё платит клиент.</b> Цена в договоре равна прайсу, взнос '+rub(a.pv)+' клиент вносит сам. Если своих денег меньше, чем нужно по требованию банка, выберите вариант с завышением.</p>';
+  }else{
+    var dAll=b.all-a.all;
+    if(scen==='part'&&b.shown<0.5)h+='<p class="vz-n" style="color:var(--bad)"><b>Кэшбэк не нужен.</b> Своих денег клиента ('+rub(R)+') хватает на весь взнос '+rub(b.pv)+', поэтому застройщику нечего «показывать» и цифры в колонках совпадают. Чтобы увидеть расчёт с кэшбэком, впишите в поле «Сколько клиент реально вносит в ПВ» меньшую сумму или выберите «Взнос 0, всё кэшбэк».</p>';
+    h+='<p class="vz-n"><b>Как это работает.</b> Банк видит цену ДДУ '+rub(b.P)+' и требует взнос '+rub(b.pv)+'. Клиент вносит '+rub(b.real)+', а '+rub(b.shown)+' закрывает застройщик кэшбэком: эти деньги реально не платятся. Застройщик получает '+rub(b.dev)+' (взнос клиента плюс кредит банка), то есть '+(b.dev-P>=0?'на '+rub(b.dev-P)+' больше':'на '+rub(P-b.dev)+' меньше')+' прайса. '+(b.P>P+0.5?'Завышение цены как раз покрывает то, что застройщик не получил от клиента.':'')+'</p>';
+    if(mode==='без завышения'&&b.shown>0.5)h+='<p class="vz-n"><b>Цена не завышена.</b> Кэшбэк '+rub(b.shown)+' застройщик оплачивает из своей маржи: он получит на '+rub(P-b.dev)+' меньше прайса. Для клиента это самый выгодный вариант, но проверьте, что застройщик согласен на такие условия.</p>';
+    h+='<p class="vz-n"><b>Что это значит для клиента.</b> Сейчас он вносит на '+rub(a.real-b.real)+' меньше'+(b.L-a.L>0.5?', но кредит больше на '+rub(b.L-a.L)+', платёж выше на '+rub(b.pay-a.pay)+' в месяц':'; кредит и платёж не меняются')+', а за весь срок он отдаёт на '+rub(Math.abs(dAll))+' '+(dAll>=0?'больше':'меньше')+', чем при покупке по прайсу.</p>';
+    if(mode!=='авто'&&M.norm<1){var Ps=Math.max((P-R)/(1-M.norm),P);h+='<p class="vz-n">Для справки: чтобы застройщик получил ровно цену по прайсу, цена в договоре должна быть '+rub(Ps)+' (завышение '+pct(Ps/P-1)+').</p>'}
+  }
   el.innerHTML=h;
 }
 function calc(){
@@ -797,10 +895,11 @@ function calc(){
   var cash=Math.max(need-mat,0);
   $('famCard').hidden=mk; $('regF').hidden=!fam; $('kidsF').hidden=!fam||iz; $('halfF').hidden=!fam||iz;
   $('mktCard').hidden=!mk; $('itCard').hidden=!it; $('izCard').hidden=!iz; $('afterCard').hidden=it; $('keyField').hidden=mk||it;
-  $('h-fam').textContent=fam?'Семья и программа':'Предложение застройщика';
-  $('progHint').textContent=mk?'Рыночная ипотека с пониженной ставкой от застройщика. Семейная ипотека отключена: дети и лимит кредита не учитываются.':(it?'ИТ-ипотека: 6 % на льготную часть, остальное по рыночной ставке. Лимиты настраиваются ниже. Дети не нужны.':'Ставка и лимит зависят от числа детей.');
+  $('h-fam').textContent=fam?'Семья и программа':'Рыночная ипотека';
+  $('progHint').textContent=mk?'Рыночная ипотека: можно указать условия первых лет (ставку или платёж) и рыночную ставку после них. Семейная ипотека отключена: дети и лимит кредита не учитываются.':(it?'ИТ-ипотека: 6 % на льготную часть, остальное по рыночной ставке. Лимиты настраиваются ниже. Дети не нужны.':'Ставка и лимит зависят от числа детей.');
+  PH=loan>0?{pay:[rub(pay)+' в мес.',years>15?'платёж, первые 15 лет':'платёж в месяц'],rate:[pct(eff),'ставка'],term:[years+' лет','срок кредита'],down:[rub(total),'первый взнос'],price:[rub(T),'стоимость объекта'],loan:[rub(Math.max(loan,0)),'сумма кредита'],after:(after&&after.pay>0)?[rub(after.pay)+' в мес.',mk?'платёж после субсидии (оценка)':'платёж после 15 лет (оценка)']:null,econ:econ>0.5?[rub(econ)+' в мес.','экономия при взносе от 50 %']:null,ay:(after&&after.y)||0,bal:(after&&after.bal>0)?[rub(after.bal),'остаток долга через '+after.y+' '+(after.y===1?'год':(after.y<5?'года':'лет'))]:null,arate:(after&&after.rate>0)?[pct(after.rate),'ставка после '+after.y+' '+(after.y===1?'года':'лет')]:null}:null;
   $('regHint').textContent=iz?'ИЖС и земля под ИЖС: ставка 6 % не зависит от числа детей. Единого лимита нет, впишите по банку.':(ms?'Москва, Санкт-Петербург, Московская и Ленинградская области: свои ставки и лимиты.':'Новосибирск и остальные регионы.');
-  $('subLine').textContent=(M.combo?'Комбо-ипотека · ':'')+(mk?'Ипотека со ставкой застройщика · для всех заёмщиков':(it?'ИТ-ипотека · условия 2026 года':(iz?'Семейная ипотека 6 % · ИЖС и земля под ИЖС':(ms?'Семейная ипотека · Москва, СПб, МО, ЛО · условия с 1 октября 2026':'Семейная ипотека · Новосибирск и регионы · условия с 1 октября 2026'))));
+  $('subLine').textContent=(M.combo?'Комбо-ипотека · ':'')+(mk?'Рыночная ипотека · для всех заёмщиков':(it?'ИТ-ипотека · условия 2026 года':(iz?'Семейная ипотека 6 % · ИЖС и земля под ИЖС':(ms?'Семейная ипотека · Москва, СПб, МО, ЛО · условия с 1 октября 2026':'Семейная ипотека · Новосибирск и регионы · условия с 1 октября 2026'))));
   $('lPrice').textContent=iz?'Стоимость дома или участка по договору, ₽':'Стоимость квартиры по договору, ₽';
   $('h-after').textContent=mk?'Что будет после субсидии':(fixedWhole?'Ставка на весь срок':'Что будет после 15 лет');
   var econ=(!fam||iz||rate<=0.06)?0:Math.max(pmt(rate/12,n,loan)-pmt(Math.min(rate,0.06)/12,n,loan),0);
@@ -815,8 +914,7 @@ function calc(){
   $('dduHint').textContent=ddu?'Ремонт входит в цену: ПВ и кредит считаются от суммы «квартира + ремонт».':'Ремонт вторым договором: вне ипотеки, платится отдельно, в кредит и ПВ не входит.';
   $('payment').textContent=loan>0?rub(pay):'—';
   $('barPay').textContent=loan>0?rub(pay):'—';
-  PH=loan>0?{pay:[rub(pay)+' в мес.',years>15?'платёж, первые 15 лет':'платёж в месяц'],rate:[pct(eff),'ставка'],term:[years+' лет','срок кредита'],down:[rub(total),'первый взнос'],price:[rub(T),'стоимость объекта'],loan:[rub(Math.max(loan,0)),'сумма кредита'],after:(after&&after.pay>0)?[rub(after.pay)+' в мес.',mk?'платёж после субсидии (оценка)':'платёж после 15 лет (оценка)']:null,econ:econ>0.5?[rub(econ)+' в мес.','экономия при взносе от 50 %']:null,ay:(after&&after.y)||0,bal:(after&&after.bal>0)?[rub(after.bal),'остаток долга через '+after.y+' '+(after.y===1?'год':(after.y<5?'года':'лет'))]:null,arate:(after&&after.rate>0)?[pct(after.rate),'ставка после '+after.y+' '+(after.y===1?'года':'лет')]:null}:null;
-  var meta=[[cur.hi>0?'Ставки':'Ставка',cur.hi>0?pct(eff)+' + '+pct(it?M.itm:M.mrk):pct(eff)],['Срок',years+' лет'],['Кредит',rub(Math.max(loan,0))]];
+  var pf=mk&&num(S.mpay)>0&&after;var meta=[[pf?'Ставка после':(cur.hi>0?'Ставки':'Ставка'),pf?pct(after.rate):(cur.hi>0?pct(eff)+' + '+pct(it?M.itm:M.mrk):pct(eff))],['Срок',years+' лет'],['Кредит',rub(Math.max(loan,0))]];
   $('heroMeta').innerHTML=meta.map(function(m){return '<span>'+m[0]+' <b>'+m[1]+'</b></span>'}).join('');
 
   var st=[];
@@ -839,13 +937,14 @@ function calc(){
   if(M.combo&&worst==='ok')pill.textContent='Комбо';
 
   var rows=[['Стоимость объекта',rub(T)]];
+  if(M.area>0){rows.push(['Площадь',String(M.area).replace('.',',')+' м²'],['Цена за м²'+(repairAll>0?' без ремонта':''),rub(M.price/M.area)]);if(repairAll>0)rows.push(['Цена за м² с ремонтом',rub((M.price+repairAll)/M.area)])}
   if(repair>0)rows.push(['в том числе ремонт',rub(repair)]);
   rows.push(['Требуется ПВ',rub(need)+' · '+pct(T>0?need/T:0)]);
   rows.push(['Нужно довнести сверх маткапитала',rub(cash)]);
   rows.push(['Итого взнос',rub(total)+' · '+pct(T>0?total/T:0)]);
   rows.push(['Сумма кредита',rub(Math.max(loan,0))]);
   if((it||cur.combo)&&loan>0){rows.push(['Льготная часть, '+pct(eff),rub(cur.lo)+' · '+rub(cur.plo)+'/мес']);if(cur.hi>0)rows.push(['Рыночная часть, '+pct(it?M.itm:M.mrk),rub(cur.hi)+' · '+rub(cur.phi)+'/мес'])}
-  else rows.push(['Ставка',pct(eff)+(fixedWhole?' · на весь срок':'')]);
+  else rows.push(mk&&num(S.mpay)>0&&after?['Платёж первые годы','фиксированный']:['Ставка',pct(eff)+(fixedWhole?' · на весь срок':'')]);
   if(fam&&!iz)rows.push(['Лимит кредита ('+kids+(kids===5?' и более':'')+' дет.)',rub(limit)]);
   else if(iz)rows.push(['Лимит кредита (по банку)',rub(limit)]);
   else if(it)rows.push(['Лимит: льготная часть / всего',rub(IT_L)+' / '+rub(IT_MAX)]);
@@ -857,7 +956,7 @@ function calc(){
   $('heroK').textContent='Платёж в месяц · '+(M.combo?'комбо-ипотека, ':'')+firstTxt;
   var spreadTxt=iz?'3,5':'3';
   if(after){$('afterDl').innerHTML=[[mk?'Остаток долга после субсидии':'Остаток долга на конец 15-го года',rub(after.bal)],[mk?'Ставка после субсидии':'Ставка после 15 лет',pct(after.rate)],[mk?'Платёж после субсидии':'Платёж после 15 лет',rub(after.pay)+' / мес']].map(function(r){var v=String(r[1]),i=v.indexOf(' · ');if(i>0)v=v.slice(0,i)+'<span class="sub">'+v.slice(i+3)+'</span>';return '<dt>'+r[0]+'</dt><dd>'+v+'</dd>'}).join('');
-    $('afterHint').textContent=mk?'Ставка после субсидии взята из вашего ввода. Уточните её у застройщика и банка.':'Берётся меньшее из «ставка по договору + 4 п.п.» ('+pct(after.ra)+') и «ключевая + '+spreadTxt+' п.п.» ('+pct(after.rb)+'). Это оценка по правилам с 1 октября 2026 года: законодательство и ключевая ставка могут измениться, тогда изменится и платёж.';}
+    $('afterHint').textContent=mk?'Ставка после смены взята из вашего ввода. Уточните её у застройщика и банка.':'Берётся меньшее из «ставка по договору + 4 п.п.» ('+pct(after.ra)+') и «ключевая + '+spreadTxt+' п.п.» ('+pct(after.rb)+'). Это оценка по правилам с 1 октября 2026 года: законодательство и ключевая ставка могут измениться, тогда изменится и платёж.';}
   else{$('afterDl').innerHTML=mk?'<dt>Субсидия на весь срок</dt><dd>ставка не меняется</dd>':(fixedWhole?'<dt>Ставка '+pct(eff)+' на весь срок</dt><dd>платёж не меняется</dd>':'<dt>Срок до 15 лет</dt><dd>льгота на весь срок</dd>');$('afterHint').textContent=fixedWhole?'Взнос от 50 %: ставка не выше 6 % действует на весь срок кредита, после 15 лет она не повышается.':'';}
 
   var tot=M.tot;
@@ -871,7 +970,7 @@ function calc(){
   $('cTerm').hidden=$('cDonut').hidden=$('cCmp').hidden=$('cTax').hidden=!(loan>0);
   $('cOver').hidden=!(T>0);
   renderOver(M);
-  var pname=mk?'ипотека со ставкой застройщика':(it?'ИТ-ипотека':(iz?'семейная ипотека, ИЖС':(ms?'семейная ипотека, Москва и СПб':'семейная ипотека')));
+  var pname=mk?'рыночная ипотека':(it?'ИТ-ипотека':(iz?'семейная ипотека, ИЖС':(ms?'семейная ипотека, Москва и СПб':'семейная ипотека')));
   last=['❝ Расчёт от сомелье · '+pname,'',
     '🏠 Объект: '+rub(T)+(repair>0?' (с ремонтом '+rub(repair)+')':''),
     '💰 Взнос '+rub(total)+' ('+pct(T>0?total/T:0)+')',
@@ -921,7 +1020,7 @@ function phBuild(){
   box.innerHTML='';var mm=phMissing();
   if(mm){var d=document.createElement('div');d.className='hint';d.style.cssText='padding:8px 0';d.textContent='Эта схема пока не посчитана. Заполните блок «'+mm[2]+'» в калькуляторе выше. Для перехода на семейную ипотеку нужна семейная программа.';
     var bt=document.createElement('button');bt.type='button';bt.className='btn ghost';bt.style.marginTop='8px';bt.textContent='Открыть блок «'+mm[2]+'»';
-    bt.onclick=function(){var el=$(mm[2]==='Траншевая ипотека'?'cTr':'cInst');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}};d.appendChild(document.createElement('br'));d.appendChild(bt);box.appendChild(d);phNote();return}
+    bt.onclick=function(){var q=document.querySelector('#qmode [data-v="f"]');if(q&&document.body.classList.contains('quick'))q.click();var el=$(mm[2]==='Траншевая ипотека'?'cTr':'cInst');if(el){var a=el;while(a&&a!==document.body){if(a.tagName==='DETAILS')a.open=true;a=a.parentElement}el.scrollIntoView({behavior:'smooth',block:'start'})}};d.appendChild(document.createElement('br'));d.appendChild(bt);box.appendChild(d);phNote();return}
   var sel=phSelKeys();
   phCur().forEach(function(n){if(PHSC!=='MAIN'&&n[2]==null)return;
     var l=document.createElement('label');l.style.cssText='display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer';
@@ -959,13 +1058,35 @@ $('reset').addEventListener('click',function(){S=Object.assign({},DEF);money.con
 $('cname').value=S.cname||'';
 $('cname').addEventListener('input',function(){S.cname=$('cname').value;save()});
 $('mkrep').addEventListener('click',function(){
-  var m=$('copyMsg');
-  var o={};Object.keys(S).forEach(function(k){o[k]=S[k]});o.name=S.cname||'';o.date=new Date().toISOString();delete o.cname;['ovOwn','ovMode','ovPct','ovRub'].forEach(function(k){delete o[k]});
-  var b=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  var url=new URL('report.html?d='+b,location.href).href;
-  function fallback(){var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);m.textContent=ok?'Ссылка на отчёт скопирована. Отправьте её клиенту.':'Не удалось скопировать: '+url}
-  try{navigator.clipboard.writeText(url).then(function(){m.textContent='Ссылка на отчёт скопирована. Отправьте её клиенту.'},fallback)}catch(e){fallback()}
+  var m=$('copyMsg'),okT='Ссылка на отчёт скопирована. Отправьте её клиенту.';
+  var o={};Object.keys(S).forEach(function(k){var v=S[k];if(v!==''&&v!=null)o[k]=v});o.name=S.cname||'';o.date=new Date().toISOString().slice(0,10);delete o.cname;['ovOwn','ovMode','ovPct','ovRub','ovDdu','pmode','ovScen'].forEach(function(k){delete o[k]});if(!o.name)delete o.name;
+  var json=JSON.stringify(o);
+  function b64(s){return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  function plain(){return b64(unescape(encodeURIComponent(json)))}
+  function mkUrl(){return new Promise(function(res){
+    var done=function(d){res(new URL('report.html?d='+d,location.href).href)};
+    try{if(window.CompressionStream){var cs=new CompressionStream('deflate-raw'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(json));w.close();
+      new Response(cs.readable).arrayBuffer().then(function(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);var z='z'+b64(s),p=plain();done(z.length<p.length?z:p)},function(){done(plain())});return}}catch(e){}
+    done(plain())})}
+  function fallback(url){var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);m.textContent=ok?okT:'Не удалось скопировать: '+url}
+  var P=mkUrl();
+  function viaText(url){try{navigator.clipboard.writeText(url).then(function(){m.textContent=okT},function(){fallback(url)})}catch(e){fallback(url)}}
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+    navigator.clipboard.write([new ClipboardItem({'text/plain':P.then(function(u){return new Blob([u],{type:'text/plain'})})})]).then(function(){m.textContent=okT},function(){P.then(viaText)})}
+  else P.then(viaText)}catch(e){P.then(viaText)}
 });
 sync();calc();
+})();
+
+
+(function(){
+  try{
+    var KQ='ke-quick',w=document.getElementById('qmode'),hint=document.getElementById('qmHint');if(!w)return;
+    function get(){try{var v=localStorage.getItem(KQ);return v==null?'q':v}catch(e){return 'q'}}
+    function set(v){document.body.classList.toggle('quick',v==='q');w.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});
+      if(hint)hint.textContent=v==='q'?'Показаны только главные поля. Сравнения, сроки, налоговый вычет, рассрочки и траншевая ипотека спрятаны: нажмите «Все блоки». В отчёте клиенту они всё равно есть.':'Показаны все блоки калькулятора.'}
+    w.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;try{localStorage.setItem(KQ,b.dataset.v)}catch(_){}set(b.dataset.v)});
+    set(get());
+  }catch(e){}
 })();
 </script>

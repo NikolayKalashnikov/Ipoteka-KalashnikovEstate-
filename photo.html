@@ -1870,13 +1870,13 @@ var qrcode = function() {
 (function(){
   var $=function(i){return document.getElementById(i)};
   var LAY={fl:[]};
-  var KEY='ke-photo-frame',st={sny:70,stf:'s',nf:'n',lbd:'n',lby:0,fl:[{}],tb:true,lg:true,wy:50,s1v:'',s1c:'',s2v:'',s2c:'',s3v:'',s3c:'',s4v:'',s4c:'',s5v:'',s5c:'',s6v:'',s6c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'auto',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
+  var KEY='ke-photo-frame',st={sny:58,stf:'s',nf:'n',lbd:'n',lby:0,fl:[{}],tb:true,lg:true,wy:50,s1v:'',s1c:'',s2v:'',s2c:'',s3v:'',s3c:'',s4v:'',s4c:'',s5v:'',s5c:'',s6v:'',s6c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'auto',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(st,s)}catch(e){}
   if(st.pt==='b')st.pt='w';if(st.spl==='e')st.spl='g';
   if(Array.isArray(st.fl)){var _bl=function(f){f=f||{};return !(f.t||'').trim()&&(f.x==null||f.x==50)&&(f.y==null||f.y==50)&&(f.s==null||f.s==120)};while(st.fl.length>1&&_bl(st.fl[st.fl.length-1]))st.fl.pop()}
   try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',v7:'s7v',c7:'s7c',v8:'s8v',c8:'s8c',v9:'s9v',c9:'s9c',v10:'s10v',c10:'s10c',v11:'s11v',c11:'s11c',v12:'s12v',c12:'s12c',g:'scol',lb:'lb'},qany=false;
     Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,QM[k]==='scol'?1500:400);qany=true}});
-    if(qany){if(!qs.has('g'))st.scol='';st.bx='d';try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
+    if(qany){if(!qs.has('g'))st.scol='';st.bx='d';st.sny=58;try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
   var items=[],frames=[],timer=0,gen=0;
   var C={wine:'#6B1527',deep:'#560E20',deep2:'#3A0F1D',gold:'#C9A56A',cream:'#F6ECE3'};
