@@ -69,6 +69,38 @@ body[data-mode="slide"] #dgF{display:none}
 .seg.wrap{flex-wrap:wrap}.seg.wrap button{flex:1 1 42%}
 body[data-mode="slide"] .m-frame{display:none}
 body:not([data-mode="slide"]) .m-slide{display:none}
+
+/* числа: компактные ряды */
+.nr{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin-bottom:6px}
+.nn{font-size:12px;color:var(--mute);text-align:center}
+.nr input{min-width:0}
+#tabs{display:none}
+/* телефон: режим монтажа */
+body.cc{overflow:hidden;padding:8px 12px 0}
+body.cc .brand,body.cc h1,body.cc .lead,body.cc .note{display:none}
+body.cc .grid{display:flex;flex-direction:column;gap:0}
+body.cc #pv{order:-1;height:calc(100dvh - var(--sh,300px) - 4px);display:flex;flex-direction:column;min-height:0}
+body.cc #pv #err{flex:none;min-height:0}
+body.cc #res{flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;align-items:flex-start;padding-bottom:4px}
+body.cc #res .item{flex:0 0 auto;scroll-snap-align:center;gap:6px;max-width:100%}
+body.cc #res .empty{padding:24px 8px;flex:1}
+body.cc .pos{width:fit-content;margin:0 auto}
+body.cc .item img{width:auto;height:auto;max-width:calc(100vw - 28px);max-height:calc(100dvh - var(--sh,300px) - 66px)}
+body.cc .item .row{justify-content:center}
+body.cc .item .row .btn{min-height:36px;padding:0 12px;font-size:13px}
+body.cc .item .hint{display:none}
+body.cc #panel{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);max-height:40dvh;overflow-y:auto;padding:12px 14px 0;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
+body.cc #tabs{display:flex;gap:2px;overflow-x:auto;position:sticky;bottom:0;margin:8px -14px 0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 98%,transparent);border-top:1px solid var(--line);scrollbar-width:none}
+body.cc #tabs::-webkit-scrollbar{display:none}
+body.cc #tabs button{flex:1 1 0;min-width:48px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--mute);font:600 11px Inter,system-ui,sans-serif;border-radius:10px;cursor:pointer}
+body.cc #tabs button i{font-style:normal;font-size:18px;line-height:1}
+body.cc #tabs button[aria-pressed="true"]{color:var(--wine);background:color-mix(in srgb,var(--wine) 12%,transparent)}
+body[data-mode="slide"] #tabs .k-f,body:not([data-mode="slide"]) #tabs .k-s{display:none}
+body.cc .grp>summary{display:none}
+body.cc .grp{border:0;padding:0;margin-bottom:0;background:transparent}
+body.cc .field{margin-bottom:10px}
+body.cc.col #panel>*:not(#tabs){display:none!important}
+body.cc:not([data-tab="photo"]) #panel [data-tab="photo"],body.cc:not([data-tab="text"]) #panel [data-tab="text"],body.cc:not([data-tab="nums"]) #panel [data-tab="nums"],body.cc:not([data-tab="frame"]) #panel [data-tab="frame"],body.cc:not([data-tab="label"]) #panel [data-tab="label"],body.cc:not([data-tab="slide"]) #panel [data-tab="slide"],body.cc:not([data-tab="drag"]) #panel [data-tab="drag"],body.cc:not([data-tab="more"]) #panel [data-tab="more"]{display:none}
 </style>
 </head><body><div class="wrap">
   <div class="brand">KalashnikovEstate · Сомелье недвижимости</div>
@@ -76,16 +108,16 @@ body:not([data-mode="slide"]) .m-slide{display:none}
   <p class="lead">Загрузите фото объекта, получите кадр с бордовой рамкой, логотипом и контактами. Вертикальные фото получают формат для сторис, горизонтальные для постов. Фото обрабатываются на вашем устройстве и никуда не отправляются.</p>
   <div class="grid">
     <div class="card" id="panel">
-      <div class="field"><div class="seg" id="mode" role="group" aria-label="Режим"><button type="button" data-v="frame">Фото в рамке</button><button type="button" data-v="slide">Слайд с текстом</button></div></div>
-      <details class="grp"><summary>Мои шаблоны (сохранить настройки)</summary>
+      <div data-tab="more" class="field"><div class="seg" id="mode" role="group" aria-label="Режим"><button type="button" data-v="frame">Фото в рамке</button><button type="button" data-v="slide">Слайд с текстом</button></div></div>
+      <details data-tab="more" class="grp"><summary>Мои шаблоны (сохранить настройки)</summary>
         <div class="field"><div class="prs"><input id="pn" type="text" maxlength="30" placeholder="Название, например: Сомелье-обзор" style="flex:1;min-width:140px"><button type="button" class="btn" id="pS">Сохранить</button></div>
           <label class="hint"><input type="checkbox" id="pT"> Сохранить и тексты (заголовок, цифры, надписи)</label>
           <div id="pL" class="stk"></div>
           <span class="hint">Шаблон запоминает оформление: рамку, шрифты, цвета, положения. Нажмите на шаблон, чтобы применить.</span></div>
       </details>
-      <label class="drop" id="drop" for="file" tabindex="0"><b>Выбрать фото</b><span>или перетащите сюда. Можно несколько сразу</span></label>
+      <label data-tab="photo" class="drop" id="drop" for="file" tabindex="0"><b>Выбрать фото</b><span>или перетащите сюда. Можно несколько сразу</span></label>
       <input id="file" type="file" accept="image/*" multiple hidden>
-      <div class="field"><label for="fmt">Формат кадра</label>
+      <div data-tab="photo" class="field"><label for="fmt">Формат кадра</label>
         <select id="fmt">
           <option value="auto">Авто: по ориентации фото</option>
           <option value="916">Сторис и рилс 9:16 (1080×1920)</option>
@@ -93,7 +125,7 @@ body:not([data-mode="slide"]) .m-slide{display:none}
           <option value="11">Квадрат 1:1 (1080×1080)</option>
           <option value="169">Горизонт 16:9 (1920×1080)</option>
         </select></div>
-      <div class="m-slide">
+      <div data-tab="slide" class="m-slide">
         <div class="field"><label for="sk">Надпись над заголовком</label><input id="sk" type="text" maxlength="40" placeholder="Разбор от сомелье"></div>
         <div class="field"><label for="sh">Заголовок</label><textarea id="sh" maxlength="120" placeholder="Как выбрать *квартиру*, чтобы не пожалеть"></textarea><span class="hint">Слова в звёздочках выделятся светлым золотом.</span></div>
         <div class="field"><label for="ss">Подзаголовок</label><input id="ss" type="text" maxlength="90" placeholder="3 вещи, которые я проверяю в каждом доме"></div>
@@ -116,20 +148,20 @@ body:not([data-mode="slide"]) .m-slide{display:none}
         <div class="field"><span class="lbl">Финальный слайд «Спасибо за доверие»</span><div class="seg" id="fin"><button type="button" data-v="true">Добавлять в конец</button><button type="button" data-v="false">Не добавлять</button></div></div>
       </div>
       <div class="m-frame">
-      <div class="field"><label for="sty">Стиль рамки</label><select id="sty"><option value="wine">Бордо (классика)</option><option value="graph">Графит с бордовой линией</option><option value="glass">Стекло: фото под полосами</option><option value="light">Светлая, кремовая</option></select></div>
-      <div class="field"><label for="lay">Раскладка кадра</label><select id="lay"><option value="1">Одно фото на кадр</option><option value="2">2 фото друг под другом</option><option value="3">3 фото друг под другом</option></select><span class="hint">Фото берутся по порядку: 1–3 в первый кадр, 4–6 во второй. Для 2–3 фото кадр всегда вертикальный.</span></div>
-      <div class="field"><span class="lbl" id="l-fit">Как поместить фото</span>
+      <div data-tab="frame" class="field"><label for="sty">Стиль рамки</label><select id="sty"><option value="wine">Бордо (классика)</option><option value="graph">Графит с бордовой линией</option><option value="glass">Стекло: фото под полосами</option><option value="light">Светлая, кремовая</option></select></div>
+      <div data-tab="photo" class="field"><label for="lay">Раскладка кадра</label><select id="lay"><option value="1">Одно фото на кадр</option><option value="2">2 фото друг под другом</option><option value="3">3 фото друг под другом</option></select><span class="hint">Фото берутся по порядку: 1–3 в первый кадр, 4–6 во второй. Для 2–3 фото кадр всегда вертикальный.</span></div>
+      <div data-tab="photo" class="field"><span class="lbl" id="l-fit">Как поместить фото</span>
         <div class="seg" id="fit" role="group" aria-labelledby="l-fit">
           <button type="button" data-v="cover" aria-pressed="true">Заполнить</button>
           <button type="button" data-v="contain" aria-pressed="false">Вписать целиком</button>
         </div></div>
-      <div class="field" id="focusF"><label for="focus">Какую часть фото показать</label><input id="focus" type="range" min="0" max="100" value="50"><span class="hint">Сдвигайте, если при обрезке пропал важный участок.</span></div>
-      <div class="field"><span class="lbl">Защита от копирования</span>
+      <div data-tab="photo" class="field" id="focusF"><label for="focus">Какую часть фото показать</label><input id="focus" type="range" min="0" max="100" value="50"><span class="hint">Сдвигайте, если при обрезке пропал важный участок.</span></div>
+      <div data-tab="frame" class="field"><span class="lbl">Защита от копирования</span>
         <div class="seg" id="wm" role="group" aria-label="Водяной знак"><button type="button" data-v="1" aria-pressed="true">Стеклянный знак по центру</button><button type="button" data-v="0" aria-pressed="false">Без знака</button></div>
         <div class="seg" id="pl" role="group" aria-label="Подложка"><button type="button" data-v="0" aria-pressed="true">Без плашки</button><button type="button" data-v="1" aria-pressed="false">С плашкой</button></div>
         <label for="wmo" class="hint" id="wmoL">Прозрачность: чем правее, тем заметнее знак</label><input id="wmo" type="range" min="10" max="100" value="50">
         <label for="wy" class="hint" id="wyL">Положение знака: выше ↔ ниже (поднимите, если закрывает лицо)</label><input id="wy" type="range" min="0" max="100" value="50"></div>
-      <div class="field"><label for="ot">Заголовок на фото (по желанию)</label><input id="ot" type="text" maxlength="70" placeholder="Например: ЖК «Название»">
+      <div data-tab="text" class="field"><label for="ot">Заголовок на фото (по желанию)</label><input id="ot" type="text" maxlength="70" placeholder="Например: ЖК «Название»">
         <label for="od" class="lbl" style="margin-top:6px">Описание на фото</label><textarea id="od" maxlength="400" placeholder="Каждая строка отдельно. Строка с «-» в начале станет пунктом списка:
 - Сдача в 2027 году
 - Закрытый двор без машин
@@ -138,29 +170,30 @@ body:not([data-mode="slide"]) .m-slide{display:none}
         <label for="oy" class="hint">Положение по высоте: вверх ↔ вниз</label><input id="oy" type="range" min="0" max="100" value="100">
         <label for="os" class="hint">Размер текста</label><input id="os" type="range" min="60" max="220" value="100">
         <label for="ow" class="hint">Ширина текста</label><input id="ow" type="range" min="40" max="100" value="100"></div>
-      <details class="grp"><summary>Цифры на фото (до 6 колонок)</summary>
-        <div class="field"><label for="s1v">Колонка 1: цифра</label><input id="s1v" type="text" maxlength="24" placeholder="от 6,2 млн ₽"></div>
-        <div class="field"><label for="s1c">Колонка 1: подпись</label><input id="s1c" type="text" maxlength="40" placeholder="цена за квартиру"></div>
-        <div class="field"><label for="s2v">Колонка 2: цифра</label><input id="s2v" type="text" maxlength="24" placeholder="2027"></div>
-        <div class="field"><label for="s2c">Колонка 2: подпись</label><input id="s2c" type="text" maxlength="40" placeholder="год сдачи"></div>
-        <div class="field"><label for="s3v">Колонка 3: цифра</label><input id="s3v" type="text" maxlength="24"></div>
-        <div class="field"><label for="s3c">Колонка 3: подпись</label><input id="s3c" type="text" maxlength="40"></div>
-        <div class="field"><label for="s4v">Колонка 4: цифра</label><input id="s4v" type="text" maxlength="24"></div>
-        <div class="field"><label for="s4c">Колонка 4: подпись</label><input id="s4c" type="text" maxlength="40"></div>
-        <div class="field"><label for="s5v">Колонка 5: цифра</label><input id="s5v" type="text" maxlength="24"></div>
-        <div class="field"><label for="s5c">Колонка 5: подпись</label><input id="s5c" type="text" maxlength="40"></div>
-        <div class="field"><label for="s6v">Колонка 6: цифра</label><input id="s6v" type="text" maxlength="24"></div>
-        <div class="field"><label for="s6c">Колонка 6: подпись</label><input id="s6c" type="text" maxlength="40"></div>
+      <details data-tab="nums" class="grp"><summary>Цифры на фото (до 12 колонок)</summary>
+        <div class="nr"><span class="nn">1</span><input id="s1v" type="text" maxlength="24" placeholder="цифра: от 6,2 млн ₽" aria-label="Колонка 1: цифра"><input id="s1c" type="text" maxlength="40" placeholder="подпись: цена за квартиру" aria-label="Колонка 1: подпись"></div>
+        <div class="nr"><span class="nn">2</span><input id="s2v" type="text" maxlength="24" placeholder="цифра: 2027" aria-label="Колонка 2: цифра"><input id="s2c" type="text" maxlength="40" placeholder="подпись: год сдачи" aria-label="Колонка 2: подпись"></div>
+        <div class="nr"><span class="nn">3</span><input id="s3v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 3: цифра"><input id="s3c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 3: подпись"></div>
+        <div class="nr"><span class="nn">4</span><input id="s4v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 4: цифра"><input id="s4c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 4: подпись"></div>
+        <div class="nr"><span class="nn">5</span><input id="s5v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 5: цифра"><input id="s5c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 5: подпись"></div>
+        <div class="nr"><span class="nn">6</span><input id="s6v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 6: цифра"><input id="s6c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 6: подпись"></div>
+        <div class="nr"><span class="nn">7</span><input id="s7v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 7: цифра"><input id="s7c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 7: подпись"></div>
+        <div class="nr"><span class="nn">8</span><input id="s8v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 8: цифра"><input id="s8c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 8: подпись"></div>
+        <div class="nr"><span class="nn">9</span><input id="s9v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 9: цифра"><input id="s9c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 9: подпись"></div>
+        <div class="nr"><span class="nn">10</span><input id="s10v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 10: цифра"><input id="s10c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 10: подпись"></div>
+        <div class="nr"><span class="nn">11</span><input id="s11v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 11: цифра"><input id="s11c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 11: подпись"></div>
+        <div class="nr"><span class="nn">12</span><input id="s12v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 12: цифра"><input id="s12c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 12: подпись"></div>
+        <span class="hint">До 12 колонок, пустые пропускаются. Три колонки в ряд.</span>
         <div class="field"><label for="sny">Цифры: выше ↔ ниже</label><input id="sny" type="range" min="0" max="100" value="70"></div>
       </details>
-      <details class="grp"><summary>Свободные надписи: цифры в любом месте</summary><div class="field"><span class="lbl">Шрифт цифр и надписей</span><div class="seg" id="nf"><button type="button" data-v="n">Строгий</button><button type="button" data-v="m">Широкий</button><button type="button" data-v="s">С засечками</button></div></div><div id="flbox"></div><div class="seg" style="margin-top:8px"><button type="button" id="flAdd">+ Добавить надпись</button></div></details>
-      <details class="grp"><summary>Оформление текста на фото</summary>
+      <details data-tab="nums" class="grp"><summary>Свободные надписи: цифры в любом месте</summary><div class="field"><span class="lbl">Шрифт цифр и надписей</span><div class="seg" id="nf"><button type="button" data-v="n">Строгий</button><button type="button" data-v="m">Широкий</button><button type="button" data-v="s">С засечками</button></div></div><div id="flbox"></div><div class="seg" style="margin-top:8px"><button type="button" id="flAdd">+ Добавить надпись</button></div></details>
+      <details data-tab="text" class="grp"><summary>Оформление текста на фото</summary>
         <div class="field"><label for="bx">Рамка вокруг текста</label><select id="bx"><option value="g">Мягкое затемнение</option><option value="d">Тёмная плашка</option><option value="gl">Стеклянная плашка</option><option value="c">Кремовая плашка (бордовый текст)</option><option value="b">Бордовая плашка</option><option value="f">Золотая рамка</option></select></div>
         <div class="field"><span class="lbl">Цвет заголовка</span><div class="seg" id="pt"><button type="button" data-v="w">Белый</button><button type="button" data-v="g">Золотой</button></div><span class="hint">На кремовой плашке заголовок всегда бордовый.</span></div>
         <div class="field"><span class="lbl">Шрифт</span><div class="seg" id="tf"><button type="button" data-v="s">С засечками</button><button type="button" data-v="n">Строгий</button><button type="button" data-v="m">Широкий</button></div></div>
         <div class="field"><span class="lbl">Буквы</span><div class="seg wrap"><button type="button" id="tg">Стеклянный заголовок</button><button type="button" id="tcp">ЗАГОЛОВОК ЗАГЛАВНЫМИ</button><button type="button" id="dcp">ОПИСАНИЕ ЗАГЛАВНЫМИ</button></div></div>
       </details>
-      <details class="grp"><summary>Моё фото на снимке</summary>
+      <details data-tab="photo" class="grp"><summary>Моё фото на снимке</summary>
         <label class="drop" for="me" style="min-height:72px;margin-top:2px"><b>Загрузить моё фото</b><span>лучше PNG без фона. Запоминается в браузере</span></label><input id="me" type="file" accept="image/*" hidden>
         <div class="field"><div class="seg" id="mon"><button type="button" data-v="true">Показывать</button><button type="button" data-v="false">Скрыть</button></div></div>
         <div class="field"><span class="lbl">Угол</span><div class="seg" id="mc"><button type="button" data-v="tl" aria-label="Слева сверху">&#8598;</button><button type="button" data-v="tr" aria-label="Справа сверху">&#8599;</button><button type="button" data-v="bl" aria-label="Слева снизу">&#8601;</button><button type="button" data-v="br" aria-label="Справа снизу">&#8600;</button></div></div>
@@ -171,11 +204,11 @@ body:not([data-mode="slide"]) .m-slide{display:none}
         <div class="field"><div class="seg wrap"><button type="button" id="tfront">Текст поверх моего фото</button></div><span class="hint">Включено: надпись лежит перед вами, как на обложке. Выключено: вы перед надписью. Чтобы встать ровно на нижнюю границу, выберите форму «Как есть» и поставьте «По вертикали» на максимум.</span></div>
         <div class="field"><button type="button" class="btn ghost" id="meX">Убрать моё фото</button></div>
       </details>
-      <details class="grp"><summary>Логотип и верхняя полоса</summary>
+      <details data-tab="frame" class="grp"><summary>Логотип и верхняя полоса</summary>
         <div class="field"><span class="lbl">Верхняя полоса</span><div class="seg" id="tb"><button type="button" data-v="true">Показывать</button><button type="button" data-v="false">Скрыть</button></div><span class="hint">Когда полоса скрыта, логотип можно поставить в любое место фото.</span></div>
         <div class="field"><span class="lbl">Логотип без полосы</span><div class="seg" id="lg"><button type="button" data-v="true">Показывать</button><button type="button" data-v="false">Скрыть</button></div></div>
       </details>
-      <details class="grp"><summary>Метка, QR-код, украшения</summary>
+      <details data-tab="label" class="grp"><summary>Метка, QR-код, украшения</summary>
         <div class="field"><label for="lb">Метка-ярлык (по желанию)</label><input id="lb" type="text" maxlength="28" placeholder="Например: Выбор сомелье, Новинка, 11 млн ₽"><div class="stk" id="stk"></div></div>
         <div class="field"><span class="lbl">Цвет метки</span><div class="seg" id="lbc"><button type="button" data-v="g">Золото</button><button type="button" data-v="w">Бордо</button><button type="button" data-v="l">Светлая</button></div></div>
         <div class="field"><span class="lbl">Где метка</span><div class="seg" id="lbp"><button type="button" data-v="tl">Слева сверху</button><button type="button" data-v="tr">Справа сверху</button></div></div>
@@ -187,12 +220,13 @@ body:not([data-mode="slide"]) .m-slide{display:none}
         <div class="field"><span class="lbl">Где подпись</span><div class="seg" id="qp"><button type="button" data-v="u">Под QR</button><button type="button" data-v="s">Сбоку</button></div></div>
         <div class="field"><div class="seg wrap"><button type="button" id="bd">Тонкая золотая окантовка по краю</button></div></div>
       </details>
-      <div class="field"><label for="cap">Подпись внизу (по желанию)</label><textarea id="cap" maxlength="90" placeholder="Например: Участок 12 соток · Новосибирская область"></textarea></div>
-      <div class="field"><label for="con">Контакты внизу</label><input id="con" type="text" value="+7 913 001 90 41 · Telegram @NAKalashnikov"></div>
+      <div data-tab="text" class="field"><label for="cap">Подпись внизу (по желанию)</label><textarea id="cap" maxlength="90" placeholder="Например: Участок 12 соток · Новосибирская область"></textarea></div>
+      <div data-tab="text" class="field"><label for="con">Контакты внизу</label><input id="con" type="text" value="+7 913 001 90 41 · Telegram @NAKalashnikov"></div>
       </div>
-      <div class="note">Настройки запоминаются в этом браузере.</div>
+      <div data-tab="more" class="note">Настройки запоминаются в этом браузере.</div>
+      <nav id="tabs" aria-label="Разделы настроек"></nav>
     </div>
-    <div>
+    <div id="pv">
       <div class="hint" id="err" role="status"></div>
       <div class="top"><b id="cnt"></b><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="clr" type="button" hidden>Убрать все фото</button><button class="btn ghost" id="fo" type="button">Рамка для видео (PNG)</button><button class="btn ghost" id="all" type="button" hidden>Скачать все</button><button class="btn ghost" id="zip" type="button" hidden>Скачать архивом (ZIP)</button></span></div>
       <div class="field" id="dgF"><span class="lbl">Двигать пальцем по кадру</span>
@@ -1837,7 +1871,7 @@ var qrcode = function() {
   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(st,s)}catch(e){}
   if(st.pt==='b')st.pt='w';if(st.spl==='e')st.spl='g';
   if(Array.isArray(st.fl)){var _bl=function(f){f=f||{};return !(f.t||'').trim()&&(f.x==null||f.x==50)&&(f.y==null||f.y==50)&&(f.s==null||f.s==120)};while(st.fl.length>1&&_bl(st.fl[st.fl.length-1]))st.fl.pop()}
-  try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',lb:'lb'},qany=false;
+  try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',v7:'s7v',c7:'s7c',v8:'s8v',c8:'s8c',v9:'s9v',c9:'s9c',v10:'s10v',c10:'s10c',v11:'s11v',c11:'s11c',v12:'s12v',c12:'s12c',lb:'lb'},qany=false;
     Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,400);qany=true}});
     if(qany){st.bx='d';try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -1973,7 +2007,7 @@ var qrcode = function() {
     };
     if(st.tfront!==false)drawMe();
     var ot=(st.ot||'').trim(),od=(st.od||'').trim();
-    var osts=[[st.s1v,st.s1c],[st.s2v,st.s2c],[st.s3v,st.s3c],[st.s4v,st.s4c],[st.s5v,st.s5c],[st.s6v,st.s6c]].filter(function(q){return (q[0]||'').trim()});
+    var osts=(function(){var a=[];for(var i=1;i<=12;i++)a.push([st['s'+i+'v'],st['s'+i+'c']]);return a})().filter(function(q){return (q[0]||'').trim()});
     if(ot||od){
       var olt=st.bx==='c',pd=44*u,ip=26*u,isG=st.bx==='g',sz=st.os/100;
       var mw=(rw-2*pd-(isG?0:2*ip))*st.ow/100,px=isG?pd:pd+ip;
@@ -2033,7 +2067,7 @@ var qrcode = function() {
       ctx.shadowColor='transparent';ctx.shadowBlur=0;
     }
     if(osts.length){
-      var nsz=st.os/100,nmg=28*u,npd=24*u,nvs=Math.round(60*u*nsz),ncs=Math.round(28*u*nsz),nn=osts.length,nrows=nn>3?2:1,ncols=nn===4?2:(nn>4?3:nn),
+      var nsz=st.os/100,nmg=28*u,npd=24*u,nvs=Math.round(60*u*nsz),ncs=Math.round(28*u*nsz),nn=osts.length,ncols=nn===4?2:(nn>4?3:nn),nrows=Math.ceil(nn/ncols),
           nrh=nvs*1.05+ncs*1.7,nph=npd*2+nrows*nrh+(nrows-1)*npd*0.5,
           nw=ncols>1?rw-2*nmg:Math.min(rw-2*nmg,rw*0.62),nx=rx+(rw-nw)/2,ny=ry+nmg+Math.max(0,rh-2*nmg-nph)*(st.sny==null?70:st.sny)/100,cwid=nw/ncols,nlt=st.bx==='c',nfam=st.nf==='m'?'Montserrat,Inter,system-ui,sans-serif':(st.nf==='s'?'"Cormorant Garamond",Georgia,serif':'Inter,system-ui,sans-serif');
       if(!fo)LAY.sn={ay:rh-2*nmg-nph};
@@ -2310,7 +2344,7 @@ var qrcode = function() {
   function setPl(v){st.pl=v;$('pl').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='1')===v))})}
   setPl(st.pl);$('pl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setPl(b.dataset.v==='1');save();sched()});
   setWm(st.wm);$('wm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setWm(b.dataset.v==='1');save();sched()});
-  ['s1v','s1c','s2v','s2c','s3v','s3c','s4v','s4c','s5v','s5c','s6v','s6c'].forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
+  (function(){var a=[];for(var i=1;i<=12;i++)a.push('s'+i+'v','s'+i+'c');return a})().forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
   function buildFl(){
     var box=$('flbox');box.innerHTML='';var PR=['#FFFFFF','#F3E6D6','#E3C084','#8E1F3A','#1E1A1B'];
     if(!Array.isArray(st.fl)||!st.fl.length)st.fl=[{}];
@@ -2401,7 +2435,7 @@ var qrcode = function() {
   $('fo').addEventListener('click',async function(){
     try{await Promise.all([document.fonts.load('700 40px Montserrat'),document.fonts.load('700 40px "Cormorant Garamond"'),document.fonts.load('700 40px Inter')])}catch(e){}
     var cv=draw([{img:null,w:1080,h:1920}],true);var b=await toBlob(cv,true);
-    var box=$('foBox');if(!box){box=document.createElement('div');box.id='foBox';box.style.cssText='margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start';$('fo').closest('.top').insertAdjacentElement('afterend',box)}
+    var box=$('foBox');if(!box){box=document.createElement('div');box.id='foBox';box.setAttribute('data-tab','more');box.style.cssText='margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start';$('fo').closest('.top').insertAdjacentElement('afterend',box)}
     if(box._u)URL.revokeObjectURL(box._u);box._u=URL.createObjectURL(b);
     var file=new File([b],'KalashnikovEstate_ramka.png',{type:'image/png'});
     var canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
@@ -2474,7 +2508,7 @@ var qrcode = function() {
       else if(el.classList.contains('seg')){if(PAINT[k])PAINT[k]();else el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(String(st[k])===b.dataset.v))})}
       else if(tg==='BUTTON'){el.setAttribute('aria-pressed',String(!!st[k]))}});
     setWm(st.wm);setPl(st.pl);document.body.dataset.mode=st.mode;buildFl()}
-  var PK='ke-photo-presets',TXT=['ot','od','s1v','s1c','s2v','s2c','lb','qr','qt','cap','con','sk','sh','ss','sb'];
+  var PK='ke-photo-presets',TXT=['ot','od','s1v','s1c','s2v','s2c','s3v','s3c','s4v','s4c','s5v','s5c','s6v','s6c','s7v','s7c','s8v','s8c','s9v','s9c','s10v','s10c','s11v','s11c','s12v','s12c','lb','qr','qt','cap','con','sk','sh','ss','sb'];
   function getP(){try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){return {}}}
   function putP(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){$('err').textContent='Не удалось сохранить шаблон.'}}
   function listP(){var box=$('pL');box.innerHTML='';var P=getP();Object.keys(P).forEach(function(n){
@@ -2492,6 +2526,38 @@ var qrcode = function() {
   listP();
   enhanceRanges(document);
   window.__photoTool={add:addFiles,items:items,resync:resync,st:st};
+
+  /* телефон: вкладки снизу как в CapCut; на компьютере остаётся как было */
+  (function(){
+    var mq=window.matchMedia('(max-width:760px)'),pnl=$('panel'),nav=$('tabs'),dgF=$('dgF'),topB=document.querySelector('#pv .top'),homes=[];
+    var TABS=[['photo','▦','Фото','b'],['text','Aa','Текст','f'],['nums','123','Цифры','f'],['frame','▢','Рамка','f'],['label','◆','Метка','f'],['slide','Aa','Слайд','s'],['drag','✥','Двигать','f'],['more','⋯','Ещё','b']];
+    TABS.forEach(function(t){var b=document.createElement('button');b.type='button';b.dataset.t=t[0];b.className='k-'+t[3];b.innerHTML='<i>'+t[1]+'</i>'+t[2];nav.appendChild(b)});
+    function vis(b){return b.offsetParent!==null}
+    function setTab(t,toggle){
+      if(toggle&&document.body.dataset.tab===t&&!document.body.classList.contains('col')){document.body.classList.add('col');paint();size();return}
+      document.body.classList.remove('col');document.body.dataset.tab=t;paint();size();pnl.scrollTop=0}
+    function paint(){[].forEach.call(nav.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.t===document.body.dataset.tab&&!document.body.classList.contains('col')))})}
+    function size(){requestAnimationFrame(function(){document.documentElement.style.setProperty('--sh',pnl.offsetHeight+'px')})}
+    nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTab(b.dataset.t,true)});
+    function mv(el,tab){if(!el)return;homes.push({el:el,p:el.parentNode,n:el.nextSibling});el.setAttribute('data-tab',tab);pnl.insertBefore(el,nav)}
+    function enter(){
+      document.body.classList.add('cc');
+      [].forEach.call(document.querySelectorAll('details.grp'),function(d){d.open=true});
+      mv(dgF,'drag');mv(topB,'more');
+      if(!document.body.dataset.tab)document.body.dataset.tab='photo';
+      document.body.classList.remove('col');paint();size()}
+    function leave(){
+      document.body.classList.remove('cc','col');
+      homes.reverse().forEach(function(h){h.el.removeAttribute('data-tab');h.p.insertBefore(h.el,h.n)});homes=[];
+      [].forEach.call(document.querySelectorAll('details.grp'),function(d){d.open=false});
+      document.documentElement.style.removeProperty('--sh')}
+    function apply(){if(mq.matches){if(!document.body.classList.contains('cc'))enter()}else if(document.body.classList.contains('cc'))leave()}
+    if(window.ResizeObserver)new ResizeObserver(size).observe(pnl);
+    window.addEventListener('resize',size);
+    new MutationObserver(function(){if(!document.body.classList.contains('cc'))return;var cur=nav.querySelector('[data-t="'+document.body.dataset.tab+'"]');if(!cur||!vis(cur))setTab('photo')}).observe(document.body,{attributes:true,attributeFilter:['data-mode']});
+    (mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply));
+    apply();
+  })();
 })();
 </script>
 </body></html>

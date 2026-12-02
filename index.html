@@ -403,7 +403,7 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
     <div class="field"><label for="phScheme">Для какой схемы делаем кадр</label><select id="phScheme" style="width:100%;min-height:46px;border-radius:8px;font:inherit;padding:0 10px"></select><span class="hint">Выберите ипотеку, рассрочку или траншевую: цифры подставятся по выбранной схеме из «Сравнения».</span></div>
     <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="phAll" type="button">Выбрать все</button><button class="btn ghost" id="phNone" type="button">Снять все</button></div>
     <div id="phList"></div>
-    <span class="hint" id="phMsg">Отметьте до шести значений (если какого-то значения нет в расчёте, оно пропускается), затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.</span>
+    <span class="hint" id="phMsg">Отметьте любые значения (если какого-то нет в расчёте, оно пропускается), затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.</span>
   </section>
 
   <div class="actions">
@@ -894,7 +894,7 @@ function phCur(){var it=phItem();
 function phSelKeys(){var it=phItem();if(!it)return PHS;
   if(PHX[it.id])return PHX[it.id];
   var d=[],k=0;phCur().forEach(function(n,i){if(n[2]==null)return;if(i===0||(k<3&&/Платёж|Взнос сразу|Остаток|Доплата/.test(n[0]))){d.push(n[0]);if(i>0)k++}});return d}
-function phNote(){var n=phSelKeys().length;$('phMsg').textContent=n>6?'Отмечено больше шести: в кадр попадут первые шесть.':'Отметьте до шести значений, затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.'}
+function phNote(){var n=phSelKeys().length;$('phMsg').textContent=n>12?'В кадр помещается до 12 значений, лишние не попадут.':'Отметьте любые значения, затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.'}
 function phBuild(){
   var sc=$('phScheme'),box=$('phList');if(!sc||!box)return;
   if(PHSC!=='MAIN'&&!phItem())PHSC='MAIN';
@@ -916,7 +916,7 @@ $('toPhoto').addEventListener('click',function(){var it=phItem();
   if(!it&&!PH){$('copyMsg').textContent='Сначала введите данные расчёта.';return}
   var q=['t='+encodeURIComponent('Расчёт от сомелье')],k=0,sel=phSelKeys();
   if(it)q.push('d='+encodeURIComponent(it.name));
-  phCur().forEach(function(n){if(k>=6||sel.indexOf(n[0])<0||n[2]==null)return;k++;q.push('v'+k+'='+encodeURIComponent(n[2]),'c'+k+'='+encodeURIComponent(n[3]))});
+  phCur().forEach(function(n){if(k>=12||sel.indexOf(n[0])<0||n[2]==null)return;k++;q.push('v'+k+'='+encodeURIComponent(n[2]),'c'+k+'='+encodeURIComponent(n[3]))});
   if(!k){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}
   window.open('photo.html?'+q.join('&'),'_blank')});
 $('apply').addEventListener('click',function(){location.href='card.html?calc='+encodeURIComponent(last)+'#zayavka'});
