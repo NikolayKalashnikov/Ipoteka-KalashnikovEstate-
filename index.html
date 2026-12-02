@@ -400,7 +400,8 @@ details.sub>*:not(summary){margin-top:10px}.krows{display:flex;flex-direction:co
 
   <section class="card" id="phSel" aria-labelledby="h-ph">
     <h2 id="h-ph">Что вывести в кадр для сторис</h2>
-    <div class="field"><label for="phScheme">Для какой схемы делаем кадр</label><select id="phScheme" style="width:100%;min-height:46px;border-radius:8px;font:inherit;padding:0 10px"></select><span class="hint">Выберите ипотеку, рассрочку или траншевую: цифры подставятся по выбранной схеме из «Сравнения».</span></div>
+    <div class="field"><label for="phScheme">Для какой схемы делаем кадр</label><select id="phScheme" style="width:100%;min-height:46px;border-radius:8px;font:inherit;padding:0 10px"></select><span class="hint">Выберите ипотеку, рассрочку или траншевую: цифры подставятся по выбранной схеме. Если схема не заполнена, подскажу, где её настроить.</span></div>
+    <div class="field"><label for="phMode">Как показать цифры в кадре</label><select id="phMode" style="width:100%;min-height:46px;border-radius:8px;font:inherit;padding:0 10px"><option value="cols">Колонками по периодам (удобнее клиенту)</option><option value="flat">Отдельными цифрами</option></select></div>
     <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="phAll" type="button">Выбрать все</button><button class="btn ghost" id="phNone" type="button">Снять все</button></div>
     <div id="phList"></div>
     <span class="hint" id="phMsg">Отметьте любые значения (если какого-то нет в расчёте, оно пропускается), затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.</span>
@@ -814,7 +815,7 @@ function calc(){
   $('dduHint').textContent=ddu?'Ремонт входит в цену: ПВ и кредит считаются от суммы «квартира + ремонт».':'Ремонт вторым договором: вне ипотеки, платится отдельно, в кредит и ПВ не входит.';
   $('payment').textContent=loan>0?rub(pay):'—';
   $('barPay').textContent=loan>0?rub(pay):'—';
-  PH=loan>0?{pay:[rub(pay)+' в мес.',years>15?'платёж, первые 15 лет':'платёж в месяц'],rate:[pct(eff),'ставка'],term:[years+' лет','срок кредита'],down:[rub(total),'первый взнос'],price:[rub(T),'стоимость объекта'],loan:[rub(Math.max(loan,0)),'сумма кредита'],after:(after&&after.pay>0)?[rub(after.pay)+' в мес.',mk?'платёж после субсидии (оценка)':'платёж после 15 лет (оценка)']:null,econ:econ>0.5?[rub(econ)+' в мес.','экономия при взносе от 50 %']:null,bal:(after&&after.bal>0)?[rub(after.bal),'остаток долга через '+after.y+' '+(after.y===1?'год':(after.y<5?'года':'лет'))]:null,arate:(after&&after.rate>0)?[pct(after.rate),'ставка после '+after.y+' '+(after.y===1?'года':'лет')]:null}:null;
+  PH=loan>0?{pay:[rub(pay)+' в мес.',years>15?'платёж, первые 15 лет':'платёж в месяц'],rate:[pct(eff),'ставка'],term:[years+' лет','срок кредита'],down:[rub(total),'первый взнос'],price:[rub(T),'стоимость объекта'],loan:[rub(Math.max(loan,0)),'сумма кредита'],after:(after&&after.pay>0)?[rub(after.pay)+' в мес.',mk?'платёж после субсидии (оценка)':'платёж после 15 лет (оценка)']:null,econ:econ>0.5?[rub(econ)+' в мес.','экономия при взносе от 50 %']:null,ay:(after&&after.y)||0,bal:(after&&after.bal>0)?[rub(after.bal),'остаток долга через '+after.y+' '+(after.y===1?'год':(after.y<5?'года':'лет'))]:null,arate:(after&&after.rate>0)?[pct(after.rate),'ставка после '+after.y+' '+(after.y===1?'года':'лет')]:null}:null;
   var meta=[[cur.hi>0?'Ставки':'Ставка',cur.hi>0?pct(eff)+' + '+pct(it?M.itm:M.mrk):pct(eff)],['Срок',years+' лет'],['Кредит',rub(Math.max(loan,0))]];
   $('heroMeta').innerHTML=meta.map(function(m){return '<span>'+m[0]+' <b>'+m[1]+'</b></span>'}).join('');
 
@@ -882,42 +883,71 @@ function calc(){
     'Расчёт предварительный, не является офертой банка.','Калашников Николай · +7 913 001 90 41'].filter(function(x,i,a){return !(x===''&&a[i-1]==='')}).join('\n');
 }
 
-var PHN=[['price','Стоимость объекта'],['pay','Платёж в месяц'],['after','Платёж после 15 лет (оценка)'],['bal','Остаток долга после 15 лет (с него рыночная ставка)'],['arate','Ставка после 15 лет'],['rate','Ставка'],['term','Срок'],['down','Первый взнос'],['loan','Сумма кредита'],['econ','Экономия при взносе от 50 %']],PHK='ke-calc-ph',PHSK='ke-calc-phs',PHXK='ke-calc-phx',PHS=['pay','rate'],PHSC='MAIN',PHX={},PHR=[];
-try{var _p=JSON.parse(localStorage.getItem(PHK)||'null');if(Array.isArray(_p))PHS=_p}catch(e){}
-try{PHSC=localStorage.getItem(PHSK)||'MAIN';var _x=JSON.parse(localStorage.getItem(PHXK)||'null');if(_x&&typeof _x==='object')PHX=_x}catch(e){}
-function phSave(){try{localStorage.setItem(PHK,JSON.stringify(PHS));localStorage.setItem(PHSK,PHSC);localStorage.setItem(PHXK,JSON.stringify(PHX))}catch(e){}}
+var PHN=[['pay','Платёж в месяц (первый период)','A'],['rate','Ставка','A'],['loan','Сумма кредита','A'],['after','Платёж после льготного периода (оценка)','B'],['arate','Ставка после льготного периода','B'],['bal','Остаток долга после льготного периода (с него рыночная ставка)','B'],['price','Стоимость объекта','C'],['down','Первый взнос','C'],['term','Срок','C'],['econ','Экономия при взносе от 50 %','C']],
+PCAP={pay:'платёж в месяц',after:'платёж в месяц (оценка)',rate:'ставка',arate:'ставка',loan:'сумма кредита',bal:'остаток долга',price:'стоимость объекта',down:'первый взнос',term:'срок кредита',econ:'экономия в месяц при взносе от 50 %'},
+PHD_C=['pay','rate','loan','after','arate','bal','price','down','term'],PHD_F=['pay','rate'],
+CAT=[['R1','Рассрочка без процентов','Рассрочки'],['D','Рассрочка до сдачи дома, затем ипотека','Рассрочки'],['S','Поэтапная рассрочка, затем ипотека','Рассрочки'],['K1','Своя рассрочка 1','Рассрочки'],['E','Траншевая ипотека','Траншевая ипотека'],['E2','Траншевая, затем переход на семейную ипотеку','Траншевая ипотека']],
+PHSK='ke-calc-phs',PHXK='ke-calc-phx',PHMK='ke-calc-phm',PHK2='ke-calc-ph2',PHK='ke-calc-ph3',PHS_C=null,PHS_F=null,PHSC='MAIN',PHM='cols',PHX={},PHR=[],phSig='';
+function phLoad(k){try{var v=JSON.parse(localStorage.getItem(k)||'null');return Array.isArray(v)?v:null}catch(e){return null}}
+PHS_C=phLoad(PHK2);PHS_F=phLoad(PHK);
+try{PHSC=localStorage.getItem(PHSK)||'MAIN';PHM=localStorage.getItem(PHMK)==='flat'?'flat':'cols';var _x=JSON.parse(localStorage.getItem(PHXK)||'null');if(_x&&typeof _x==='object')PHX=_x}catch(e){}
+function phSave(){try{if(PHS_C)localStorage.setItem(PHK2,JSON.stringify(PHS_C));if(PHS_F)localStorage.setItem(PHK,JSON.stringify(PHS_F));localStorage.setItem(PHSK,PHSC);localStorage.setItem(PHMK,PHM);localStorage.setItem(PHXK,JSON.stringify(PHX))}catch(e){}}
 function phLc(t){return t.charAt(0).toLowerCase()+t.slice(1)}
+function phYw(y){return y===1?'год':(y<5?'года':'лет')}
 function phItem(){return PHSC==='MAIN'?null:(PHR.filter(function(x){return x.id===PHSC&&x.id!=='MAIN'})[0]||null)}
+function phMissing(){if(PHSC==='MAIN'||phItem())return null;var c=CAT.filter(function(x){return x[0]===PHSC})[0];return c||['','Эта схема','Рассрочки']}
+function phGrp(l){if(/^(Цена для клиента|Цена с ремонтом|Взнос сразу|Минимальный взнос|Ваши средства|Нужно оплатить сразу|Доплата в день сделки|Кредит|Требуемый взнос|Не хватает)/.test(l))return 'A';
+  if(/закрывает|по ипотеке потом|Платёж после|Остаток на \d+-м месяце|Проценты на остаток|Ещё платежей/.test(l))return 'C';return 'B'}
 function phCur(){var it=phItem();
-  if(!it)return PHN.map(function(n){var v=PH&&PH[n[0]];return [n[0],n[1],v?v[0]:null,v?v[1]:'']});
-  return it.rows.map(function(r){return [r[0],r[0],r[1]>0.5?rub(r[1]):null,phLc(r[0])]})}
-function phSelKeys(){var it=phItem();if(!it)return PHS;
-  if(PHX[it.id])return PHX[it.id];
-  var d=[],k=0;phCur().forEach(function(n,i){if(n[2]==null)return;if(i===0||(k<3&&/Платёж|Взнос сразу|Остаток|Доплата/.test(n[0]))){d.push(n[0]);if(i>0)k++}});return d}
-function phNote(){var n=phSelKeys().length;$('phMsg').textContent=n>12?'В кадр помещается до 12 значений, лишние не попадут.':'Отметьте любые значения, затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.'}
+  if(!it)return PHN.map(function(n){var v=PH&&PH[n[0]];return [n[0],n[1],v?v[0].replace(/ в мес\.$/,''):null,PCAP[n[0]]||(v?v[1]:''),n[2]]});
+  return it.rows.map(function(r){return [r[0],r[0],r[1]>0.5?rub(r[1]):null,phLc(r[0]).replace(/ · \d+ мес$/,''),phGrp(r[0])]})}
+function phSelKeys(){var it=phItem(),cols=PHM==='cols';
+  if(!it)return cols?(PHS_C||PHD_C):(PHS_F||PHD_F);
+  var sk=it.id+(cols?':c':':f');if(PHX[sk])return PHX[sk];
+  var d=[],cnt={A:0,B:0,C:0};
+  phCur().forEach(function(n,i){if(n[2]==null)return;
+    if(cols){if(i===0||(/Цена для клиента|Взнос сразу|Платёж|Ежемесячно|закрывает/.test(n[0])&&cnt[n[4]]<3)){d.push(n[0]);cnt[n[4]]++}}
+    else if(i===0||(d.length<4&&/Платёж|Взнос сразу|Остаток|Доплата/.test(n[0])))d.push(n[0])});return d}
+function phSetSel(ks){var it=phItem(),cols=PHM==='cols';if(!it){if(cols)PHS_C=ks;else PHS_F=ks}else PHX[it.id+(cols?':c':':f')]=ks;phSave()}
+function phNote(){var n=phSelKeys().length,m=phMissing();$('phMsg').textContent=m?'':(PHM==='flat'&&n>12?'В кадр помещается до 12 значений, лишние не попадут.':(PHM==='cols'?'Отметьте строки: они разложатся по колонкам (периодам). Затем нажмите «Сделать кадр для сторис». Всё можно поправить в редакторе фото.':'Отметьте любые значения, затем нажмите «Сделать кадр для сторис». Всё можно поправить в редакторе фото.'))}
 function phBuild(){
-  var sc=$('phScheme'),box=$('phList');if(!sc||!box)return;
-  if(PHSC!=='MAIN'&&!phItem())PHSC='MAIN';
+  var sc=$('phScheme'),box=$('phList'),md=$('phMode');if(!sc||!box)return;
+  var sig=JSON.stringify([PHSC,PHM,PHR.map(function(x){return x.id+x.name+x.rows.map(function(r){return r[1]}).join(',')}),PH?Object.keys(PH).map(function(k){return PH[k]}):0,phSelKeys()]);
+  if(sig===phSig)return;phSig=sig;
   sc.innerHTML='';var o=document.createElement('option');o.value='MAIN';o.textContent='Ипотека: основной расчёт';sc.appendChild(o);
-  PHR.forEach(function(x){if(x.id==='MAIN')return;var q=document.createElement('option');q.value=x.id;q.textContent=x.name;sc.appendChild(q)});
-  sc.value=PHSC;
-  var sel=phSelKeys();box.innerHTML='';
+  var have={};PHR.forEach(function(x){if(x.id==='MAIN')return;have[x.id]=1;var q=document.createElement('option');q.value=x.id;q.textContent=x.name;sc.appendChild(q)});
+  CAT.forEach(function(c){if(have[c[0]])return;var q=document.createElement('option');q.value=c[0];q.textContent=c[1]+' (не заполнено)';sc.appendChild(q)});
+  sc.value=PHSC;md.value=PHM;
+  box.innerHTML='';var mm=phMissing();
+  if(mm){var d=document.createElement('div');d.className='hint';d.style.cssText='padding:8px 0';d.textContent='Эта схема пока не посчитана. Заполните блок «'+mm[2]+'» в калькуляторе выше. Для перехода на семейную ипотеку нужна семейная программа.';
+    var bt=document.createElement('button');bt.type='button';bt.className='btn ghost';bt.style.marginTop='8px';bt.textContent='Открыть блок «'+mm[2]+'»';
+    bt.onclick=function(){var el=$(mm[2]==='Траншевая ипотека'?'cTr':'cInst');if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}};d.appendChild(document.createElement('br'));d.appendChild(bt);box.appendChild(d);phNote();return}
+  var sel=phSelKeys();
   phCur().forEach(function(n){if(PHSC!=='MAIN'&&n[2]==null)return;
     var l=document.createElement('label');l.style.cssText='display:flex;gap:8px;align-items:center;padding:6px 0;cursor:pointer';
     var c=document.createElement('input');c.type='checkbox';c.checked=sel.indexOf(n[0])>=0;c.setAttribute('data-k',n[0]);
-    c.onchange=function(){var ks=[].map.call(box.querySelectorAll('input:checked'),function(e){return e.getAttribute('data-k')});if(PHSC==='MAIN')PHS=ks;else PHX[PHSC]=ks;phSave();phNote()};
+    c.onchange=function(){phSetSel([].map.call(box.querySelectorAll('input:checked'),function(e){return e.getAttribute('data-k')}));phSig='';phNote()};
     l.appendChild(c);l.appendChild(document.createTextNode(n[1]+(n[2]!=null&&PHSC!=='MAIN'?': '+n[2]:'')));box.appendChild(l)});
   phNote()}
-function phSet(all){var box=$('phList');[].forEach.call(box.querySelectorAll('input'),function(e){e.checked=all});var ks=all?[].map.call(box.querySelectorAll('input'),function(e){return e.getAttribute('data-k')}):[];if(PHSC==='MAIN')PHS=ks;else PHX[PHSC]=ks;phSave();phNote()}
-$('phScheme').addEventListener('change',function(){PHSC=this.value;phSave();phBuild()});
+function phSet(all){var box=$('phList');[].forEach.call(box.querySelectorAll('input'),function(e){e.checked=all});phSetSel(all?[].map.call(box.querySelectorAll('input'),function(e){return e.getAttribute('data-k')}):[]);phSig='';phNote()}
+$('phScheme').addEventListener('change',function(){PHSC=this.value;phSave();phSig='';phBuild()});
+$('phMode').addEventListener('change',function(){PHM=this.value==='flat'?'flat':'cols';phSave();phSig='';phBuild()});
 phBuild();
 $('phAll').addEventListener('click',function(){phSet(true)});$('phNone').addEventListener('click',function(){phSet(false)});
 $('toPhoto').addEventListener('click',function(){var it=phItem();
+  if(phMissing()){$('copyMsg').textContent='Эта схема не заполнена: заполните её блок в калькуляторе.';return}
   if(!it&&!PH){$('copyMsg').textContent='Сначала введите данные расчёта.';return}
-  var q=['t='+encodeURIComponent('Расчёт от сомелье')],k=0,sel=phSelKeys();
+  var q=['t='+encodeURIComponent('Расчёт от сомелье')],k=0,sel=phSelKeys(),L=phCur();
   if(it)q.push('d='+encodeURIComponent(it.name));
-  phCur().forEach(function(n){if(k>=12||sel.indexOf(n[0])<0||n[2]==null)return;k++;q.push('v'+k+'='+encodeURIComponent(n[2]),'c'+k+'='+encodeURIComponent(n[3]))});
-  if(!k){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}
+  if(PHM==='cols'){
+    var H={A:'',B:'',C:''},ay=PH&&PH.ay;
+    if(!it){H.A=ay?'Первые '+ay+' '+phYw(ay):'Ипотека';H.B=ay?'После '+ay+' '+phYw(ay):'Дальше';H.C='Объект'}else{H.A='Сразу';H.B='Платежи';H.C='Потом'}
+    var cols=['A','B','C'].map(function(g){var rows=L.filter(function(n){return n[4]===g&&sel.indexOf(n[0])>=0&&n[2]!=null}).slice(0,6);return rows.length?H[g]+'\n'+rows.map(function(n){return n[2]+' | '+n[3]}).join('\n'):''}).filter(Boolean);
+    if(!cols.length){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}
+    q.push('g='+encodeURIComponent(cols.join('\n\n')))}
+  else{
+    L.forEach(function(n){if(k>=12||sel.indexOf(n[0])<0||n[2]==null)return;k++;q.push('v'+k+'='+encodeURIComponent(n[2]+(!it&&(n[0]==='pay'||n[0]==='after'||n[0]==='econ')?' в мес.':'')),'c'+k+'='+encodeURIComponent(n[3]))});
+    if(!k){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}}
   window.open('photo.html?'+q.join('&'),'_blank')});
 $('apply').addEventListener('click',function(){location.href='card.html?calc='+encodeURIComponent(last)+'#zayavka'});
 $('copy').addEventListener('click',function(){

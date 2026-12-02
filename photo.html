@@ -100,6 +100,8 @@ body.cc .grp>summary{display:none}
 body.cc .grp{border:0;padding:0;margin-bottom:0;background:transparent}
 body.cc .field{margin-bottom:10px}
 body.cc.col #panel>*:not(#tabs){display:none!important}
+body.cc:not(.col) #panel{height:40dvh}
+body.cc.col #panel{height:auto}
 body.cc:not([data-tab="photo"]) #panel [data-tab="photo"],body.cc:not([data-tab="text"]) #panel [data-tab="text"],body.cc:not([data-tab="nums"]) #panel [data-tab="nums"],body.cc:not([data-tab="frame"]) #panel [data-tab="frame"],body.cc:not([data-tab="label"]) #panel [data-tab="label"],body.cc:not([data-tab="slide"]) #panel [data-tab="slide"],body.cc:not([data-tab="drag"]) #panel [data-tab="drag"],body.cc:not([data-tab="more"]) #panel [data-tab="more"]{display:none}
 </style>
 </head><body><div class="wrap">
@@ -171,6 +173,7 @@ body.cc:not([data-tab="photo"]) #panel [data-tab="photo"],body.cc:not([data-tab=
         <label for="os" class="hint">Размер текста</label><input id="os" type="range" min="60" max="220" value="100">
         <label for="ow" class="hint">Ширина текста</label><input id="ow" type="range" min="40" max="100" value="100"></div>
       <details data-tab="nums" class="grp"><summary>Цифры на фото (до 12 колонок)</summary>
+        <div class="field"><label for="scol">Колонки по периодам (заголовок, под ним строки «цифра | подпись»)</label><textarea id="scol" rows="7" maxlength="1500" placeholder="Первые 15 лет&#10;58 701 ₽ | платёж в месяц&#10;6 % | ставка&#10;&#10;После 15 лет&#10;73 721 ₽ | платёж в месяц (оценка)"></textarea><span class="hint">Колонки разделяйте пустой строкой, до 4 колонок. Если здесь что-то есть, показываются они, а обычные цифры ниже скрыты. Чтобы вернуть обычные цифры, очистите это поле.</span></div>
         <div class="nr"><span class="nn">1</span><input id="s1v" type="text" maxlength="24" placeholder="цифра: от 6,2 млн ₽" aria-label="Колонка 1: цифра"><input id="s1c" type="text" maxlength="40" placeholder="подпись: цена за квартиру" aria-label="Колонка 1: подпись"></div>
         <div class="nr"><span class="nn">2</span><input id="s2v" type="text" maxlength="24" placeholder="цифра: 2027" aria-label="Колонка 2: цифра"><input id="s2c" type="text" maxlength="40" placeholder="подпись: год сдачи" aria-label="Колонка 2: подпись"></div>
         <div class="nr"><span class="nn">3</span><input id="s3v" type="text" maxlength="24" placeholder="цифра" aria-label="Колонка 3: цифра"><input id="s3c" type="text" maxlength="40" placeholder="подпись" aria-label="Колонка 3: подпись"></div>
@@ -1871,9 +1874,9 @@ var qrcode = function() {
   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(st,s)}catch(e){}
   if(st.pt==='b')st.pt='w';if(st.spl==='e')st.spl='g';
   if(Array.isArray(st.fl)){var _bl=function(f){f=f||{};return !(f.t||'').trim()&&(f.x==null||f.x==50)&&(f.y==null||f.y==50)&&(f.s==null||f.s==120)};while(st.fl.length>1&&_bl(st.fl[st.fl.length-1]))st.fl.pop()}
-  try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',v7:'s7v',c7:'s7c',v8:'s8v',c8:'s8c',v9:'s9v',c9:'s9c',v10:'s10v',c10:'s10c',v11:'s11v',c11:'s11c',v12:'s12v',c12:'s12c',lb:'lb'},qany=false;
-    Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,400);qany=true}});
-    if(qany){st.bx='d';try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
+  try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',v7:'s7v',c7:'s7c',v8:'s8v',c8:'s8c',v9:'s9v',c9:'s9c',v10:'s10v',c10:'s10c',v11:'s11v',c11:'s11c',v12:'s12v',c12:'s12c',g:'scol',lb:'lb'},qany=false;
+    Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,QM[k]==='scol'?1500:400);qany=true}});
+    if(qany){if(!qs.has('g'))st.scol='';st.bx='d';try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
   var items=[],frames=[],timer=0,gen=0;
   var C={wine:'#6B1527',deep:'#560E20',deep2:'#3A0F1D',gold:'#C9A56A',cream:'#F6ECE3'};
@@ -1933,9 +1936,12 @@ var qrcode = function() {
       else{ctx.fillStyle=c;ctx.fillText(p.t,x,y)}
       x+=ctx.measureText(p.t).width});x+=sp})}
   function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  var SC=1,PVS=0.62,fontsOK=false,busy=false,again=false,idleT=0;
+  function parseCols(t){var cols=[];String(t||'').split(/\n\s*\n/).forEach(function(b){var ls=b.split('\n').map(function(x){return x.trim()}).filter(Boolean);if(!ls.length)return;var h='';if(ls[0].indexOf('|')<0)h=ls.shift();
+      var rows=ls.slice(0,6).map(function(l){var q=l.split('|');return [q[0].trim(),(q.slice(1).join('|')||'').trim()]}).filter(function(r){return r[0]||r[1]});if(h||rows.length)cols.push({h:h,r:rows})});return cols.slice(0,4)}
   function draw(fr,fo){
     var it=fr[0],d=pickDims(fr),W=d[0],H=d[1],u=Math.min(W,H)/1080;
-    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
+    var cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);var ctx=cv.getContext('2d');if(SC!==1)ctx.scale(SC,SC);
     var cap=(st.cap||'').trim(),con=(st.con||'').trim();
     var padX=44*u,topH=st.tb===false?0:Math.round((st.sty==='wine'?128:108)*u),P=PAL[st.sty]||PAL.wine;
     var botH=Math.round((cap?(con?216:170):(con?124:70))*u);
@@ -1963,9 +1969,9 @@ var qrcode = function() {
       ctx.restore();
     }
     if(!fo){
-      if(fr.length<2)paintCell(it.img,it.w,it.h,rx,fy,rw,fh);
+      if(fr.length<2)paintCell((SC<1&&it.pimg)||it.img,it.w,it.h,rx,fy,rw,fh);
       else{var gn=fr.length,gp=Math.round(6*u),chh=(fh-gp*(gn-1))/gn;
-        fr.forEach(function(q,i){paintCell(q.img,q.w,q.h,rx,fy+i*(chh+gp),rw,chh)});
+        fr.forEach(function(q,i){paintCell((SC<1&&q.pimg)||q.img,q.w,q.h,rx,fy+i*(chh+gp),rw,chh)});
         ctx.fillStyle=C.gold;for(var gi=1;gi<gn;gi++)ctx.fillRect(rx,fy+gi*(chh+gp)-gp,rw,gp)}
     }
     if(!fo)LAY={W:W,H:H,rx:rx,ry:ry,rw:rw,rh:rh,u:u,fl:[],me:null,ov:null,wm:null};
@@ -2040,7 +2046,7 @@ var qrcode = function() {
         var bxx=px-ip,byy=py-ip,bww=maxLW+2*ip,bhh=cH+2*ip,brr=22*u;
         if(st.bx==='gl'){
           ctx.save();rr(ctx,bxx,byy,bww,bhh,brr);ctx.clip();
-          try{if('filter' in ctx){ctx.filter='blur('+Math.round(14*u)+'px)';ctx.drawImage(cv,0,0);ctx.filter='none'}}catch(e){}
+          try{if('filter' in ctx){ctx.filter='blur('+Math.round(14*u*SC)+'px)';ctx.drawImage(cv,0,0,W,H);ctx.filter='none'}}catch(e){}
           ctx.fillStyle='rgba(22,8,12,.36)';ctx.fillRect(bxx,byy,bww,bhh);ctx.restore();
           rr(ctx,bxx,byy,bww,bhh,brr);ctx.lineWidth=2*u;ctx.strokeStyle='rgba(255,255,255,.5)';ctx.stroke();
         }else{
@@ -2066,7 +2072,33 @@ var qrcode = function() {
       dl.forEach(function(l,i){drawLine(ctx,l,px+(l.ind?ind:0),cy2+dfs*0.95+i*dfs*1.38,dfn,dcol,hcol,false,u)});
       ctx.shadowColor='transparent';ctx.shadowBlur=0;
     }
-    if(osts.length){
+    var scols=parseCols(st.scol);
+    if(scols.length){
+      var snz=st.os/100,smg=28*u,spd=24*u,snc=scols.length,smr=0,shasH=false;
+      scols.forEach(function(c){smr=Math.max(smr,c.r.length);if(c.h)shasH=true});
+      var shh=Math.round(25*u*snz),svs=Math.round(46*u*snz),scs=Math.round(23*u*snz),srow=svs*1.05+scs*1.55+spd*0.45,shH=shasH?shh*2.1:0,
+          snph=spd*2+shH+smr*srow,snw=rw-2*smg,snx=rx+smg,sny=ry+smg+Math.max(0,rh-2*smg-snph)*(st.sny==null?70:st.sny)/100,scw=snw/snc,
+          snlt=st.bx==='c',sfam=st.nf==='m'?'Montserrat,Inter,system-ui,sans-serif':(st.nf==='s'?'"Cormorant Garamond",Georgia,serif':'Inter,system-ui,sans-serif');
+      if(!fo)LAY.sn={ay:rh-2*smg-snph};
+      ctx.save();rr(ctx,snx,sny,snw,snph,22*u);
+      ctx.fillStyle={d:'rgba(22,8,12,.82)',c:'rgba(246,236,227,.96)',b:'rgba(107,21,39,.94)',f:'rgba(22,8,12,.4)',gl:'rgba(22,8,12,.55)',g:'rgba(22,8,12,.66)'}[st.bx]||'rgba(22,8,12,.8)';ctx.fill();
+      if(st.bx==='f'||st.bx==='gl'||st.bx==='c'){ctx.lineWidth=2.5*u;ctx.strokeStyle=st.bx==='gl'?'rgba(255,255,255,.5)':C.gold;ctx.stroke()}
+      ctx.restore();
+      ctx.textAlign='center';ctx.textBaseline='alphabetic';
+      scols.forEach(function(c,ci){
+        var cx=snx+scw*(ci+0.5),ty0=sny+spd;
+        if(ci>0){ctx.fillStyle=snlt?'rgba(42,15,23,.3)':'rgba(255,255,255,.3)';ctx.fillRect(snx+scw*ci-1*u,sny+spd*0.7,Math.max(1.5,2*u),snph-spd*1.4)}
+        if(c.h){var hf=shh,ht=c.h.toUpperCase();ctx.font='700 '+hf+'px Inter,system-ui,sans-serif';while(ctx.measureText(ht).width>scw-spd&&hf>14){hf-=1;ctx.font='700 '+hf+'px Inter,system-ui,sans-serif'}
+          ctx.fillStyle=snlt?'#6B1527':'#FFFFFF';ctx.fillText(ht,cx,ty0+shh*0.95);
+          ctx.fillStyle=snlt?'#B08D57':C.gold;ctx.fillRect(cx-22*u,ty0+shh*1.35,44*u,Math.max(2,3*u))}
+        c.r.forEach(function(r,ri){
+          var ty=ty0+shH+ri*srow,vf=svs,v=r[0],cp=r[1];
+          ctx.font='700 '+vf+'px '+sfam;while(ctx.measureText(v).width>scw-spd&&vf>16){vf-=2;ctx.font='700 '+vf+'px '+sfam}
+          ctx.fillStyle=snlt?'#8E1F3A':'#E3C084';ctx.fillText(v,cx,ty+svs*0.85);
+          if(cp){var cf=scs;ctx.font='500 '+cf+'px Inter,system-ui,sans-serif';while(ctx.measureText(cp).width>scw-spd&&cf>13){cf-=1;ctx.font='500 '+cf+'px Inter,system-ui,sans-serif'}
+            ctx.fillStyle=snlt?'#2A0F17':'rgba(255,255,255,.92)';ctx.fillText(cp,cx,ty+svs*0.85+scs*1.4)}})});
+      ctx.textAlign='left';
+    }else if(osts.length){
       var nsz=st.os/100,nmg=28*u,npd=24*u,nvs=Math.round(60*u*nsz),ncs=Math.round(28*u*nsz),nn=osts.length,ncols=nn===4?2:(nn>4?3:nn),nrows=Math.ceil(nn/ncols),
           nrh=nvs*1.05+ncs*1.7,nph=npd*2+nrows*nrh+(nrows-1)*npd*0.5,
           nw=ncols>1?rw-2*nmg:Math.min(rw-2*nmg,rw*0.62),nx=rx+(rw-nw)/2,ny=ry+nmg+Math.max(0,rh-2*nmg-nph)*(st.sny==null?70:st.sny)/100,cwid=nw/ncols,nlt=st.bx==='c',nfam=st.nf==='m'?'Montserrat,Inter,system-ui,sans-serif':(st.nf==='s'?'"Cormorant Garamond",Georgia,serif':'Inter,system-ui,sans-serif');
@@ -2133,7 +2165,7 @@ var qrcode = function() {
     ctx.restore();
     if(gl){
       [[0,topH],[H-botH,botH]].forEach(function(b){ctx.save();ctx.beginPath();ctx.rect(0,b[0],W,b[1]);ctx.clip();
-        try{if('filter' in ctx){ctx.filter='blur('+Math.round(16*u)+'px)';ctx.drawImage(cv,0,0);ctx.filter='none'}}catch(e){}
+        try{if('filter' in ctx){ctx.filter='blur('+Math.round(16*u*SC)+'px)';ctx.drawImage(cv,0,0,W,H);ctx.filter='none'}}catch(e){}
         ctx.fillStyle='rgba(22,8,12,.5)';ctx.fillRect(0,b[0],W,b[1]);ctx.restore()});
     }
     // золотые линии
@@ -2187,7 +2219,7 @@ var qrcode = function() {
   }
   function drawSlide(fr){
     var it=fr[0],d=st.fmt==='auto'?DIMS['916']:DIMS[st.fmt],W=d[0],H=d[1],u=Math.min(W,H)/1080;
-    var cv=document.createElement('canvas');cv.width=W;cv.height=H;var ctx=cv.getContext('2d');
+    var cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);var ctx=cv.getContext('2d');if(SC!==1)ctx.scale(SC,SC);
     var G1='#F3DFAA',G2='#D9B97A',G3='#C79F5A',BT0='#F7E7B8',BT1='#E5CA8A';
     var PLS={
       w:{c0:'#5E0F24',c1:'#1A0309',gold:G2,ghi:G1,h0:G1,h1:G2,h2:G3,hl:'#FFF4D6',sub:'#F3E6D6',vg:'rgba(0,0,0,.5)',scr:'rgba(18,3,9,.32)',scf:'rgba(18,3,9,.66)',b0:BT0,b1:BT1,bt:'#2A0F17',sh:'rgba(0,0,0,.45)'},
@@ -2271,47 +2303,65 @@ var qrcode = function() {
     if(st.bd){ctx.save();ctx.strokeStyle='rgba(201,165,106,.85)';ctx.lineWidth=Math.max(2,2.5*u);ctx.strokeRect(16*u,16*u,W-32*u,H-32*u);ctx.restore()}
     return cv;
   }
-  function toBlob(cv,png){return new Promise(function(ok){cv.toBlob(ok,png?'image/png':'image/jpeg',0.93)})}
+  function toBlob(cv,png,q){return new Promise(function(ok){cv.toBlob(ok,png?'image/png':'image/jpeg',q||0.93)})}
   function fname(i){return 'KalashnikovEstate_'+('0'+(i+1)).slice(-2)+'.jpg'}
   var DL=null;try{if(window.claude&&claude.use)claude.use('downloads').then(function(d){DL=d},function(){})}catch(e){}
   function dl(blob,name){
     if(DL){return DL.save({filename:name,data:blob}).catch(function(e){if(e&&e.code==='declined')return;var h=document.getElementById('err');if(h)h.textContent='Не удалось сохранить. Нажмите на фото и удерживайте, затем «Сохранить».'})}
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},2000)}
-  async function render(){
+  /* полноразмерный файл: делается по требованию или в паузе, а не при каждом движении ползунка */
+  function getBlob(fr){
+    if(!fr.fp)fr.fp=(async function(){var s0=SC;SC=1;var cv;try{cv=(st.mode==='slide'?drawSlide:draw)(fr)}finally{SC=s0}return await toBlob(cv)})();
+    return fr.fp}
+  function render(){if(busy){again=true;return Promise.resolve()}busy=true;return (async function(){try{do{again=false;await renderOnce()}while(again)}finally{busy=false}})()}
+  async function renderOnce(){
     var my=++gen;var res=$('res');
-    var NN=+st.lay||1;frames=[];
-    if(st.mode==='slide'){items.forEach(function(q){frames.push([q])});if(!frames.length)frames.push([{img:null,w:1,h:1}]);if(st.fin!==false)frames.push([{fin:true,img:null,w:1,h:1}])}
-    else for(var fi=0;fi<items.length;fi+=NN)frames.push(items.slice(fi,fi+NN));
+    var NN=+st.lay||1;var nf=[];
+    if(st.mode==='slide'){items.forEach(function(q){nf.push([q])});if(!nf.length)nf.push([{img:null,w:1,h:1}]);if(st.fin!==false)nf.push([{fin:true,img:null,w:1,h:1}])}
+    else for(var fi=0;fi<items.length;fi+=NN)nf.push(items.slice(fi,fi+NN));
+    frames=nf;
     $('cnt').textContent=frames.length?('Готово кадров: '+frames.length):'';
     $('all').hidden=$('zip').hidden=frames.length<2;$('clr').hidden=!frames.length;
     if(!items.length&&st.mode!=='slide'){res.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Здесь появятся кадры</b>Выберите одно или несколько фото слева.</div>';return}
-    try{await Promise.all([document.fonts.load('700 40px Montserrat'),document.fonts.load('700 40px "Cormorant Garamond"'),document.fonts.load('700 40px Inter'),document.fonts.load('600 40px Inter')])}catch(e){}
+    if(!fontsOK){try{await Promise.all([document.fonts.load('700 40px Montserrat'),document.fonts.load('700 40px "Cormorant Garamond"'),document.fonts.load('700 40px Inter'),document.fonts.load('600 40px Inter')]);fontsOK=true}catch(e){}}
+    var pv=[];
     for(var i=0;i<frames.length;i++){
-      var cv=(st.mode==='slide'?drawSlide:draw)(frames[i]);var b=await toBlob(cv);if(my!==gen)return;
-      frames[i].blob=b;frames[i].cw=cv.width;frames[i].ch=cv.height;
+      SC=PVS;var cv;try{cv=(st.mode==='slide'?drawSlide:draw)(frames[i])}finally{SC=1}
+      var b=await toBlob(cv,false,0.86);if(again||my!==gen)return;
+      pv.push(b);frames[i].cw=cv.width;frames[i].ch=cv.height;
     }
     if(my!==gen)return;
-    res.innerHTML='';
-    frames.forEach(function(it,i){
-      var div=document.createElement('div');div.className='item';
-      var img=document.createElement('img');img.alt='Фото '+(i+1)+' в рамке';img.src=URL.createObjectURL(it.blob);
-      var row=document.createElement('div');row.className='row';
-      var b1=document.createElement('button');b1.type='button';b1.className='btn';b1.textContent='Скачать';b1.onclick=function(){dl(it.blob,fname(i))};
-      row.appendChild(b1);
-      var file=new File([it.blob],fname(i),{type:'image/jpeg'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){
-        var b2=document.createElement('button');b2.type='button';b2.className='btn ghost';b2.textContent='В галерею / отправить';
-        b2.onclick=function(){navigator.share({files:[file]}).catch(function(){})};row.appendChild(b2)}
-      var hint=document.createElement('div');hint.className='hint';hint.textContent='Если кнопка не сработала: нажмите на фото и удерживайте, затем «Сохранить».';
-      var pos=document.createElement('div');pos.className='pos';pos.appendChild(img);
+    var cur=res.querySelectorAll(':scope > .item');
+    if(cur.length===frames.length&&!res.querySelector('.empty')){
+      frames.forEach(function(it,i){var d=cur[i],img=d.querySelector('img'),old=img.src;d._it=it;img.src=URL.createObjectURL(pv[i]);
+        if(old&&old.indexOf('blob:')===0)setTimeout(function(){URL.revokeObjectURL(old)},1500)})
+    }else{
+      res.innerHTML='';
+      var probe=null;try{probe=new File(['x'],'a.jpg',{type:'image/jpeg'})}catch(e){}
+      var canShare=!!(navigator.canShare&&probe&&navigator.canShare({files:[probe]}));
+      frames.forEach(function(it,i){
+        var div=document.createElement('div');div.className='item';div._it=it;
+        var img=document.createElement('img');img.alt='Фото '+(i+1)+' в рамке';img.src=URL.createObjectURL(pv[i]);
+        var row=document.createElement('div');row.className='row';
+        var b1=document.createElement('button');b1.type='button';b1.className='btn';b1.textContent='Скачать';b1.onclick=async function(){var f=div._it;await dl(await getBlob(f),fname(frames.indexOf(f)))};
+        row.appendChild(b1);
+        if(canShare){
+          var b2=document.createElement('button');b2.type='button';b2.className='btn ghost';b2.textContent='В галерею / отправить';
+          b2.onclick=async function(){var f=div._it,bl=await getBlob(f);navigator.share({files:[new File([bl],fname(frames.indexOf(f)),{type:'image/jpeg'})]}).catch(function(){})};row.appendChild(b2)}
+        var hint=document.createElement('div');hint.className='hint';hint.textContent='Если кнопка не сработала: нажмите «Скачать» ещё раз или сделайте скриншот кадра.';
+        var pos=document.createElement('div');pos.className='pos';pos.appendChild(img);
+        var xb=document.createElement('button');xb.type='button';xb.className='x';xb.textContent='×';xb.setAttribute('aria-label','Убрать этот кадр');xb.title='Убрать этот кадр';
+        xb.onclick=function(){var f=div._it;if(f[0]&&f[0].fin){st.fin=false;if(PAINT.fin)PAINT.fin();save();sched();return}items=items.filter(function(q){return f.indexOf(q)<0});sched()};pos.appendChild(xb);
+        div.appendChild(pos);div.appendChild(row);div.appendChild(hint);res.appendChild(div);
+      });
+    }
+    /* безопасные зоны: рисуем поверх, обновляем при каждой перерисовке */
+    [].forEach.call(res.querySelectorAll('.item'),function(d,i){var it=frames[i],pos=d.querySelector('.pos'),old=pos.querySelector('.safe');if(old)old.remove();
       if(st.sz&&st.mode!=='slide'&&it.cw){var rt=it.ch/it.cw,sf=document.createElement('div');sf.className='safe';
         if(rt>1.7){sf.innerHTML='<i style="left:0;right:0;top:0;height:13%">Закроет интерфейс Instagram</i><i style="left:0;right:0;bottom:0;height:18%">Закроет подписи и кнопки</i>'}
         else if(rt>1.2&&rt<1.3){sf.innerHTML='<i style="left:0;top:0;bottom:0;width:3.1%"></i><i style="right:0;top:0;bottom:0;width:3.1%"></i>'}
-        if(sf.innerHTML)pos.appendChild(sf)}
-      var xb=document.createElement('button');xb.type='button';xb.className='x';xb.textContent='×';xb.setAttribute('aria-label','Убрать этот кадр');xb.title='Убрать этот кадр';
-      xb.onclick=function(){if(it[0]&&it[0].fin){st.fin=false;if(PAINT.fin)PAINT.fin();save();sched();return}items=items.filter(function(q){return it.indexOf(q)<0});sched()};pos.appendChild(xb);
-      div.appendChild(pos);div.appendChild(row);div.appendChild(hint);res.appendChild(div);
-    });
+        if(sf.innerHTML)pos.insertBefore(sf,pos.querySelector('.x'))}});
+    clearTimeout(idleT);var snap=frames;idleT=setTimeout(async function(){for(var k=0;k<snap.length;k++){if(snap!==frames)return;try{await getBlob(snap[k])}catch(e){}}},900);
   }
   var lastR=0;
   function sched(){if(timer)return;var wait=Math.max(0,50-(Date.now()-lastR));timer=setTimeout(function(){timer=0;lastR=Date.now();render()},wait)}
@@ -2321,7 +2371,9 @@ var qrcode = function() {
       var f=arr[k],im=null;
       try{im=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){
         try{im=await new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=u})}catch(e2){im=null}}
-      if(im)items.push({img:im,w:im.width||im.naturalWidth,h:im.height||im.naturalHeight});else bad.push(f.name||'файл');
+      if(im){var iw0=im.width||im.naturalWidth,ih0=im.height||im.naturalHeight,pk=Math.min(1,1400/Math.max(iw0,ih0)),pim=null;
+        if(pk<1){try{pim=document.createElement('canvas');pim.width=Math.round(iw0*pk);pim.height=Math.round(ih0*pk);var pc=pim.getContext('2d');pc.imageSmoothingQuality='high';pc.drawImage(im,0,0,pim.width,pim.height)}catch(e3){pim=null}}
+        items.push({img:im,pimg:pim,w:iw0,h:ih0})}else bad.push(f.name||'файл');
     }
     if(bad.length)$('err').textContent='Не удалось открыть: '+bad.join(', ')+'. Частая причина: формат HEIC в браузере не на iPhone. В настройках iPhone выберите «Фото → Перенос на Mac или ПК → Автоматически» или откройте программу в Safari.';
     sched();
@@ -2344,7 +2396,7 @@ var qrcode = function() {
   function setPl(v){st.pl=v;$('pl').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='1')===v))})}
   setPl(st.pl);$('pl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setPl(b.dataset.v==='1');save();sched()});
   setWm(st.wm);$('wm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setWm(b.dataset.v==='1');save();sched()});
-  (function(){var a=[];for(var i=1;i<=12;i++)a.push('s'+i+'v','s'+i+'c');return a})().forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
+  (function(){var a=[];for(var i=1;i<=12;i++)a.push('s'+i+'v','s'+i+'c');a.push('scol');return a})().forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
   function buildFl(){
     var box=$('flbox');box.innerHTML='';var PR=['#FFFFFF','#F3E6D6','#E3C084','#8E1F3A','#1E1A1B'];
     if(!Array.isArray(st.fl)||!st.fl.length)st.fl=[{}];
@@ -2450,7 +2502,7 @@ var qrcode = function() {
       else if(k==='d')dl(b,'KalashnikovEstate_ramka_dlya_video.png');
       else if(k==='x'){box.remove()}};
     box.scrollIntoView({block:'nearest',behavior:'smooth'})});
-  $('all').addEventListener('click',async function(){for(var i=0;i<frames.length;i++){if(frames[i].blob){await dl(frames[i].blob,fname(i));await new Promise(function(r){setTimeout(r,450)})}}});
+  $('all').addEventListener('click',async function(){for(var i=0;i<frames.length;i++){await dl(await getBlob(frames[i]),fname(i));await new Promise(function(r){setTimeout(r,450)})}});
 
   togBind('sz','sz');
   var STK=['Ипотека 6 %','Сдача 2027','Без комиссии','Выбор сомелье','Новинка','Цена снижена','Рассрочка 0 %'];
@@ -2499,7 +2551,7 @@ var qrcode = function() {
     var end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,list.length,true);end.setUint16(10,list.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
     return new Blob(parts.concat(cen,[end.buffer]),{type:'application/zip'})}
   $('zip').addEventListener('click',async function(){
-    var list=[];frames.forEach(function(f,i){if(f.blob)list.push({name:fname(i),blob:f.blob})});if(!list.length)return;
+    var list=[];for(var zi=0;zi<frames.length;zi++)list.push({name:fname(zi),blob:await getBlob(frames[zi])});if(!list.length)return;
     dl(await makeZip(list),'KalashnikovEstate_kadry.zip')});
   /* шаблоны */
   function resync(){
@@ -2508,7 +2560,7 @@ var qrcode = function() {
       else if(el.classList.contains('seg')){if(PAINT[k])PAINT[k]();else el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(String(st[k])===b.dataset.v))})}
       else if(tg==='BUTTON'){el.setAttribute('aria-pressed',String(!!st[k]))}});
     setWm(st.wm);setPl(st.pl);document.body.dataset.mode=st.mode;buildFl()}
-  var PK='ke-photo-presets',TXT=['ot','od','s1v','s1c','s2v','s2c','s3v','s3c','s4v','s4c','s5v','s5c','s6v','s6c','s7v','s7c','s8v','s8c','s9v','s9c','s10v','s10c','s11v','s11c','s12v','s12c','lb','qr','qt','cap','con','sk','sh','ss','sb'];
+  var PK='ke-photo-presets',TXT=['ot','od','s1v','s1c','s2v','s2c','s3v','s3c','s4v','s4c','s5v','s5c','s6v','s6c','s7v','s7c','s8v','s8c','s9v','s9c','s10v','s10c','s11v','s11c','s12v','s12c','scol','lb','qr','qt','cap','con','sk','sh','ss','sb'];
   function getP(){try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){return {}}}
   function putP(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){$('err').textContent='Не удалось сохранить шаблон.'}}
   function listP(){var box=$('pL');box.innerHTML='';var P=getP();Object.keys(P).forEach(function(n){
