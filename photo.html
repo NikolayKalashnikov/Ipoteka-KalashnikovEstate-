@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#34312F"><title>Фото в фирменной рамке</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
 <style>
 /* Раскладка: слева настройки, справа готовые кадры; на телефоне всё в одну колонку.
@@ -2400,7 +2400,22 @@ var qrcode = function() {
   $('clr').addEventListener('click',function(){items=[];sched()});
   $('fo').addEventListener('click',async function(){
     try{await Promise.all([document.fonts.load('700 40px Montserrat'),document.fonts.load('700 40px "Cormorant Garamond"'),document.fonts.load('700 40px Inter')])}catch(e){}
-    var cv=draw([{img:null,w:1080,h:1920}],true);var b=await toBlob(cv,true);dl(b,'KalashnikovEstate_ramka_dlya_video.png')});
+    var cv=draw([{img:null,w:1080,h:1920}],true);var b=await toBlob(cv,true);
+    var box=$('foBox');if(!box){box=document.createElement('div');box.id='foBox';box.style.cssText='margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start';$('fo').closest('.top').insertAdjacentElement('afterend',box)}
+    if(box._u)URL.revokeObjectURL(box._u);box._u=URL.createObjectURL(b);
+    var file=new File([b],'KalashnikovEstate_ramka.png',{type:'image/png'});
+    var canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+    box.innerHTML='<img alt="Рамка для видео" style="width:110px;border-radius:8px;background:repeating-conic-gradient(#8884 0 25%,#fff4 0 50%) 0 0/16px 16px">'+
+      '<div style="flex:1;min-width:210px"><b>Рамка для видео готова (прозрачный PNG)</b>'+
+      '<div class="hint" style="margin:6px 0 10px">Сначала сохраните её в «Фото», потом наложите на видео в CapCut или InShot: «Наложение» → «Добавить» → выберите рамку, растяните на весь экран. Видео с рамкой сохраните и выложите в Instagram как обычное.</div>'+
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">'+(canShare?'<button type="button" class="btn" data-a="s">Сохранить в «Фото» / поделиться</button>':'')+'<button type="button" class="btn ghost" data-a="d">Скачать файл</button><button type="button" class="btn ghost" data-a="x">Закрыть</button></div>'+
+      (canShare?'<div class="hint" style="margin-top:8px">В меню выберите «Сохранить изображение» (iPhone) или «Галерея» (Android).</div>':'<div class="hint" style="margin-top:8px">На телефоне нажмите на картинку и удерживайте, затем «Сохранить в Фото».</div>')+'</div>';
+    box.querySelector('img').src=box._u;
+    box.onclick=function(e){var a=e.target.closest('button');if(!a)return;var k=a.dataset.a;
+      if(k==='s')navigator.share({files:[file]}).catch(function(){});
+      else if(k==='d')dl(b,'KalashnikovEstate_ramka_dlya_video.png');
+      else if(k==='x'){box.remove()}};
+    box.scrollIntoView({block:'nearest',behavior:'smooth'})});
   $('all').addEventListener('click',async function(){for(var i=0;i<frames.length;i++){if(frames[i].blob){await dl(frames[i].blob,fname(i));await new Promise(function(r){setTimeout(r,450)})}}});
 
   togBind('sz','sz');
