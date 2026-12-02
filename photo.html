@@ -133,15 +133,18 @@ body:not([data-mode="slide"]) .m-slide{display:none}
 - Закрытый двор без машин
 - От 6,2 млн ₽"></textarea>
         <span class="hint">Выделить слова цветом: возьмите их в звёздочки, например *от 6,2 млн ₽*.</span>
-        <div class="seg" id="op" role="group" aria-label="Где разместить текст"><button type="button" data-v="b" aria-pressed="true">Внизу фото</button><button type="button" data-v="m" aria-pressed="false">По центру</button><button type="button" data-v="t" aria-pressed="false">Вверху фото</button></div>
         <label for="oy" class="hint">Положение по высоте: вверх ↔ вниз</label><input id="oy" type="range" min="0" max="100" value="100">
         <label for="os" class="hint">Размер текста</label><input id="os" type="range" min="60" max="220" value="100">
         <label for="ow" class="hint">Ширина текста</label><input id="ow" type="range" min="40" max="100" value="100"></div>
-      <details class="grp"><summary>Цифры под заголовком (две колонки)</summary>
+      <details class="grp"><summary>Цифры на фото (до 4 колонок)</summary>
         <div class="field"><label for="s1v">Колонка 1: цифра</label><input id="s1v" type="text" maxlength="24" placeholder="от 6,2 млн ₽"></div>
         <div class="field"><label for="s1c">Колонка 1: подпись</label><input id="s1c" type="text" maxlength="40" placeholder="цена за квартиру"></div>
         <div class="field"><label for="s2v">Колонка 2: цифра</label><input id="s2v" type="text" maxlength="24" placeholder="2027"></div>
         <div class="field"><label for="s2c">Колонка 2: подпись</label><input id="s2c" type="text" maxlength="40" placeholder="год сдачи"></div>
+        <div class="field"><label for="s3v">Колонка 3: цифра</label><input id="s3v" type="text" maxlength="24"></div>
+        <div class="field"><label for="s3c">Колонка 3: подпись</label><input id="s3c" type="text" maxlength="40"></div>
+        <div class="field"><label for="s4v">Колонка 4: цифра</label><input id="s4v" type="text" maxlength="24"></div>
+        <div class="field"><label for="s4c">Колонка 4: подпись</label><input id="s4c" type="text" maxlength="40"></div>
         <div class="field"><label for="sny">Цифры: выше ↔ ниже</label><input id="sny" type="range" min="0" max="100" value="70"></div>
       </details>
       <details class="grp"><summary>Свободные надписи: цифры в любом месте</summary><div id="flbox"></div></details>
@@ -1824,9 +1827,9 @@ var qrcode = function() {
 (function(){
   var $=function(i){return document.getElementById(i)};
   var LAY={fl:[]};
-  var KEY='ke-photo-frame',st={sny:70,lbd:'n',lby:0,fl:[{},{},{}],tb:true,lg:true,wy:50,s1v:'',s1c:'',s2v:'',s2c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'auto',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
+  var KEY='ke-photo-frame',st={sny:70,lbd:'n',lby:0,fl:[{},{},{}],tb:true,lg:true,wy:50,s1v:'',s1c:'',s2v:'',s2c:'',s3v:'',s3c:'',s4v:'',s4c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'auto',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(st,s)}catch(e){}
-  try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',lb:'lb'},qany=false;
+  try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',lb:'lb'},qany=false;
     Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,400);qany=true}});
     if(qany){st.bx='d';try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -1962,7 +1965,7 @@ var qrcode = function() {
     };
     if(st.tfront!==false)drawMe();
     var ot=(st.ot||'').trim(),od=(st.od||'').trim();
-    var osts=[[st.s1v,st.s1c],[st.s2v,st.s2c]].filter(function(q){return (q[0]||'').trim()});
+    var osts=[[st.s1v,st.s1c],[st.s2v,st.s2c],[st.s3v,st.s3c],[st.s4v,st.s4c]].filter(function(q){return (q[0]||'').trim()});
     if(ot||od){
       var olt=st.bx==='c',pd=44*u,ip=26*u,isG=st.bx==='g',sz=st.os/100;
       var mw=(rw-2*pd-(isG?0:2*ip))*st.ow/100,px=isG?pd:pd+ip;
@@ -2022,19 +2025,20 @@ var qrcode = function() {
       ctx.shadowColor='transparent';ctx.shadowBlur=0;
     }
     if(osts.length){
-      var nsz=st.os/100,nmg=28*u,npd=24*u,nvs=Math.round(60*u*nsz),ncs=Math.round(28*u*nsz),nph=npd*2+nvs*1.05+ncs*1.7,ncol=osts.length,
-          nw=osts.length>1?rw-2*nmg:Math.min(rw-2*nmg,rw*0.62),nx=rx+(rw-nw)/2,ny=ry+nmg+Math.max(0,rh-2*nmg-nph)*(st.sny==null?70:st.sny)/100,cwid=nw/ncol,nlt=st.bx==='c';
+      var nsz=st.os/100,nmg=28*u,npd=24*u,nvs=Math.round(60*u*nsz),ncs=Math.round(28*u*nsz),nn=osts.length,nrows=nn>3?2:1,ncols=nrows===2?2:nn,
+          nrh=nvs*1.05+ncs*1.7,nph=npd*2+nrows*nrh+(nrows-1)*npd*0.5,
+          nw=ncols>1?rw-2*nmg:Math.min(rw-2*nmg,rw*0.62),nx=rx+(rw-nw)/2,ny=ry+nmg+Math.max(0,rh-2*nmg-nph)*(st.sny==null?70:st.sny)/100,cwid=nw/ncols,nlt=st.bx==='c';
       if(!fo)LAY.sn={ay:rh-2*nmg-nph};
       ctx.save();rr(ctx,nx,ny,nw,nph,22*u);
       ctx.fillStyle={d:'rgba(22,8,12,.82)',c:'rgba(246,236,227,.96)',b:'rgba(107,21,39,.94)',f:'rgba(22,8,12,.4)',gl:'rgba(22,8,12,.55)',g:'rgba(22,8,12,.66)'}[st.bx]||'rgba(22,8,12,.8)';ctx.fill();
       if(st.bx==='f'||st.bx==='gl'||st.bx==='c'){ctx.lineWidth=2.5*u;ctx.strokeStyle=st.bx==='gl'?'rgba(255,255,255,.5)':C.gold;ctx.stroke()}
       ctx.restore();
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
-      osts.forEach(function(q,i){var v=(q[0]||'').trim(),c=(q[1]||'').trim(),vf=nvs,cx=nx+cwid*(i+0.5);
+      osts.forEach(function(q,i){var v=(q[0]||'').trim(),c=(q[1]||'').trim(),vf=nvs,rI=Math.floor(i/ncols),cI=i%ncols,cx=nx+cwid*(cI+0.5),ty=ny+npd+rI*(nrh+npd*0.5);
         ctx.font='700 '+vf+'px Inter,system-ui,sans-serif';while(ctx.measureText(v).width>cwid-npd&&vf>18){vf-=2;ctx.font='700 '+vf+'px Inter,system-ui,sans-serif'}
-        ctx.fillStyle=nlt?'#8E1F3A':'#E3C084';ctx.fillText(v,cx,ny+npd+nvs*0.85);
-        if(c){ctx.font='500 '+ncs+'px Inter,system-ui,sans-serif';ctx.fillStyle=nlt?'#2A0F17':'rgba(255,255,255,.92)';ctx.fillText(c,cx,ny+npd+nvs*0.85+ncs*1.5,cwid-npd)}
-        if(i>0){ctx.fillStyle=nlt?'rgba(42,15,23,.3)':'rgba(255,255,255,.35)';ctx.fillRect(nx+cwid*i-1*u,ny+npd*0.8,Math.max(1.5,2*u),nph-npd*1.6)}});
+        ctx.fillStyle=nlt?'#8E1F3A':'#E3C084';ctx.fillText(v,cx,ty+nvs*0.85);
+        if(c){ctx.font='500 '+ncs+'px Inter,system-ui,sans-serif';ctx.fillStyle=nlt?'#2A0F17':'rgba(255,255,255,.92)';ctx.fillText(c,cx,ty+nvs*0.85+ncs*1.5,cwid-npd)}
+        if(cI>0){ctx.fillStyle=nlt?'rgba(42,15,23,.3)':'rgba(255,255,255,.35)';ctx.fillRect(nx+cwid*cI-1*u,ty-npd*0.2,Math.max(1.5,2*u),nrh)}});
       ctx.textAlign='left';
     }
     (st.fl||[]).forEach(function(f,fi){
@@ -2297,7 +2301,7 @@ var qrcode = function() {
   function setPl(v){st.pl=v;$('pl').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='1')===v))})}
   setPl(st.pl);$('pl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setPl(b.dataset.v==='1');save();sched()});
   setWm(st.wm);$('wm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setWm(b.dataset.v==='1');save();sched()});
-  ['s1v','s1c','s2v','s2c'].forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
+  ['s1v','s1c','s2v','s2c','s3v','s3c','s4v','s4c'].forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
   function buildFl(){
     var box=$('flbox');box.innerHTML='';var PR=['#FFFFFF','#E3C084','#E0587A','#6B1527','#1E1A1B'];
     if(!Array.isArray(st.fl))st.fl=[{},{},{}];
@@ -2325,9 +2329,7 @@ var qrcode = function() {
   $('wmo').value=st.wmo;$('wmo').addEventListener('input',function(){st.wmo=+this.value;save();sched()});
   $('ot').value=st.ot;$('ot').addEventListener('input',function(){st.ot=this.value;save();sched()});
   $('od').value=st.od;$('od').addEventListener('input',function(){st.od=this.value;save();sched()});
-  function setOp(v){st.op=v;$('op').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))})}
-  setOp(st.op);$('op').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setOp(b.dataset.v);st.oy={b:100,m:50,t:0}[b.dataset.v];$('oy').value=st.oy;save();sched()});
-  ['oy','os','ow'].forEach(function(id){$(id).value=st[id];$(id).addEventListener('input',function(){st[id]=+this.value;if(id==='oy')setOp('x');save();sched()})});
+  ['oy','os','ow'].forEach(function(id){$(id).value=st[id];$(id).addEventListener('input',function(){st[id]=+this.value;save();sched()})});
   var PAINT={};
   function segBind(id,key,conv,after){var el=$(id);function paint(){el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(String(st[key])===b.dataset.v))})}
     PAINT[id]=paint;paint();el.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;st[key]=conv?conv(b.dataset.v):b.dataset.v;if(after)after(b.dataset.v);paint();save();sched()})}
