@@ -2631,6 +2631,159 @@ var qrcode = function() {
     (mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply));
     apply();
   })();
+  /* ===== Видео-монтаж ===== */
+  (function(){
+    var vm=null,clips=[],busyV=false,ovCache=null,musicEl=null,musicFile=null,curStop=null;
+    function el(t,a,h){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.textContent=h;return e}
+    function fmtT(s){return (Math.round(s*10)/10).toFixed(1)+' с'}
+    function clipLen(c){return c.type==='video'?Math.max(0.2,(c.t1-c.t0)/c.speed):c.dur}
+    function totalLen(){return clips.reduce(function(s,c){return s+clipLen(c)},0)}
+    function withDims(fn){var o=st.fmt;st.fmt='916';try{return fn()}finally{st.fmt=o}}
+    function pickMime(){var L=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+      if(!window.MediaRecorder)return '';for(var i=0;i<L.length;i++){try{if(MediaRecorder.isTypeSupported(L[i]))return L[i]}catch(e){}}return ''}
+    async function loadFonts(){try{await Promise.all([document.fonts.load('700 40px Montserrat'),document.fonts.load('700 40px "Cormorant Garamond"'),document.fonts.load('700 40px Inter')])}catch(e){}}
+    function frameCanvas(kind,W,H){ // прозрачная рамка: kind 'cur' или индекс слайда
+      return withDims(function(){var fr=[{img:null,w:1080,h:1920}];var s0=SC;SC=1;try{
+        if(kind!=='cur'&&st.sl&&st.sl[kind]){fr.sl=st.sl[kind];var o=drawAnyT(fr);return fit(o,W,H)}
+        return fit(draw(fr,true),W,H)}finally{SC=s0}})}
+    function drawAnyT(fr){var bk={scol:st.scol,od:st.od};st.scol=fr.sl.g;if(fr.sl.d)st.od=fr.sl.d;try{return draw(fr,true)}finally{st.scol=bk.scol;st.od=bk.od}}
+    function fit(cv,W,H){var c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(cv,0,0,W,H);return c}
+    function slideCanvas(i,W,H){return withDims(function(){var s0=SC;SC=1;try{return fit(drawAny(frames[i]),W,H)}finally{SC=s0}})}
+    function cover(ctx,src,sw,sh,W,H,z){var s=Math.max(W/sw,H/sh)*(z||1),dw=sw*s,dh=sh*s;ctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh)}
+
+    function open(){
+      if(vm){vm.hidden=false;document.body.style.overflow='hidden';return}
+      vm=el('div',{id:'vm',role:'dialog','aria-label':'Монтаж видео'});
+      vm.style.cssText='position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);color:var(--ink,#222);overflow:auto;padding:14px 16px 40px;-webkit-overflow-scrolling:touch';
+      var wrap=el('div');wrap.style.cssText='max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:12px';vm.appendChild(wrap);
+      var hd=el('div');hd.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px';hd.appendChild(el('b',null,'Монтаж видео'));
+      var cl=el('button',{type:'button','class':'btn ghost'},'Закрыть');cl.onclick=function(){stopAll();vm.hidden=true;document.body.style.overflow=''};hd.appendChild(cl);wrap.appendChild(hd);
+      wrap.appendChild(el('div',{'class':'hint'},'Соберите ролик: добавьте видео и слайды, при желании наложите рамку и музыку. Всё считается на телефоне, ничего не загружается.'));
+      var add=el('div');add.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+      var inV=el('input',{type:'file',accept:'video/*',multiple:'multiple'});inV.hidden=true;
+      var bV=el('button',{type:'button','class':'btn'},'+ Видео');bV.onclick=function(){inV.click()};
+      var bS=el('button',{type:'button','class':'btn ghost'},'+ Слайды из кадров');bS.onclick=addSlides;
+      add.appendChild(bV);add.appendChild(bS);add.appendChild(inV);wrap.appendChild(add);
+      inV.onchange=function(){addVideos(inV.files);inV.value=''};
+      var list=el('div',{id:'vList'});wrap.appendChild(list);
+      var opt=el('div');opt.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))';
+      function sel(id,lab,opts,def){var f=el('div',{'class':'field'});f.appendChild(el('label',{'for':id},lab));var s=el('select',{id:id});s.style.cssText='width:100%;min-height:44px;border-radius:8px;font:inherit;padding:0 10px';opts.forEach(function(o){var op=el('option',{value:o[0]},o[1]);s.appendChild(op)});s.value=def;f.appendChild(s);opt.appendChild(f);return s}
+      sel('vOv','Рамка поверх видео',[['no','Без рамки'],['cur','Рамка с цифрами (текущая)']],'cur');
+      sel('vFade','Переход между клипами',[['0','Без перехода'],['0.4','Плавное затухание 0,4 с'],['0.8','Плавное затухание 0,8 с']],'0.4');
+      sel('vKb','Движение слайдов',[['1','Плавное приближение'],['0','Без движения']],'1');
+      sel('vRes','Качество',[['720','720×1280 (быстрее)'],['1080','1080×1920 (чётче)']],'720');
+      wrap.appendChild(opt);
+      var au=el('div',{'class':'field'});au.appendChild(el('label',null,'Музыка (по желанию)'));
+      var inA=el('input',{type:'file',accept:'audio/*'});inA.onchange=function(){musicFile=inA.files[0]||null};au.appendChild(inA);
+      var vr=el('div');vr.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px';
+      function rng(id,lab,v){var d=el('div');d.appendChild(el('label',{'for':id,'class':'hint'},lab));var r=el('input',{type:'range',id:id,min:'0',max:'1',step:'0.05',value:String(v)});r.style.width='100%';d.appendChild(r);vr.appendChild(d)}
+      rng('vMus','Громкость музыки',0.6);rng('vOrig','Громкость звука видео',1);au.appendChild(vr);wrap.appendChild(au);
+      var run=el('div');run.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+      var bP=el('button',{type:'button','class':'btn ghost',id:'vPrev'},'Предпросмотр');bP.onclick=function(){go(false)};
+      var bE=el('button',{type:'button','class':'btn',id:'vExp'},'Собрать ролик');bE.onclick=function(){go(true)};
+      var bX=el('button',{type:'button','class':'btn ghost',id:'vStop'},'Стоп');bX.onclick=stopAll;bX.hidden=true;
+      run.appendChild(bP);run.appendChild(bE);run.appendChild(bX);wrap.appendChild(run);
+      wrap.appendChild(el('div',{'class':'hint',id:'vInfo'},''));
+      var cv=el('canvas',{id:'vCv'});cv.width=360;cv.height=640;cv.style.cssText='width:min(240px,60vw);aspect-ratio:9/16;border-radius:12px;background:#000;align-self:center';wrap.appendChild(cv);
+      wrap.appendChild(el('div',{id:'vOut'}));
+      document.body.appendChild(vm);document.body.style.overflow='hidden';renderList();
+    }
+    function info(t){var i=document.getElementById('vInfo');if(i)i.textContent=t||''}
+    function addVideos(files){Array.prototype.forEach.call(files,function(f){
+      var v=document.createElement('video');v.preload='auto';v.playsInline=true;v.setAttribute('playsinline','');v.crossOrigin='anonymous';
+      var url=URL.createObjectURL(f);var c={type:'video',name:f.name||'видео',el:v,url:url,t0:0,t1:1,speed:1,dur:1};
+      v.onloadedmetadata=function(){c.dur=v.duration||1;c.t1=Math.min(c.dur,60);c.w=v.videoWidth;c.h=v.videoHeight;renderList()};
+      v.onerror=function(){info('Не удалось открыть «'+c.name+'». Попробуйте другой формат (лучше MP4).');var i=clips.indexOf(c);if(i>=0)clips.splice(i,1);renderList()};
+      v.src=url;clips.push(c);renderList()})}
+    function addSlides(){
+      if(!frames||!frames.length){info('Сначала выберите фото в редакторе, чтобы появились кадры.');return}
+      frames.forEach(function(f,i){clips.push({type:'slide',name:'Слайд '+(i+1),idx:i,dur:3})});renderList()}
+    function renderList(){var b=document.getElementById('vList');if(!b)return;b.innerHTML='';
+      if(!clips.length){b.appendChild(el('div',{'class':'hint'},'Пока пусто. Добавьте видео или слайды.'));return}
+      clips.forEach(function(c,i){
+        var r=el('div');r.style.cssText='border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;display:grid;gap:8px';
+        var top=el('div');top.style.cssText='display:flex;align-items:center;gap:8px';
+        var nm=el('span',null,(i+1)+'. '+c.name+' ('+fmtT(clipLen(c))+')');nm.style.cssText='flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';top.appendChild(nm);
+        function mini(t,fn,dis){var x=el('button',{type:'button','class':'btn ghost'},t);x.style.cssText='min-height:36px;padding:0 12px';x.disabled=!!dis;x.onclick=fn;top.appendChild(x)}
+        mini('↑',function(){mv(i,-1)},i===0);mini('↓',function(){mv(i,1)},i===clips.length-1);mini('✕',function(){if(c.url)URL.revokeObjectURL(c.url);clips.splice(i,1);renderList()});
+        r.appendChild(top);
+        var g=el('div');g.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px';
+        function num(lab,val,min,max,step,fn){var d=el('div');d.appendChild(el('label',{'class':'hint'},lab));var n=el('input',{type:'number',min:min,max:max,step:step,value:String(Math.round(val*10)/10)});n.style.cssText='width:100%;min-height:40px;border-radius:8px;font:inherit;padding:0 8px';n.onchange=function(){fn(+n.value);renderList()};d.appendChild(n);g.appendChild(d)}
+        if(c.type==='video'){
+          num('Начало, с',c.t0,0,c.dur,0.1,function(v){c.t0=Math.max(0,Math.min(v,c.t1-0.2))});
+          num('Конец, с',c.t1,0,c.dur,0.1,function(v){c.t1=Math.min(c.dur,Math.max(v,c.t0+0.2))});
+          var d=el('div');d.appendChild(el('label',{'class':'hint'},'Скорость'));var s=el('select');s.style.cssText='width:100%;min-height:40px;border-radius:8px;font:inherit;padding:0 8px';[0.5,1,1.5,2].forEach(function(x){s.appendChild(el('option',{value:x},'×'+x))});s.value=String(c.speed);s.onchange=function(){c.speed=+s.value;renderList()};d.appendChild(s);g.appendChild(d)
+        }else num('Длительность, с',c.dur,1,15,0.5,function(v){c.dur=Math.max(1,Math.min(15,v||3))});
+        r.appendChild(g);b.appendChild(r)});
+      info('Общая длина: '+fmtT(totalLen()))}
+    function mv(i,d){var j=i+d;if(j<0||j>=clips.length)return;var t=clips[i];clips[i]=clips[j];clips[j]=t;renderList()}
+    function stopAll(){if(curStop)curStop('stop')}
+
+    async function go(rec){
+      if(busyV)return;if(!clips.length){info('Добавьте видео или слайды.');return}
+      if(rec&&!window.MediaRecorder){info('Этот браузер не умеет собирать видео. Откройте страницу в Safari (iPhone) или Chrome.');return}
+      busyV=true;var bE=document.getElementById('vExp'),bP=document.getElementById('vPrev'),bX=document.getElementById('vStop');bE.disabled=bP.disabled=true;bX.hidden=false;
+      var out=document.getElementById('vOut');out.innerHTML='';
+      var AC=window.AudioContext||window.webkitAudioContext,ac=null,dest=null,recorder=null,chunks=[],stopped=false,musicA=null,usedVideos=[];
+      try{
+        var q=document.getElementById('vRes').value==='1080'?1080:720,W=q,H=Math.round(q*16/9),fade=+document.getElementById('vFade').value,kb=document.getElementById('vKb').value==='1',ovk=document.getElementById('vOv').value;
+        var vOrig=+document.getElementById('vOrig').value,vMus=+document.getElementById('vMus').value;
+        info('Готовлю кадры…');await loadFonts();
+        var cv=document.getElementById('vCv'),ctx=cv.getContext('2d');cv.width=W;cv.height=H;
+        var ov=ovk==='no'?null:frameCanvas('cur',W,H);
+        var slideC={};clips.forEach(function(c,i){if(c.type==='slide')slideC[i]=slideCanvas(c.idx,W,H)});
+        if(AC){ac=new AC();try{await ac.resume()}catch(e){}dest=ac.createMediaStreamDestination()}
+        // разблокировка воспроизведения на iPhone
+        clips.forEach(function(c){if(c.type==='video'){try{c.el.muted=false;var p=c.el.play();if(p&&p.then)p.then(function(){c.el.pause()}).catch(function(){})}catch(e){}}});
+        clips.forEach(function(c){if(c.type==='video'&&ac&&!c.node){try{c.node=ac.createMediaElementSource(c.el);c.gain=ac.createGain();c.node.connect(c.gain)}catch(e){}}if(c.gain){c.gain.gain.value=vOrig;try{c.gain.disconnect()}catch(e){}c.gain.connect(rec?dest:ac.destination);}});
+        if(musicFile&&ac){musicA=new Audio();musicA.src=URL.createObjectURL(musicFile);musicA.loop=true;var mn=ac.createMediaElementSource(musicA),mg=ac.createGain();mg.gain.value=vMus;mn.connect(mg);mg.connect(rec?dest:ac.destination)}
+        if(rec){
+          var stream=cv.captureStream(30);if(dest)dest.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});
+          var mime=pickMime();recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:q===1080?8e6:5e6}:undefined);
+          recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};recorder.start(500)}
+        curStop=function(){stopped=true};
+        if(musicA){try{await musicA.play()}catch(e){}}
+        var T=totalLen(),done=0;
+        for(var i=0;i<clips.length&&!stopped;i++){
+          var c=clips[i],L=clipLen(c);
+          if(c.type==='video'){c.el.currentTime=c.t0;c.el.playbackRate=c.speed;await new Promise(function(ok){var t=setTimeout(ok,1500);c.el.onseeked=function(){clearTimeout(t);ok()}});try{await c.el.play()}catch(e){}}
+          var nx=clips[i+1];if(nx&&nx.type==='video'){nx.el.pause();try{nx.el.currentTime=nx.t0}catch(e){}}
+          var t0=performance.now();
+          await new Promise(function(ok){(function tick(){
+            if(stopped){ok();return}
+            var lt=(performance.now()-t0)/1000;if(lt>=L){ok();return}
+            var a=1,h=fade/2;if(h>0){a=Math.min(1,lt/h,(L-lt)/h);a=Math.max(0,a)}
+            ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;
+            if(c.type==='video'){if(c.el.videoWidth)cover(ctx,c.el,c.el.videoWidth,c.el.videoHeight,W,H,1);if(ov){ctx.drawImage(ov,0,0)}}
+            else{var z=kb?1+0.06*(lt/L):1;cover(ctx,slideC[i],W,H,W,H,z)}
+            ctx.globalAlpha=1;
+            info((rec?'Собираю: ':'Предпросмотр: ')+fmtT(done+lt)+' из '+fmtT(T));
+            (window.requestAnimationFrame||setTimeout)(tick)})()});
+          if(c.type==='video')c.el.pause();done+=L}
+        if(musicA)musicA.pause();
+        if(rec&&recorder){
+          var blob=await new Promise(function(ok){recorder.onstop=function(){ok(new Blob(chunks,{type:recorder.mimeType||'video/webm'}))};try{recorder.stop()}catch(e){ok(null)}});
+          if(stopped){info('Остановлено.')}
+          else if(blob&&blob.size>1000)showResult(blob,out);else info('Не получилось собрать ролик: файл пустой. Попробуйте качество 720 и меньше клипов.');
+        }else info(stopped?'Остановлено.':'Предпросмотр закончен. Общая длина: '+fmtT(T));
+      }catch(e){info('Ошибка: '+(e&&e.message||e))}
+      finally{curStop=null;busyV=false;bE.disabled=bP.disabled=false;bX.hidden=true;try{if(ac)ac.close()}catch(e){}
+        clips.forEach(function(c){c.node=null;c.gain=null});if(musicA){try{musicA.pause();URL.revokeObjectURL(musicA.src)}catch(e){}}}
+    }
+    function showResult(blob,out){
+      var ext=(blob.type.indexOf('mp4')>=0)?'mp4':'webm',name='KalashnikovEstate_reels.'+ext,url=URL.createObjectURL(blob);
+      var v=el('video',{controls:'controls',playsinline:'',src:url});v.style.cssText='width:min(240px,60vw);border-radius:12px;background:#000;align-self:center';
+      out.style.cssText='display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:8px';
+      out.appendChild(el('b',null,'Ролик готов ('+Math.round(blob.size/1024/1024*10)/10+' МБ)'));out.appendChild(v);
+      var row=el('div');row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:center';
+      var file=null;try{file=new File([blob],name,{type:blob.type})}catch(e){}
+      if(file&&navigator.canShare&&navigator.canShare({files:[file]})){var s=el('button',{type:'button','class':'btn'},'Сохранить в «Фото» / поделиться');s.onclick=function(){navigator.share({files:[file]}).catch(function(){})};row.appendChild(s)}
+      var d=el('button',{type:'button','class':'btn ghost'},'Скачать файл');d.onclick=function(){var a=el('a',{href:url,download:name});document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1500)};row.appendChild(d);out.appendChild(row);
+      if(ext==='webm')out.appendChild(el('div',{'class':'hint'},'Этот браузер сохраняет ролик в WebM. Для Instagram на iPhone открывайте страницу в Safari: там получится MP4.'));
+      info('Готово.')}
+    var anchor=document.getElementById('fo');
+    if(anchor){var b=el('button',{type:'button','class':'btn ghost',id:'vOpen'},'Монтаж видео');b.onclick=open;anchor.insertAdjacentElement('afterend',b)}
+  })();
 })();
 </script>
 </body></html>
