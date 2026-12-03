@@ -1,5 +1,4 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#34312F"><title>Фото в фирменной рамке</title>
-
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap">
 <style>
 /* Раскладка: слева настройки, справа готовые кадры; на телефоне всё в одну колонку.
@@ -173,6 +172,7 @@ body.cc:not([data-tab="photo"]) #panel [data-tab="photo"],body.cc:not([data-tab=
         <label for="os" class="hint">Размер текста</label><input id="os" type="range" min="60" max="220" value="100">
         <label for="ow" class="hint">Ширина текста</label><input id="ow" type="range" min="40" max="100" value="100"></div>
       <details data-tab="nums" class="grp"><summary>Цифры на фото (до 12 колонок)</summary>
+        <div class="field" id="slBox" hidden><label>Слайды из калькулятора</label><div class="seg" id="slsel" style="flex-wrap:wrap"></div><input id="sltitle" type="text" maxlength="80" placeholder="Название слайда" style="margin-top:8px"><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn ghost" id="slDel">Убрать этот слайд</button><button type="button" class="btn ghost" id="slClr">Убрать все слайды</button></div><span class="hint">Каждый слайд это отдельный кадр со своими цифрами. Поле колонок ниже правит выбранный слайд. Фото берутся по порядку, если фото меньше слайдов, они повторяются.</span></div>
         <div class="field"><label for="scol">Колонки по периодам (заголовок, под ним строки «цифра | подпись»)</label><textarea id="scol" rows="7" maxlength="1500" placeholder="Первые 15 лет&#10;58 701 ₽ | платёж в месяц&#10;6 % | ставка&#10;&#10;После 15 лет&#10;73 721 ₽ | платёж в месяц (оценка)"></textarea><span class="hint">Колонки разделяйте пустой строкой, до 4 колонок. Если здесь что-то есть, показываются они, а обычные цифры ниже скрыты. Чтобы вернуть обычные цифры, очистите это поле.</span></div>
         <div class="nr"><span class="nn">1</span><input id="s1v" type="text" maxlength="24" placeholder="цифра: от 6,2 млн ₽" aria-label="Колонка 1: цифра"><input id="s1c" type="text" maxlength="40" placeholder="подпись: цена за квартиру" aria-label="Колонка 1: подпись"></div>
         <div class="nr"><span class="nn">2</span><input id="s2v" type="text" maxlength="24" placeholder="цифра: 2027" aria-label="Колонка 2: цифра"><input id="s2c" type="text" maxlength="40" placeholder="подпись: год сдачи" aria-label="Колонка 2: подпись"></div>
@@ -1876,7 +1876,8 @@ var qrcode = function() {
   if(Array.isArray(st.fl)){var _bl=function(f){f=f||{};return !(f.t||'').trim()&&(f.x==null||f.x==50)&&(f.y==null||f.y==50)&&(f.s==null||f.s==120)};while(st.fl.length>1&&_bl(st.fl[st.fl.length-1]))st.fl.pop()}
   try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',v7:'s7v',c7:'s7c',v8:'s8v',c8:'s8c',v9:'s9v',c9:'s9c',v10:'s10v',c10:'s10c',v11:'s11v',c11:'s11c',v12:'s12v',c12:'s12c',g:'scol',lb:'lb'},qany=false;
     Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,QM[k]==='scol'?1500:400);qany=true}});
-    if(qany){if(!qs.has('g'))st.scol='';st.bx='d';st.sny=58;try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
+    if(qs.has('sl')){try{var sa=JSON.parse(qs.get('sl'));if(Array.isArray(sa)){st.sl=sa.slice(0,8).map(function(x){return {d:String((x&&x.d)||'').slice(0,80),g:String((x&&x.g)||'').slice(0,1500)}}).filter(function(x){return x.g});st.sli=0;if(st.sl.length)qany=true}}catch(e2){}}
+    if(qany){if(!qs.has('sl'))st.sl=[];if(!qs.has('g')&&!qs.has('sl'))st.scol='';st.bx='d';st.sny=58;try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
   var items=[],frames=[],timer=0,gen=0;
   var C={wine:'#6B1527',deep:'#560E20',deep2:'#3A0F1D',gold:'#C9A56A',cream:'#F6ECE3'};
@@ -2074,29 +2075,32 @@ var qrcode = function() {
     }
     var scols=parseCols(st.scol);
     if(scols.length){
-      var snz=st.os/100,smg=28*u,spd=24*u,snc=scols.length,smr=0,shasH=false;
+      var snz=st.os/100,smg=20*u,spd=22*u,snc=scols.length,smr=0,shasH=false;
       scols.forEach(function(c){smr=Math.max(smr,c.r.length);if(c.h)shasH=true});
-      var shh=Math.round(25*u*snz),svs=Math.round(46*u*snz),scs=Math.round(23*u*snz),srow=svs*1.05+scs*1.55+spd*0.45,shH=shasH?shh*2.1:0,
+      var shh=Math.round(30*u*snz),svs=Math.round(68*u*snz),scs=Math.round(32*u*snz),srow=svs*1.02+scs*2.5+spd*0.3,shH=shasH?shh*2.1:0,
           snph=spd*2+shH+smr*srow,snw=rw-2*smg,snx=rx+smg,sny=ry+smg+Math.max(0,rh-2*smg-snph)*(st.sny==null?70:st.sny)/100,scw=snw/snc,
           snlt=st.bx==='c',sfam=st.nf==='m'?'Montserrat,Inter,system-ui,sans-serif':(st.nf==='s'?'"Cormorant Garamond",Georgia,serif':'Inter,system-ui,sans-serif');
       if(!fo)LAY.sn={ay:rh-2*smg-snph};
       ctx.save();rr(ctx,snx,sny,snw,snph,22*u);
-      ctx.fillStyle={d:'rgba(22,8,12,.82)',c:'rgba(246,236,227,.96)',b:'rgba(107,21,39,.94)',f:'rgba(22,8,12,.4)',gl:'rgba(22,8,12,.55)',g:'rgba(22,8,12,.66)'}[st.bx]||'rgba(22,8,12,.8)';ctx.fill();
+      ctx.fillStyle={d:'rgba(22,8,12,.84)',c:'rgba(246,236,227,.96)',b:'rgba(107,21,39,.95)',f:'rgba(22,8,12,.4)',gl:'rgba(22,8,12,.55)',g:'rgba(22,8,12,.68)'}[st.bx]||'rgba(22,8,12,.82)';ctx.fill();
       if(st.bx==='f'||st.bx==='gl'||st.bx==='c'){ctx.lineWidth=2.5*u;ctx.strokeStyle=st.bx==='gl'?'rgba(255,255,255,.5)':C.gold;ctx.stroke()}
       ctx.restore();
       ctx.textAlign='center';ctx.textBaseline='alphabetic';
+      var avail=scw-spd,rowVf=[];
+      for(var rj=0;rj<smr;rj++){var mv=svs;scols.forEach(function(c){if(!c.r[rj])return;var vv=svs;ctx.font='700 '+vv+'px '+sfam;while(ctx.measureText(c.r[rj][0]).width>avail&&vv>22){vv-=2;ctx.font='700 '+vv+'px '+sfam}mv=Math.min(mv,vv)});rowVf.push(mv)}
+      function wrap2(t,f){ctx.font='500 '+f+'px Inter,system-ui,sans-serif';var w=t.split(' '),ln=[''];w.forEach(function(x){var cur=ln[ln.length-1],tr=cur?cur+' '+x:x;if(ctx.measureText(tr).width<=avail||!cur)ln[ln.length-1]=tr;else ln.push(x)});return ln}
       scols.forEach(function(c,ci){
         var cx=snx+scw*(ci+0.5),ty0=sny+spd;
         if(ci>0){ctx.fillStyle=snlt?'rgba(42,15,23,.3)':'rgba(255,255,255,.3)';ctx.fillRect(snx+scw*ci-1*u,sny+spd*0.7,Math.max(1.5,2*u),snph-spd*1.4)}
-        if(c.h){var hf=shh,ht=c.h.toUpperCase();ctx.font='700 '+hf+'px Inter,system-ui,sans-serif';while(ctx.measureText(ht).width>scw-spd&&hf>14){hf-=1;ctx.font='700 '+hf+'px Inter,system-ui,sans-serif'}
+        if(c.h){var hf=shh,ht=c.h.toUpperCase();ctx.font='700 '+hf+'px Inter,system-ui,sans-serif';while(ctx.measureText(ht).width>avail&&hf>16){hf-=1;ctx.font='700 '+hf+'px Inter,system-ui,sans-serif'}
           ctx.fillStyle=snlt?'#6B1527':'#FFFFFF';ctx.fillText(ht,cx,ty0+shh*0.95);
-          ctx.fillStyle=snlt?'#B08D57':C.gold;ctx.fillRect(cx-22*u,ty0+shh*1.35,44*u,Math.max(2,3*u))}
+          ctx.fillStyle=snlt?'#B08D57':C.gold;ctx.fillRect(cx-24*u,ty0+shh*1.4,48*u,Math.max(2,3.5*u))}
         c.r.forEach(function(r,ri){
-          var ty=ty0+shH+ri*srow,vf=svs,v=r[0],cp=r[1];
-          ctx.font='700 '+vf+'px '+sfam;while(ctx.measureText(v).width>scw-spd&&vf>16){vf-=2;ctx.font='700 '+vf+'px '+sfam}
-          ctx.fillStyle=snlt?'#8E1F3A':'#E3C084';ctx.fillText(v,cx,ty+svs*0.85);
-          if(cp){var cf=scs;ctx.font='500 '+cf+'px Inter,system-ui,sans-serif';while(ctx.measureText(cp).width>scw-spd&&cf>13){cf-=1;ctx.font='500 '+cf+'px Inter,system-ui,sans-serif'}
-            ctx.fillStyle=snlt?'#2A0F17':'rgba(255,255,255,.92)';ctx.fillText(cp,cx,ty+svs*0.85+scs*1.4)}})});
+          var ty=ty0+shH+ri*srow,vf=rowVf[ri]||svs,v=r[0],cp=r[1];
+          ctx.font='700 '+vf+'px '+sfam;ctx.fillStyle=snlt?'#8E1F3A':'#E3C084';ctx.fillText(v,cx,ty+svs*0.88);
+          if(cp){var cf=scs,ln=wrap2(cp,cf);while((ln.length>2||ln.some(function(l){ctx.font='500 '+cf+'px Inter,system-ui,sans-serif';return ctx.measureText(l).width>avail}))&&cf>15){cf-=1;ln=wrap2(cp,cf)}
+            ctx.font='500 '+cf+'px Inter,system-ui,sans-serif';ctx.fillStyle=snlt?'#2A0F17':'rgba(255,255,255,.94)';
+            ln.slice(0,2).forEach(function(l,li){ctx.fillText(l,cx,ty+svs*0.88+scs*1.2+li*cf*1.16)})}})});
       ctx.textAlign='left';
     }else if(osts.length){
       var nsz=st.os/100,nmg=28*u,npd=24*u,nvs=Math.round(60*u*nsz),ncs=Math.round(28*u*nsz),nn=osts.length,ncols=nn===4?2:(nn>4?3:nn),nrows=Math.ceil(nn/ncols),
@@ -2310,23 +2314,26 @@ var qrcode = function() {
     if(DL){return DL.save({filename:name,data:blob}).catch(function(e){if(e&&e.code==='declined')return;var h=document.getElementById('err');if(h)h.textContent='Не удалось сохранить. Нажмите на фото и удерживайте, затем «Сохранить».'})}
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},2000)}
   /* полноразмерный файл: делается по требованию или в паузе, а не при каждом движении ползунка */
+  function drawAny(fr){var bk=null;if(fr.sl){bk={scol:st.scol,od:st.od};st.scol=fr.sl.g;if(fr.sl.d)st.od=fr.sl.d}
+    try{return (st.mode==='slide'?drawSlide:draw)(fr)}finally{if(bk){st.scol=bk.scol;st.od=bk.od}}}
   function getBlob(fr){
-    if(!fr.fp)fr.fp=(async function(){var s0=SC;SC=1;var cv;try{cv=(st.mode==='slide'?drawSlide:draw)(fr)}finally{SC=s0}return await toBlob(cv)})();
+    if(!fr.fp)fr.fp=(async function(){var s0=SC;SC=1;var cv;try{cv=drawAny(fr)}finally{SC=s0}return await toBlob(cv)})();
     return fr.fp}
   function render(){if(busy){again=true;return Promise.resolve()}busy=true;return (async function(){try{do{again=false;await renderOnce()}while(again)}finally{busy=false}})()}
   async function renderOnce(){
     var my=++gen;var res=$('res');
     var NN=+st.lay||1;var nf=[];
     if(st.mode==='slide'){items.forEach(function(q){nf.push([q])});if(!nf.length)nf.push([{img:null,w:1,h:1}]);if(st.fin!==false)nf.push([{fin:true,img:null,w:1,h:1}])}
+    else if(st.sl&&st.sl.length&&items.length){for(var si=0;si<st.sl.length;si++){var f0=[items[si%items.length]];f0.sl=st.sl[si];nf.push(f0)}}
     else for(var fi=0;fi<items.length;fi+=NN)nf.push(items.slice(fi,fi+NN));
     frames=nf;
-    $('cnt').textContent=frames.length?('Готово кадров: '+frames.length):'';
+    $('cnt').textContent=frames.length?('Готово кадров: '+frames.length+((st.sl&&st.sl.length&&items.length&&items.length>st.sl.length)?'. Лишние фото не использованы.':'')):'';
     $('all').hidden=$('zip').hidden=frames.length<2;$('clr').hidden=!frames.length;
-    if(!items.length&&st.mode!=='slide'){res.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Здесь появятся кадры</b>Выберите одно или несколько фото слева.</div>';return}
+    if(!items.length&&st.mode!=='slide'){res.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Здесь появятся кадры</b>'+(st.sl&&st.sl.length?'Слайдов из калькулятора: '+st.sl.length+'. Выберите фото: для каждого слайда своё или одно на все.':'Выберите одно или несколько фото слева.')+'</div>';return}
     if(!fontsOK){try{await Promise.all([document.fonts.load('700 40px Montserrat'),document.fonts.load('700 40px "Cormorant Garamond"'),document.fonts.load('700 40px Inter'),document.fonts.load('600 40px Inter')]);fontsOK=true}catch(e){}}
     var pv=[];
     for(var i=0;i<frames.length;i++){
-      SC=PVS;var cv;try{cv=(st.mode==='slide'?drawSlide:draw)(frames[i])}finally{SC=1}
+      SC=PVS;var cv;try{cv=drawAny(frames[i])}finally{SC=1}
       var b=await toBlob(cv,false,0.86);if(again||my!==gen)return;
       pv.push(b);frames[i].cw=cv.width;frames[i].ch=cv.height;
     }
@@ -2396,7 +2403,7 @@ var qrcode = function() {
   function setPl(v){st.pl=v;$('pl').querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String((b.dataset.v==='1')===v))})}
   setPl(st.pl);$('pl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setPl(b.dataset.v==='1');save();sched()});
   setWm(st.wm);$('wm').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setWm(b.dataset.v==='1');save();sched()});
-  (function(){var a=[];for(var i=1;i<=12;i++)a.push('s'+i+'v','s'+i+'c');a.push('scol');return a})().forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){st[id]=this.value;save();sched()})});
+  (function(){var a=[];for(var i=1;i<=12;i++)a.push('s'+i+'v','s'+i+'c');a.push('scol');return a})().forEach(function(id){$(id).value=st[id]||'';$(id).addEventListener('input',function(){if(id==='scol'&&st.sl&&st.sl.length)st.sl[st.sli||0].g=this.value;else st[id]=this.value;save();sched()})});
   function buildFl(){
     var box=$('flbox');box.innerHTML='';var PR=['#FFFFFF','#F3E6D6','#E3C084','#8E1F3A','#1E1A1B'];
     if(!Array.isArray(st.fl)||!st.fl.length)st.fl=[{}];
@@ -2560,6 +2567,15 @@ var qrcode = function() {
       else if(el.classList.contains('seg')){if(PAINT[k])PAINT[k]();else el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(String(st[k])===b.dataset.v))})}
       else if(tg==='BUTTON'){el.setAttribute('aria-pressed',String(!!st[k]))}});
     setWm(st.wm);setPl(st.pl);document.body.dataset.mode=st.mode;buildFl()}
+  function slUI(){var b=$('slBox'),on=!!(st.sl&&st.sl.length);b.hidden=!on;if(!on){$('scol').value=st.scol||'';return}
+    if(st.sli==null||st.sli>=st.sl.length)st.sli=0;
+    var sel=$('slsel');sel.innerHTML='';
+    st.sl.forEach(function(x,i){var bt=document.createElement('button');bt.type='button';bt.textContent=(i+1)+'. '+(x.d||'Слайд');bt.setAttribute('aria-pressed',String(i===st.sli));bt.onclick=function(){st.sli=i;save();slUI()};sel.appendChild(bt)});
+    $('sltitle').value=st.sl[st.sli].d||'';$('scol').value=st.sl[st.sli].g||''}
+  $('sltitle').addEventListener('input',function(){if(st.sl&&st.sl[st.sli||0]){st.sl[st.sli||0].d=this.value;save();sched()}});
+  $('slDel').addEventListener('click',function(){if(!st.sl||!st.sl.length)return;st.sl.splice(st.sli||0,1);st.sli=0;save();slUI();sched()});
+  $('slClr').addEventListener('click',function(){st.sl=[];st.sli=0;save();slUI();sched()});
+  slUI();
   var PK='ke-photo-presets',TXT=['ot','od','s1v','s1c','s2v','s2c','s3v','s3c','s4v','s4c','s5v','s5c','s6v','s6c','s7v','s7c','s8v','s8c','s9v','s9c','s10v','s10c','s11v','s11c','s12v','s12c','scol','lb','qr','qt','cap','con','sk','sh','ss','sb'];
   function getP(){try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){return {}}}
   function putP(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){$('err').textContent='Не удалось сохранить шаблон.'}}
@@ -2568,13 +2584,13 @@ var qrcode = function() {
     var x=document.createElement('button');x.type='button';x.textContent='×';x.title='Удалить шаблон';x.setAttribute('aria-label','Удалить шаблон '+n);x.onclick=function(){var Q=getP();delete Q[n];putP(Q);listP()};
     var w=document.createElement('span');w.style.cssText='display:inline-flex;gap:2px';w.appendChild(b);w.appendChild(x);box.appendChild(w)})}
   function applyP(n){var p=getP()[n];if(!p)return;var c=JSON.parse(JSON.stringify(p)),keepFl=(st.fl||[]).map(function(f){return (f&&f.t)||''});
-    delete c.mode;
+    delete c.mode;delete c.sl;delete c.sli;
     Object.assign(st,c);
     if(!p.__txt){st.fl=(st.fl||[]).map(function(f,i){return Object.assign({},f,{t:keepFl[i]||''})})}
-    delete st.__txt;resync();save();sched()}
+    delete st.__txt;resync();slUI();save();sched()}
   $('pS').addEventListener('click',function(){var n=($('pn').value||'').trim()||'Шаблон';var c=JSON.parse(JSON.stringify(st));
     if(!$('pT').checked){TXT.forEach(function(k){delete c[k]});if(Array.isArray(c.fl))c.fl.forEach(function(f){delete f.t})}else c.__txt=1;
-    delete c.mode;var P=getP();P[n]=c;putP(P);$('pn').value='';listP()});
+    delete c.mode;delete c.sl;delete c.sli;var P=getP();P[n]=c;putP(P);$('pn').value='';listP()});
   listP();
   enhanceRanges(document);
   window.__photoTool={add:addFiles,items:items,resync:resync,st:st};

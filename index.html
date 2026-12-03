@@ -460,6 +460,12 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
     <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="phAll" type="button">Выбрать все</button><button class="btn ghost" id="phNone" type="button">Снять все</button></div>
     <div id="phList"></div>
     <span class="hint" id="phMsg">Отметьте любые значения (если какого-то нет в расчёте, оно пропускается), затем нажмите «Сделать кадр для сторис». Всё можно будет поправить в редакторе фото.</span>
+  
+    <div class="field" id="slBasket" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><label>Набор кадров: каждая схема станет отдельным слайдом</label>
+      <div id="slList" style="margin:6px 0"></div>
+      <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="slAdd" type="button">Добавить выбранную схему в набор</button><button class="btn ghost" id="slAddAll" type="button">Добавить все заполненные схемы</button></div>
+      <div class="actions" style="margin:0"><button class="btn" id="slOpen" type="button">Открыть набор в редакторе</button><button class="btn ghost" id="slClear" type="button">Очистить набор</button></div>
+      <span class="hint" id="slMsg">Рассчитали семейную: добавьте в набор. Переключили на ИТ-ипотеку или заполнили рассрочку: снова добавьте. Затем откройте набор: в редакторе у каждого слайда будут свои цифры, а фото можно задать своё на каждый слайд.</span></div>
   </section>
 
   <div class="actions">
@@ -1033,21 +1039,41 @@ $('phScheme').addEventListener('change',function(){PHSC=this.value;phSave();phSi
 $('phMode').addEventListener('change',function(){PHM=this.value==='flat'?'flat':'cols';phSave();phSig='';phBuild()});
 phBuild();
 $('phAll').addEventListener('click',function(){phSet(true)});$('phNone').addEventListener('click',function(){phSet(false)});
+function phColsText(){var it=phItem(),sel=phSelKeys(),L=phCur(),H={A:'',B:'',C:''},ay=PH&&PH.ay;
+  if(!it){H.A=ay?'Первые '+ay+' '+phYw(ay):'Ипотека';H.B=ay?'После '+ay+' '+phYw(ay):'Дальше';H.C='Объект'}else{H.A='Сразу';H.B='Платежи';H.C='Потом'}
+  return ['A','B','C'].map(function(g){var rows=L.filter(function(n){return n[4]===g&&sel.indexOf(n[0])>=0&&n[2]!=null}).slice(0,6);return rows.length?H[g]+'\n'+rows.map(function(n){return n[2]+' | '+n[3]}).join('\n'):''}).filter(Boolean).join('\n\n')}
+function phProgName(){return {fam:'Семейная ипотека',it:'ИТ-ипотека',mkt:'Рыночная ипотека'}[S.prog]||'Ипотека'}
+function phName(){var it=phItem();return it?it.name:phProgName()}
 $('toPhoto').addEventListener('click',function(){var it=phItem();
   if(phMissing()){$('copyMsg').textContent='Эта схема не заполнена: заполните её блок в калькуляторе.';return}
   if(!it&&!PH){$('copyMsg').textContent='Сначала введите данные расчёта.';return}
   var q=['t='+encodeURIComponent('Расчёт от сомелье')],k=0,sel=phSelKeys(),L=phCur();
-  if(it)q.push('d='+encodeURIComponent(it.name));
+  if(it)q.push('d='+encodeURIComponent(it.name));else if(PHM==='cols')q.push('d='+encodeURIComponent(phProgName()));
   if(PHM==='cols'){
-    var H={A:'',B:'',C:''},ay=PH&&PH.ay;
-    if(!it){H.A=ay?'Первые '+ay+' '+phYw(ay):'Ипотека';H.B=ay?'После '+ay+' '+phYw(ay):'Дальше';H.C='Объект'}else{H.A='Сразу';H.B='Платежи';H.C='Потом'}
-    var cols=['A','B','C'].map(function(g){var rows=L.filter(function(n){return n[4]===g&&sel.indexOf(n[0])>=0&&n[2]!=null}).slice(0,6);return rows.length?H[g]+'\n'+rows.map(function(n){return n[2]+' | '+n[3]}).join('\n'):''}).filter(Boolean);
-    if(!cols.length){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}
-    q.push('g='+encodeURIComponent(cols.join('\n\n')))}
+    var g=phColsText();
+    if(!g){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}
+    q.push('g='+encodeURIComponent(g))}
   else{
     L.forEach(function(n){if(k>=12||sel.indexOf(n[0])<0||n[2]==null)return;k++;q.push('v'+k+'='+encodeURIComponent(n[2]+(!it&&(n[0]==='pay'||n[0]==='after'||n[0]==='econ')?' в мес.':'')),'c'+k+'='+encodeURIComponent(n[3]))});
     if(!k){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}}
   window.open('photo.html?'+q.join('&'),'_blank')});
+/* набор кадров */
+var SLK='ke-calc-slides',SL=[];
+try{var _sl=JSON.parse(localStorage.getItem(SLK)||'null');if(Array.isArray(_sl))SL=_sl.filter(function(x){return x&&x.g})}catch(e){}
+function slSave(){try{localStorage.setItem(SLK,JSON.stringify(SL))}catch(e){}}
+function slMake(id){var kp=PHSC,km=PHM,r=null;PHSC=id;PHM='cols';
+  try{if(!phMissing()&&(phItem()||PH)){var g=phColsText();if(g)r={d:phName(),g:g}}}finally{PHSC=kp;PHM=km}return r}
+function slPut(x){if(!x)return false;var i=SL.map(function(y){return y.d}).indexOf(x.d);if(i>=0)SL[i]=x;else SL.push(x);SL=SL.slice(-8);slSave();return true}
+function slRender(){var b=$('slList');if(!b)return;b.innerHTML='';
+  if(!SL.length){var e=document.createElement('div');e.className='hint';e.textContent='Набор пока пуст.';b.appendChild(e)}
+  SL.forEach(function(x,i){var r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)';
+    var t=document.createElement('span');t.style.flex='1';t.textContent=(i+1)+'. '+x.d;var d=document.createElement('button');d.type='button';d.className='btn ghost';d.style.cssText='min-height:36px;padding:0 12px';d.textContent='Убрать';d.onclick=function(){SL.splice(i,1);slSave();slRender()};r.appendChild(t);r.appendChild(d);b.appendChild(r)});
+  $('slOpen').disabled=!SL.length}
+$('slAdd').addEventListener('click',function(){var m=$('slMsg');if(slPut(slMake(PHSC))){m.textContent='Добавлено: '+(PHSC==='MAIN'?phProgName():(phItem()||{}).name)+'. Если измените цифры, добавьте снова: слайд обновится.';slRender()}else m.textContent='Эту схему не добавить: она не заполнена или не выбраны строки.'});
+$('slAddAll').addEventListener('click',function(){var ids=['MAIN'].concat(PHR.filter(function(x){return x.id!=='MAIN'}).map(function(x){return x.id})),n=0;ids.forEach(function(id){if(slPut(slMake(id)))n++});$('slMsg').textContent='Добавлено слайдов: '+n+'. Лишние уберите кнопкой «Убрать».';slRender()});
+$('slClear').addEventListener('click',function(){SL=[];slSave();slRender()});
+$('slOpen').addEventListener('click',function(){if(!SL.length)return;window.open('photo.html?t='+encodeURIComponent('Расчёт от сомелье')+'&sl='+encodeURIComponent(JSON.stringify(SL)),'_blank')});
+slRender();
 $('apply').addEventListener('click',function(){location.href='card.html?calc='+encodeURIComponent(last)+'#zayavka'});
 $('copy').addEventListener('click',function(){
   var m=$('copyMsg');
