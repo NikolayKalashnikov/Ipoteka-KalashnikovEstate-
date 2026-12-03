@@ -2633,7 +2633,7 @@ var qrcode = function() {
   })();
   /* ===== Видео-монтаж ===== */
   (function(){
-    var vm=null,clips=[],busyV=false,ovCache=null,musicEl=null,musicFile=null,curStop=null;
+    var tapMode=false,tapK=0,curT=0,subs=[],vm=null,clips=[],busyV=false,ovCache=null,musicEl=null,musicFile=null,curStop=null;
     function el(t,a,h){var e=document.createElement(t);if(a)for(var k in a)e.setAttribute(k,a[k]);if(h!=null)e.textContent=h;return e}
     function fmtT(s){return (Math.round(s*10)/10).toFixed(1)+' с'}
     function clipLen(c){return c.type==='video'?Math.max(0.2,(c.t1-c.t0)/c.speed):c.dur}
@@ -2678,6 +2678,17 @@ var qrcode = function() {
       var vr=el('div');vr.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px';
       function rng(id,lab,v){var d=el('div');d.appendChild(el('label',{'for':id,'class':'hint'},lab));var r=el('input',{type:'range',id:id,min:'0',max:'1',step:'0.05',value:String(v)});r.style.width='100%';d.appendChild(r);vr.appendChild(d)}
       rng('vMus','Громкость музыки',0.6);rng('vOrig','Громкость звука видео',1);au.appendChild(vr);wrap.appendChild(au);
+      var sb=el('div',{'class':'field'});sb.appendChild(el('label',{'for':'vSubT'},'Субтитры (по желанию)'));
+      var ta=el('textarea',{id:'vSubT',rows:'4',placeholder:'Вставьте текст ролика. Нажмите «Разбить на фразы»: приложение разложит его по времени, потом можно поправить.'});ta.style.cssText='width:100%;border-radius:8px;font:inherit;padding:8px;border:1px solid var(--line,#ccc);background:transparent;color:inherit';sb.appendChild(ta);
+      var sbr=el('div');sbr.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:8px 0';
+      var bSp=el('button',{type:'button','class':'btn ghost'},'Разбить на фразы');bSp.onclick=splitSubs;var bAd=el('button',{type:'button','class':'btn ghost'},'+ Фраза');bAd.onclick=function(){var l=subs.length?subs[subs.length-1].t1:0;subs.push({t0:l,t1:l+2,text:''});renderSubs()};var bCl=el('button',{type:'button','class':'btn ghost'},'Убрать все');bCl.onclick=function(){subs=[];renderSubs()};
+      var bTp=el('button',{type:'button','class':'btn',id:'vTapGo'},'Разметить по голосу: тапами');bTp.onclick=startTap;sbr.appendChild(bTp);sbr.appendChild(bSp);sbr.appendChild(bAd);sbr.appendChild(bCl);sb.appendChild(sbr);
+      var so=el('div');so.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))';
+      function sel2(id,lab,opts,def){var f=el('div');f.appendChild(el('label',{'for':id,'class':'hint'},lab));var x=el('select',{id:id});x.style.cssText='width:100%;min-height:44px;border-radius:8px;font:inherit;padding:0 10px';opts.forEach(function(o){x.appendChild(el('option',{value:o[0]},o[1]))});x.value=def;f.appendChild(x);so.appendChild(f)}
+      sel2('vSubS','Размер',[['0.05','Средний'],['0.062','Крупный'],['0.075','Очень крупный']],'0.062');
+      sel2('vSubP','Положение',[['0.66','Ниже центра (над зоной Instagram)'],['0.5','По центру'],['0.3','Выше центра']],'0.66');
+      sel2('vSubC','Вид',[['wine','Золотой на бордовом'],['dark','Белый на тёмном'],['out','Белый с обводкой']],'wine');
+      sb.appendChild(so);sb.appendChild(el('div',{id:'vSubL'}));wrap.appendChild(sb);
       var run=el('div');run.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center';
       var bP=el('button',{type:'button','class':'btn ghost',id:'vPrev'},'Предпросмотр');bP.onclick=function(){go(false)};
       var bE=el('button',{type:'button','class':'btn',id:'vExp'},'Собрать ролик');bE.onclick=function(){go(true)};
@@ -2685,6 +2696,7 @@ var qrcode = function() {
       run.appendChild(bP);run.appendChild(bE);run.appendChild(bX);wrap.appendChild(run);
       wrap.appendChild(el('div',{'class':'hint',id:'vInfo'},''));
       var cv=el('canvas',{id:'vCv'});cv.width=360;cv.height=640;cv.style.cssText='width:min(240px,60vw);aspect-ratio:9/16;border-radius:12px;background:#000;align-self:center';wrap.appendChild(cv);
+      var tb=el('button',{type:'button','class':'btn',id:'vTap'},'Следующая фраза ▶');tb.hidden=true;tb.style.cssText='align-self:center;min-height:64px;font-size:18px;padding:0 28px';tb.onclick=tapNext;wrap.appendChild(tb);
       wrap.appendChild(el('div',{id:'vOut'}));
       document.body.appendChild(vm);document.body.style.overflow='hidden';renderList();
     }
@@ -2717,6 +2729,35 @@ var qrcode = function() {
         r.appendChild(g);b.appendChild(r)});
       info('Общая длина: '+fmtT(totalLen()))}
     function mv(i,d){var j=i+d;if(j<0||j>=clips.length)return;var t=clips[i];clips[i]=clips[j];clips[j]=t;renderList()}
+    function renderSubs(){var b=document.getElementById('vSubL');if(!b)return;b.innerHTML='';
+      subs.forEach(function(x,i){var r=el('div');r.style.cssText='display:grid;grid-template-columns:70px 70px 1fr 40px;gap:6px;margin-top:6px;align-items:center';
+        function n(k){var e=el('input',{type:'number',min:'0',step:'0.1',value:String(Math.round(x[k]*10)/10)});e.style.cssText='min-height:40px;border-radius:8px;font:inherit;padding:0 6px;width:100%';e.onchange=function(){x[k]=Math.max(0,+e.value||0);if(x.t1<=x.t0)x.t1=x.t0+0.5;renderSubs()};return e}
+        var t=el('input',{type:'text',value:x.text});t.style.cssText='min-height:40px;border-radius:8px;font:inherit;padding:0 8px;width:100%';t.oninput=function(){x.text=t.value};
+        var d=el('button',{type:'button','class':'btn ghost'},'✕');d.style.cssText='min-height:40px;padding:0';d.onclick=function(){subs.splice(i,1);renderSubs()};
+        r.appendChild(n('t0'));r.appendChild(n('t1'));r.appendChild(t);r.appendChild(d);b.appendChild(r)});
+      if(subs.length)b.insertBefore(el('div',{'class':'hint'},'Начало, с · Конец, с · Текст'),b.firstChild)}
+    function splitSubs(){var tx=(document.getElementById('vSubT').value||'').replace(/\s+/g,' ').trim();if(!tx){info('Вставьте текст ролика в поле субтитров.');return}
+      var sent=tx.split(/(?<=[.!?…])\s+/),ph=[];
+      sent.forEach(function(se){var w=se.split(' '),cur='';w.forEach(function(x){if(cur&&(cur+' '+x).length>34){ph.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)ph.push(cur)});
+      var T=totalLen()||ph.length*2.5,tot=ph.reduce(function(a,x){return a+x.length},0)||1,t=0;subs=[];
+      ph.forEach(function(x){var d=Math.max(1.2,T*x.length/tot);subs.push({t0:t,t1:t+d,text:x});t+=d});
+      if(t>T&&T>0){var k=T/t;subs.forEach(function(x){x.t0*=k;x.t1*=k})}
+      renderSubs();info('Фраз: '+subs.length+'. Проверьте время и текст.')}
+    function drawSub(ctx,W,H,t){var x=null;for(var i=0;i<subs.length;i++){if(t>=subs[i].t0&&t<subs[i].t1&&subs[i].text.trim()){x=subs[i];break}}if(!x)return;
+      var sz=Math.round(W*(+document.getElementById('vSubS').value)),py=H*(+document.getElementById('vSubP').value),vs=document.getElementById('vSubC').value;
+      ctx.save();ctx.font='800 '+sz+'px Montserrat, Inter, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+      var mw=W*0.84,words=x.text.trim().split(/\s+/),lines=[],cur='';words.forEach(function(w){var tt=cur?cur+' '+w:w;if(cur&&ctx.measureText(tt).width>mw){lines.push(cur);cur=w}else cur=tt});if(cur)lines.push(cur);lines=lines.slice(0,4);
+      var lh=sz*1.25,bw=0;lines.forEach(function(l){bw=Math.max(bw,ctx.measureText(l).width)});var bh=lines.length*lh+sz*0.5,y0=py-bh/2;
+      if(vs!=='out'){ctx.fillStyle=vs==='wine'?'rgba(122,24,48,.88)':'rgba(20,18,18,.72)';var bx=W/2-bw/2-sz*0.5,bwid=bw+sz,r=sz*0.35;ctx.beginPath();ctx.moveTo(bx+r,y0);ctx.arcTo(bx+bwid,y0,bx+bwid,y0+bh,r);ctx.arcTo(bx+bwid,y0+bh,bx,y0+bh,r);ctx.arcTo(bx,y0+bh,bx,y0,r);ctx.arcTo(bx,y0,bx+bwid,y0,r);ctx.closePath();ctx.fill()}
+      ctx.fillStyle=vs==='wine'?'#E3C084':'#fff';
+      lines.forEach(function(l,i){var yy=y0+sz*0.25+lh*(i+0.5);if(vs==='out'){ctx.lineWidth=sz*0.2;ctx.lineJoin='round';ctx.strokeStyle='rgba(20,10,12,.95)';ctx.strokeText(l,W/2,yy)}ctx.fillText(l,W/2,yy)});
+      ctx.restore()}
+    function startTap(){if(busyV)return;if(!clips.length){info('Сначала добавьте видео или слайды.');return}
+      if(!subs.length){info('Сначала вставьте текст и нажмите «Разбить на фразы».');return}
+      tapK=0;tapMode=true;var t=document.getElementById('vTap');t.hidden=false;t.textContent='Следующая фраза ▶ (1 из '+subs.length+')';
+      info('Запустится предпросмотр. Нажимайте большую кнопку в момент, когда начинаете говорить очередную фразу.');go(false).then(function(){tapMode=false;t.hidden=true;if(tapK>0&&subs[tapK-1]){var T=totalLen();subs[tapK-1].t1=Math.max(subs[tapK-1].t0+0.5,T)}renderSubs();info('Готово: время фраз выставлено по вашим нажатиям. Проверьте «Предпросмотр» и поправьте при необходимости.')})}
+    function tapNext(){if(!tapMode||!busyV)return;var x=subs[tapK];if(!x)return;x.t0=curT;if(tapK>0)subs[tapK-1].t1=Math.max(subs[tapK-1].t0+0.3,curT);x.t1=Math.max(x.t0+0.5,totalLen());tapK++;
+      var t=document.getElementById('vTap');t.textContent=tapK<subs.length?'Следующая фраза ▶ ('+(tapK+1)+' из '+subs.length+')':'Все фразы отмечены'}
     function stopAll(){if(curStop)curStop('stop')}
 
     async function go(rec){
@@ -2756,7 +2797,7 @@ var qrcode = function() {
             ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;
             if(c.type==='video'){if(c.el.videoWidth)cover(ctx,c.el,c.el.videoWidth,c.el.videoHeight,W,H,1);if(ov){ctx.drawImage(ov,0,0)}}
             else{var z=kb?1+0.06*(lt/L):1;cover(ctx,slideC[i],W,H,W,H,z)}
-            ctx.globalAlpha=1;
+            ctx.globalAlpha=1;curT=done+lt;if(subs.length)drawSub(ctx,W,H,curT);
             info((rec?'Собираю: ':'Предпросмотр: ')+fmtT(done+lt)+' из '+fmtT(T));
             (window.requestAnimationFrame||setTimeout)(tick)})()});
           if(c.type==='video')c.el.pause();done+=L}
