@@ -1953,6 +1953,7 @@ var qrcode = function() {
     var rx=0,ry=topH,rw=W,rh=H-topH-botH,gl=st.sty==='glass',fy=gl?0:ry,fh=gl?H:rh;
     ctx.save();ctx.beginPath();ctx.rect(rx,fy,rw,fh);ctx.clip();
     function paintCell(im,iw,ih,cx,cy,cw,ch){
+      if(!im||!(im.width||im.naturalWidth))return;
       ctx.save();ctx.beginPath();ctx.rect(cx,cy,cw,ch);ctx.clip();
       if(st.fit==='contain'){
         var sc=Math.max(cw/iw,ch/ih),tiny=document.createElement('canvas');tiny.width=Math.max(8,Math.round(iw/40));tiny.height=Math.max(8,Math.round(ih/40));
@@ -2340,8 +2341,10 @@ var qrcode = function() {
     if(my!==gen)return;
     var cur=res.querySelectorAll(':scope > .item');
     if(cur.length===frames.length&&!res.querySelector('.empty')){
-      frames.forEach(function(it,i){var d=cur[i],img=d.querySelector('img'),old=img.src;d._it=it;img.src=URL.createObjectURL(pv[i]);
-        if(old&&old.indexOf('blob:')===0)setTimeout(function(){URL.revokeObjectURL(old)},1500)})
+      frames.forEach(function(it,i){var d=cur[i],img=d.querySelector('img'),old=img.src,nu=URL.createObjectURL(pv[i]);d._it=it;
+        var rv=function(){if(old&&old.indexOf('blob:')===0)URL.revokeObjectURL(old)};
+        img.onload=function(){img.onload=img.onerror=null;rv()};img.onerror=function(){img.onload=img.onerror=null;img.src=old;setTimeout(rv,20000)};
+        img.src=nu})
     }else{
       res.innerHTML='';
       var probe=null;try{probe=new File(['x'],'a.jpg',{type:'image/jpeg'})}catch(e){}
@@ -2378,7 +2381,9 @@ var qrcode = function() {
       var f=arr[k],im=null;
       try{im=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){
         try{im=await new Promise(function(ok,no){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=u})}catch(e2){im=null}}
-      if(im){var iw0=im.width||im.naturalWidth,ih0=im.height||im.naturalHeight,pk=Math.min(1,1400/Math.max(iw0,ih0)),pim=null;
+      if(im){var iw0=im.width||im.naturalWidth,ih0=im.height||im.naturalHeight;
+        if(Math.max(iw0,ih0)>2600){try{var bk=2600/Math.max(iw0,ih0),bc=document.createElement('canvas');bc.width=Math.round(iw0*bk);bc.height=Math.round(ih0*bk);var bx=bc.getContext('2d');bx.imageSmoothingQuality='high';bx.drawImage(im,0,0,bc.width,bc.height);if(im.close)im.close();im=bc;iw0=bc.width;ih0=bc.height}catch(e4){}}
+        var pk=Math.min(1,1400/Math.max(iw0,ih0)),pim=null;
         if(pk<1){try{pim=document.createElement('canvas');pim.width=Math.round(iw0*pk);pim.height=Math.round(ih0*pk);var pc=pim.getContext('2d');pc.imageSmoothingQuality='high';pc.drawImage(im,0,0,pim.width,pim.height)}catch(e3){pim=null}}
         items.push({img:im,pimg:pim,w:iw0,h:ih0})}else bad.push(f.name||'файл');
     }
