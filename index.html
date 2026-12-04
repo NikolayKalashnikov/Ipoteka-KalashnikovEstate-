@@ -472,7 +472,7 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
   <div class="actions">
     <button class="btn" id="apply" type="button">Оставить заявку</button>
     <button class="btn ghost" id="copy" type="button">Скопировать расчёт</button>
-    <button class="btn ghost" id="toPhoto" type="button">Сделать кадр для сторис</button>
+    <button class="btn ghost" id="toPhoto" type="button">Один кадр: выбранная схема в редактор</button>
     <button class="btn ghost" id="reset" type="button">Вернуть пример</button>
   </div>
   <p class="note" id="copyMsg" role="status"></p>
@@ -1057,7 +1057,8 @@ $('toPhoto').addEventListener('click',function(){var it=phItem();
   else{
     L.forEach(function(n){if(k>=12||sel.indexOf(n[0])<0||n[2]==null)return;k++;q.push('v'+k+'='+encodeURIComponent(n[2]+(!it&&(n[0]==='pay'||n[0]==='after'||n[0]==='econ')?' в мес.':'')),'c'+k+'='+encodeURIComponent(n[3]))});
     if(!k){$('copyMsg').textContent='Отметьте, какие цифры вывести в кадр.';return}}
-  window.open('photo.html?'+q.join('&'),'_blank')});
+  goPhoto('photo.html?'+q.join('&'))});
+function goPhoto(u){var w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w||w.closed)location.href=u}
 /* набор кадров */
 var SLK='ke-calc-slides',SL=[];
 try{var _sl=JSON.parse(localStorage.getItem(SLK)||'null');if(Array.isArray(_sl))SL=_sl.filter(function(x){return x&&x.g})}catch(e){}
@@ -1069,7 +1070,7 @@ function slRender(){var b=$('slList');if(!b)return;b.innerHTML='';
   if(!SL.length){var e=document.createElement('div');e.className='hint';e.textContent='Набор пока пуст.';b.appendChild(e)}
   SL.forEach(function(x,i){var r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)';
     var t=document.createElement('span');t.style.flex='1';t.textContent=(i+1)+'. '+x.d;var d=document.createElement('button');d.type='button';d.className='btn ghost';d.style.cssText='min-height:36px;padding:0 12px';d.textContent='Убрать';d.onclick=function(){SL.splice(i,1);slSave();slRender()};r.appendChild(t);r.appendChild(d);b.appendChild(r)});
-  $('slOpen').disabled=!SL.length}
+  $('slOpen').disabled=false}
 var SLPK='ke-calc-slpick',SLP={};try{SLP=JSON.parse(localStorage.getItem(SLPK)||'{}')||{}}catch(e){}
 var PNAME={fam:'Семейная ипотека',it:'ИТ-ипотека',mkt:'Рыночная ипотека'};
 function withProg(p,fn){var kp=S.prog,r=null;S.prog=p;try{calc();r=fn()}catch(e){r=null}finally{S.prog=kp;try{calc()}catch(e){}}return r}
@@ -1087,7 +1088,7 @@ $('slAdd').addEventListener('click',function(){var ids=slSources().map(function(
 $('slAddAll').addEventListener('click',function(){slSources().forEach(function(x){SLP[x[0]]=true});try{localStorage.setItem(SLPK,JSON.stringify(SLP))}catch(e){}slPSig='';slPickRender()});
 setInterval(slPickRender,1200);slPickRender();
 $('slClear').addEventListener('click',function(){SL=[];slSave();slRender()});
-$('slOpen').addEventListener('click',function(){if(!SL.length)return;window.open('photo.html?t='+encodeURIComponent('Расчёт от сомелье')+'&sl='+encodeURIComponent(JSON.stringify(SL)),'_blank')});
+$('slOpen').addEventListener('click',function(){if(!SL.length){$('slMsg').textContent='Набор пуст: отметьте программы галочками и нажмите «Добавить отмеченные в набор».';return}goPhoto('photo.html?t='+encodeURIComponent('Расчёт от сомелье')+'&sl='+encodeURIComponent(JSON.stringify(SL)))});
 slRender();
 $('apply').addEventListener('click',function(){location.href='card.html?calc='+encodeURIComponent(last)+'#zayavka'});
 $('copy').addEventListener('click',function(){
