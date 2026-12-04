@@ -351,7 +351,13 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
       <div class="field"><label for="years">Срок, лет</label><input type="text" id="years" inputmode="numeric"></div>
     </div>
     <div class="field"><label for="mat">Материнский капитал, ₽</label><input type="text" id="mat" inputmode="numeric"></div>
+    <div class="field"><label for="matsel">Материнский капитал: размер 2026</label><select id="matsel"><option value="">вручную</option><option value="0">Нет</option><option value="728922">1-й ребёнок — 728 922 ₽</option><option value="963243">2-й ребёнок, права не было — 963 243 ₽</option><option value="234321">Доплата на 2-го (1-й уже использован) — 234 321 ₽</option></select>
+      <div class="hint" style="font-size:13px;opacity:.75;margin-top:4px">Суммы с 1 февраля 2026, индексируются раз в год.</div></div>
     <div class="field"><label for="own">Свои средства клиента, ₽</label><input type="text" id="own" inputmode="numeric"></div>
+    <div class="field"><label for="ownsel">Первый взнос в % от стоимости</label>
+      <div style="display:flex;gap:8px"><select id="ownsel" aria-label="Первый взнос в процентах"><option value="">вручную</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option></select>
+      <input type="text" id="ownp" inputmode="decimal" placeholder="или свой %, напр. 20,1" aria-label="Свой процент взноса"></div>
+      <div class="hint" id="ownh" style="font-size:13px;opacity:.75;margin-top:4px"></div></div>
     <div class="field"><label for="ins">Страховка, ₽ в год</label><input type="text" id="ins" inputmode="numeric" placeholder="необязательно">
       <span class="hint">Автоматически не считается: зависит от банка и страховой. Введите сумму из их предложения.</span></div>
   </section>
@@ -1123,6 +1129,22 @@ $('mkrep').addEventListener('click',function(){
     navigator.clipboard.write([new ClipboardItem({'text/plain':P.then(function(u){return new Blob([u],{type:'text/plain'})})})]).then(function(){m.textContent=okT},function(){P.then(viaText)})}
   else P.then(viaText)}catch(e){P.then(viaText)}
 });
+(function(){var sel=$('ownsel'),op=$('ownp'),oh=$('ownh'),ms=$('matsel');
+  function pctTxt(v){return String(Math.round(v*10)/10).replace('.',',')}
+  function hint(){var P=num(S.price),O=num(S.own);oh.textContent=(P>0&&O>0)?'Взнос '+nf.format(O)+' ₽ = '+pctTxt(O/P*100)+' % от стоимости':''}
+  function apply(){var p=num(S.ownp),P=num(S.price);if(!(p>0)||!(P>0)){hint();return}S.own=String(Math.round(P*p/100));fmtField('own');calc();save();hint()}
+  function setP(v){S.ownp=v;op.value=v===''?'':String(v).replace('.',',');sel.value=(v!==''&&Array.prototype.some.call(sel.options,function(o){return o.value===String(v)}))?String(v):'';apply();save()}
+  sel.addEventListener('change',function(){setP(sel.value)});
+  op.addEventListener('input',function(){var v=op.value.replace(',','.').replace(/[^0-9.]/g,'');S.ownp=v;sel.value=Array.prototype.some.call(sel.options,function(o){return o.value===v})?v:'';apply();save()});
+  $('own').addEventListener('input',function(){S.ownp='';op.value='';sel.value='';hint()});
+  $('own').addEventListener('blur',hint);
+  $('price').addEventListener('input',function(){if(S.ownp)apply();else hint()});
+  $('price').addEventListener('blur',function(){if(S.ownp)apply();else hint()});
+  ms.addEventListener('change',function(){if(ms.value==='')return;S.mat=ms.value;fmtField('mat');calc();save()});
+  $('mat').addEventListener('input',function(){ms.value=''});
+  if(S.ownp){op.value=String(S.ownp).replace('.',',');sel.value=Array.prototype.some.call(sel.options,function(o){return o.value===String(S.ownp)})?String(S.ownp):''}
+  var mv=String(Math.round(num(S.mat)));if(Array.prototype.some.call(ms.options,function(o){return o.value===mv&&mv!=='0'}))ms.value=mv;
+  hint()})();
 $('mkpdf').addEventListener('click',function(){var w=null;try{w=window.open('','_blank')}catch(e){}
   if(w){try{w.document.write('<p style="font:16px sans-serif;padding:24px">Готовлю отчёт…</p>')}catch(e){}window.__pdfw=w}
   else{$('copyMsg').textContent='Браузер заблокировал новую вкладку. Нажмите «Скопировать ссылку на отчёт» и откройте её сами.';return}
