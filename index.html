@@ -464,8 +464,8 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
     <div class="field" id="slBasket" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><label>Набор кадров: отметьте программы, каждая станет слайдом</label>
       <div id="slPick" style="margin:6px 0;display:grid;gap:4px"></div>
       <div id="slList" style="margin:6px 0"></div>
-      <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="slAdd" type="button">Добавить отмеченные в набор</button><button class="btn ghost" id="slAddAll" type="button">Отметить все</button></div>
-      <div class="actions" style="margin:0"><button class="btn" id="slOpen" type="button">Открыть набор в редакторе</button><button class="btn ghost" id="slClear" type="button">Очистить набор</button></div>
+      <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="slAdd" type="button">Собрать набор из отмеченных</button><button class="btn ghost" id="slAddAll" type="button">Отметить все</button></div>
+      <div class="actions" style="margin:0"><button class="btn" id="slOpen" type="button">Открыть набор в редакторе</button><button class="btn ghost" id="slClear" type="button">Очистить набор</button><button class="btn ghost" id="slBlocks" type="button">Показать все блоки (рассрочка, транш)</button></div>
       <span class="hint" id="slMsg">Рассчитали семейную: добавьте в набор. Переключили на ИТ-ипотеку или заполнили рассрочку: снова добавьте. Затем откройте набор: в редакторе у каждого слайда будут свои цифры, а фото можно задать своё на каждый слайд.</span></div>
   </section>
 
@@ -1040,9 +1040,9 @@ $('phScheme').addEventListener('change',function(){PHSC=this.value;phSave();phSi
 $('phMode').addEventListener('change',function(){PHM=this.value==='flat'?'flat':'cols';phSave();phSig='';phBuild()});
 phBuild();
 $('phAll').addEventListener('click',function(){phSet(true)});$('phNone').addEventListener('click',function(){phSet(false)});
-function phColsText(){var it=phItem(),sel=phSelKeys(),L=phCur(),H={A:'',B:'',C:''},ay=PH&&PH.ay;
+function phColsText(all){var it=phItem(),sel=all?null:phSelKeys(),L=phCur(),H={A:'',B:'',C:''},ay=PH&&PH.ay;
   if(!it){H.A=ay?'Первые '+ay+' '+phYw(ay):'Ипотека';H.B=ay?'После '+ay+' '+phYw(ay):'Дальше';H.C='Объект'}else{H.A='Сразу';H.B='Платежи';H.C='Потом'}
-  return ['A','B','C'].map(function(g){var rows=L.filter(function(n){return n[4]===g&&sel.indexOf(n[0])>=0&&n[2]!=null}).slice(0,6);return rows.length?H[g]+'\n'+rows.map(function(n){return n[2]+' | '+n[3]}).join('\n'):''}).filter(Boolean).join('\n\n')}
+  return ['A','B','C'].map(function(g){var rows=L.filter(function(n){return n[4]===g&&(all||sel.indexOf(n[0])>=0)&&n[2]!=null}).slice(0,6);return rows.length?H[g]+'\n'+rows.map(function(n){return n[2]+' | '+n[3]}).join('\n'):''}).filter(Boolean).join('\n\n')}
 function phProgName(){return {fam:'Семейная ипотека',it:'ИТ-ипотека',mkt:'Рыночная ипотека'}[S.prog]||'Ипотека'}
 function phName(){var it=phItem();return it?it.name:phProgName()}
 $('toPhoto').addEventListener('click',function(){var it=phItem();
@@ -1064,7 +1064,7 @@ var SLK='ke-calc-slides',SL=[];
 try{var _sl=JSON.parse(localStorage.getItem(SLK)||'null');if(Array.isArray(_sl))SL=_sl.filter(function(x){return x&&x.g})}catch(e){}
 function slSave(){try{localStorage.setItem(SLK,JSON.stringify(SL))}catch(e){}}
 function slMake(id){var kp=PHSC,km=PHM,r=null;PHSC=id;PHM='cols';
-  try{if(!phMissing()&&(phItem()||PH)){var g=phColsText();if(g)r={d:phName(),g:g}}}finally{PHSC=kp;PHM=km}return r}
+  try{if(!phMissing()&&(phItem()||PH)){var g=phColsText(true);if(g)r={d:phName(),g:g}}}finally{PHSC=kp;PHM=km}return r}
 function slPut(x){if(!x)return false;var i=SL.map(function(y){return y.d}).indexOf(x.d);if(i>=0)SL[i]=x;else SL.push(x);SL=SL.slice(-8);slSave();return true}
 function slRender(){var b=$('slList');if(!b)return;b.innerHTML='';
   if(!SL.length){var e=document.createElement('div');e.className='hint';e.textContent='Набор пока пуст.';b.appendChild(e)}
@@ -1074,22 +1074,25 @@ function slRender(){var b=$('slList');if(!b)return;b.innerHTML='';
 var SLPK='ke-calc-slpick',SLP={};try{SLP=JSON.parse(localStorage.getItem(SLPK)||'{}')||{}}catch(e){}
 var PNAME={fam:'Семейная ипотека',it:'ИТ-ипотека',mkt:'Рыночная ипотека'};
 function withProg(p,fn){var kp=S.prog,r=null;S.prog=p;try{calc();r=fn()}catch(e){r=null}finally{S.prog=kp;try{calc()}catch(e){}}return r}
-function slMakeProg(p){return withProg(p,function(){if(!PH)return null;var ks=PHSC,km=PHM;PHSC='MAIN';PHM='cols';try{var g=phColsText();return g?{d:PNAME[p],g:g}:null}finally{PHSC=ks;PHM=km}})}
+function slMakeProg(p){return withProg(p,function(){if(!PH)return null;var ks=PHSC,km=PHM;PHSC='MAIN';PHM='cols';try{var g=phColsText(true);return g?{d:PNAME[p],g:g}:null}finally{PHSC=ks;PHM=km}})}
 function slCompare(){var cols=[],ay=0;['fam','it','mkt'].forEach(function(p){var c=withProg(p,function(){if(!PH)return null;var rows=[PH.pay[0].replace(/ в мес\.$/,'')+' | платёж в месяц',PH.rate[0]+' | ставка'];if(PH.bal)rows.push(PH.bal[0]+' | '+PH.bal[1]);return PNAME[p]+'\n'+rows.join('\n')});if(c)cols.push(c)});
   return cols.length>1?{d:'Сравнение программ',g:cols.join('\n\n')}:null}
-function slSources(){var a=[['P:fam','Семейная ипотека'],['P:it','ИТ-ипотека'],['P:mkt','Рыночная ипотека'],['CMP','Сравнение программ']];(PHR||[]).filter(function(x){return x.id!=='MAIN'}).forEach(function(x){a.push([x.id,x.name])});return a}
+function slSources(){var a=[['P:fam','Семейная ипотека',1],['P:it','ИТ-ипотека',1],['P:mkt','Рыночная ипотека',1],['CMP','Сравнение трёх программ',1]];var have={};(PHR||[]).filter(function(x){return x.id!=='MAIN'}).forEach(function(x){have[x.id]=1;a.push([x.id,x.name,1])});CAT.forEach(function(c){if(!have[c[0]])a.push([c[0],c[1],0])});return a}
 var slPSig='';
 function slPickRender(){var b=$('slPick');if(!b)return;var src=slSources(),sig=JSON.stringify(src);if(sig===slPSig)return;slPSig=sig;b.innerHTML='';
-  src.forEach(function(x){var l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px;font-weight:600;cursor:pointer';var c=document.createElement('input');c.type='checkbox';c.checked=!!SLP[x[0]];c.style.cssText='width:22px;height:22px';c.onchange=function(){SLP[x[0]]=c.checked;try{localStorage.setItem(SLPK,JSON.stringify(SLP))}catch(e){}};l.appendChild(c);l.appendChild(document.createTextNode(x[1]));b.appendChild(l)})}
-$('slAdd').addEventListener('click',function(){var ids=slSources().map(function(x){return x[0]}).filter(function(k){return SLP[k]}),m=$('slMsg');
+  function head(t){var h=document.createElement('div');h.className='hint';h.style.cssText='margin-top:6px;font-weight:700';h.textContent=t;b.appendChild(h)}
+  src.forEach(function(x,i){if(i===0)head('Ипотечные программы (считаются по вашим данным)');if(i===4)head('Рассрочки, транши и другие схемы покупки');
+    var l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px;font-weight:600;cursor:pointer'+(x[2]?'':';opacity:.55');var c=document.createElement('input');c.type='checkbox';c.disabled=!x[2];c.checked=!!SLP[x[0]]&&!!x[2];c.style.cssText='width:22px;height:22px';c.onchange=function(){SLP[x[0]]=c.checked;try{localStorage.setItem(SLPK,JSON.stringify(SLP))}catch(e){}};l.appendChild(c);l.appendChild(document.createTextNode(x[1]+(x[2]?'':' (не заполнено)')));b.appendChild(l)})}
+$('slAdd').addEventListener('click',function(){var srcs=slSources(),ids=srcs.filter(function(x){return SLP[x[0]]&&x[2]}).map(function(x){return x[0]}),m=$('slMsg');
   if(!ids.length){m.textContent='Отметьте галочками, какие программы вывести в слайды.';return}
-  var ok=0,bad=[];ids.forEach(function(k){var x=k.indexOf('P:')===0?slMakeProg(k.slice(2)):(k==='CMP'?slCompare():slMake(k));if(slPut(x))ok++;else bad.push(slSources().filter(function(y){return y[0]===k})[0][1])});
-  slRender();m.textContent='Добавлено слайдов: '+ok+'.'+(bad.length?' Нет данных для: '+bad.join(', ')+' (заполните их блоки в калькуляторе).':'')+' Фото в редакторе чередуются со слайдами.'});
-$('slAddAll').addEventListener('click',function(){slSources().forEach(function(x){SLP[x[0]]=true});try{localStorage.setItem(SLPK,JSON.stringify(SLP))}catch(e){}slPSig='';slPickRender()});
+  SL=[];var ok=0,bad=[];ids.forEach(function(k){var x=k.indexOf('P:')===0?slMakeProg(k.slice(2)):(k==='CMP'?slCompare():slMake(k));if(slPut(x))ok++;else bad.push(srcs.filter(function(y){return y[0]===k})[0][1])});
+  slSave();slRender();m.textContent='В наборе слайдов: '+ok+' (набор собран заново из отмеченного).'+(bad.length?' Нет данных для: '+bad.join(', ')+'. Заполните их блоки.':'')+' Теперь нажмите «Открыть набор в редакторе».'});
+$('slAddAll').addEventListener('click',function(){slSources().forEach(function(x){if(x[2])SLP[x[0]]=true});try{localStorage.setItem(SLPK,JSON.stringify(SLP))}catch(e){}slPSig='';slPickRender()});
 setInterval(slPickRender,1200);slPickRender();
 $('slClear').addEventListener('click',function(){SL=[];slSave();slRender()});
-$('slOpen').addEventListener('click',function(){if(!SL.length){$('slMsg').textContent='Набор пуст: отметьте программы галочками и нажмите «Добавить отмеченные в набор».';return}goPhoto('photo.html?t='+encodeURIComponent('Расчёт от сомелье')+'&sl='+encodeURIComponent(JSON.stringify(SL)))});
+$('slOpen').addEventListener('click',function(){if(!SL.length){$('slMsg').textContent='Набор пуст: отметьте программы галочками и нажмите «Собрать набор из отмеченных».';return}goPhoto('photo.html?t='+encodeURIComponent('Расчёт от сомелье')+'&sl='+encodeURIComponent(JSON.stringify(SL)))});
 slRender();
+$('slBlocks').addEventListener('click',function(){var b=document.querySelector('#qmode [data-v="f"]');if(b)b.click();$('slMsg').textContent='Включены все блоки: заполните рассрочку или транш выше по странице, затем они станут доступны в списке.'});
 $('apply').addEventListener('click',function(){location.href='card.html?calc='+encodeURIComponent(last)+'#zayavka'});
 $('copy').addEventListener('click',function(){
   var m=$('copyMsg');
