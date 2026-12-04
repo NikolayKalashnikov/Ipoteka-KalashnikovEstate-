@@ -1000,6 +1000,7 @@ try{PHSC=localStorage.getItem(PHSK)||'MAIN';PHM=localStorage.getItem(PHMK)==='fl
 function phSave(){try{if(PHS_C)localStorage.setItem(PHK2,JSON.stringify(PHS_C));if(PHS_F)localStorage.setItem(PHK,JSON.stringify(PHS_F));localStorage.setItem(PHSK,PHSC);localStorage.setItem(PHMK,PHM);localStorage.setItem(PHXK,JSON.stringify(PHX))}catch(e){}}
 function phLc(t){return t.charAt(0).toLowerCase()+t.slice(1)}
 function phYw(y){return y===1?'год':(y<5?'года':'лет')}
+function phYg(y){return(y%10===1&&y%100!==11)?'года':'лет'}
 function phItem(){return PHSC==='MAIN'?null:(PHR.filter(function(x){return x.id===PHSC&&x.id!=='MAIN'})[0]||null)}
 function phMissing(){if(PHSC==='MAIN'||phItem())return null;var c=CAT.filter(function(x){return x[0]===PHSC})[0];return c||['','Эта схема','Рассрочки']}
 function phGrp(l){if(/^(Цена для клиента|Цена с ремонтом|Взнос сразу|Минимальный взнос|Ваши средства|Нужно оплатить сразу|Доплата в день сделки|Кредит|Требуемый взнос|Не хватает)/.test(l))return 'A';
@@ -1041,7 +1042,7 @@ $('phMode').addEventListener('change',function(){PHM=this.value==='flat'?'flat':
 phBuild();
 $('phAll').addEventListener('click',function(){phSet(true)});$('phNone').addEventListener('click',function(){phSet(false)});
 function phColsText(all){var it=phItem(),sel=all?null:phSelKeys(),L=phCur(),H={A:'',B:'',C:''},ay=PH&&PH.ay;
-  if(!it){H.A=ay?'Первые '+ay+' '+phYw(ay):'Ипотека';H.B=ay?'После '+ay+' '+phYw(ay):'Дальше';H.C='Объект'}else{H.A='Сразу';H.B='Платежи';H.C='Потом'}
+  if(!it){H.A=ay?'Первые '+ay+' '+phYw(ay):'Ипотека';H.B=ay?'После '+ay+' '+phYg(ay):'Дальше';H.C='Объект'}else{H.A='Сразу';H.B='Платежи';H.C='Потом'}
   return ['A','B','C'].map(function(g){var rows=L.filter(function(n){return n[4]===g&&(all||sel.indexOf(n[0])>=0)&&n[2]!=null}).slice(0,6);return rows.length?H[g]+'\n'+rows.map(function(n){return n[2]+' | '+n[3]}).join('\n'):''}).filter(Boolean).join('\n\n')}
 function phProgName(){return {fam:'Семейная ипотека',it:'ИТ-ипотека',mkt:'Рыночная ипотека'}[S.prog]||'Ипотека'}
 function phName(){var it=phItem();return it?it.name:phProgName()}
@@ -1073,7 +1074,7 @@ function slRender(){var b=$('slList');if(!b)return;b.innerHTML='';
   $('slOpen').disabled=false}
 var SLPK='ke-calc-slpick',SLP={};try{SLP=JSON.parse(localStorage.getItem(SLPK)||'{}')||{}}catch(e){}
 var PNAME={fam:'Семейная ипотека',it:'ИТ-ипотека',mkt:'Рыночная ипотека'};
-function withProg(p,fn){var kp=S.prog,r=null;S.prog=p;try{calc();r=fn()}catch(e){r=null}finally{S.prog=kp;try{calc()}catch(e){}}return r}
+function withProg(p,fn){var kp=S.prog,ky=S.years,r=null;if(p!==kp){var yy=Math.round(num(S.years));if([15,20,30].indexOf(yy)>-1)S.years=p==='it'?15:(p==='fam'&&S.reg==='izhs'?20:30)}S.prog=p;try{calc();r=fn()}catch(e){r=null}finally{S.prog=kp;S.years=ky;try{calc()}catch(e){}}return r}
 function slMakeProg(p){return withProg(p,function(){if(!PH)return null;var ks=PHSC,km=PHM;PHSC='MAIN';PHM='cols';try{var g=phColsText(true);return g?{d:PNAME[p],g:g}:null}finally{PHSC=ks;PHM=km}})}
 function slCompare(){var cols=[],ay=0;['fam','it','mkt'].forEach(function(p){var c=withProg(p,function(){if(!PH)return null;var rows=[PH.pay[0].replace(/ в мес\.$/,'')+' | платёж в месяц',PH.rate[0]+' | ставка'];if(PH.bal)rows.push(PH.bal[0]+' | '+PH.bal[1]);return PNAME[p]+'\n'+rows.join('\n')});if(c)cols.push(c)});
   return cols.length>1?{d:'Сравнение программ',g:cols.join('\n\n')}:null}
