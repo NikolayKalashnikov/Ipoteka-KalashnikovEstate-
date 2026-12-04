@@ -85,6 +85,12 @@ body.cc #panel .top .btn{width:100%;min-height:54px;font-size:16px}
 body.cc #panel .top #all{order:1}body.cc #panel .top #zip{order:2}body.cc #panel .top #fo{order:3}body.cc #panel .top #vOpen{order:0}body.cc #panel .top #clr{order:9}
 body.cc #panel .top::before{content:"Готово: сохраните кадры или соберите рилс";font-weight:700;font-size:14px}
 body.cc #pv{min-width:0;max-width:100%}body.cc .wrap{min-width:0;max-width:100vw;overflow-x:hidden}body.cc #res .item img{max-height:calc(100dvh - var(--sh,300px) - 150px);width:auto;max-width:calc(100vw - 40px)}
+body.cc #pv{position:fixed;inset:0;height:100dvh;z-index:1;background:#141212;order:0}
+body.cc #res{padding:0;gap:0;align-items:stretch}
+body.cc #res .item{position:relative;width:100vw;height:100dvh;flex:0 0 100vw;max-width:none;gap:0}
+body.cc #res .item img,body.cc .item img{width:100vw;height:100dvh;max-width:none;max-height:none;object-fit:contain;background:#141212}
+body.cc #res .item .row{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:3}
+body.cc #panel{background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 body.cc #pv #err{flex:none;min-height:0}
 body.cc #res{flex:1;min-height:0;display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;align-items:flex-start;padding-bottom:4px}
 body.cc #res .item{flex:0 0 auto;scroll-snap-align:center;gap:6px;max-width:100%}
@@ -1876,13 +1882,13 @@ var qrcode = function() {
 (function(){
   var $=function(i){return document.getElementById(i)};
   var LAY={fl:[]};
-  var KEY='ke-photo-frame',st={sny:58,stf:'s',nf:'n',lbd:'n',lby:0,fl:[{}],tb:true,lg:true,wy:50,s1v:'',s1c:'',s2v:'',s2c:'',s3v:'',s3c:'',s4v:'',s4c:'',s5v:'',s5c:'',s6v:'',s6c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'auto',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
+  var KEY='ke-photo-frame',st={sny:58,stf:'s',nf:'n',lbd:'n',lby:0,fl:[{}],tb:true,lg:true,wy:50,s1v:'',s1c:'',s2v:'',s2c:'',s3v:'',s3c:'',s4v:'',s4c:'',s5v:'',s5c:'',s6v:'',s6c:'',sy:50,gx:50,gy:42,gr:85,px:50,py:50,ps:100,stc:'g',qt:'Мой канал в Telegram',qp:'u',fin:true,mode:'frame',sk:'Разбор от сомелье',sh:'Как выбрать *квартиру*, чтобы не пожалеть',ss:'3 вещи, которые я проверяю в каждом доме',sb:'Смотреть до конца',sbg:'r',spl:'g',shs:100,lay:'1',tfront:true,lb:'',lbc:'g',lbp:'tl',qr:'',qc:'',bd:false,bx:'g',pt:'w',tf:'s',tg:false,tcp:false,dcp:false,mon:true,mc:'br',mx:100,my:100,ms:26,msh:'c',sty:'wine',os:100,ow:100,oy:100,ot:'',od:'',op:'b',pl:false,wm:true,wmo:50,fmt:'916',fit:'cover',focus:50,cap:'',con:'+7 913 001 90 41 · Telegram @NAKalashnikov'};
   try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(st,s)}catch(e){}
   if(st.pt==='b')st.pt='w';if(st.spl==='e')st.spl='g';
   if(Array.isArray(st.fl)){var _bl=function(f){f=f||{};return !(f.t||'').trim()&&(f.x==null||f.x==50)&&(f.y==null||f.y==50)&&(f.s==null||f.s==120)};while(st.fl.length>1&&_bl(st.fl[st.fl.length-1]))st.fl.pop()}
   try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',v7:'s7v',c7:'s7c',v8:'s8v',c8:'s8c',v9:'s9v',c9:'s9c',v10:'s10v',c10:'s10c',v11:'s11v',c11:'s11c',v12:'s12v',c12:'s12c',g:'scol',lb:'lb'},qany=false;
     Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,QM[k]==='scol'?1500:400);qany=true}});
-    if(qs.has('sl')){try{var sa=JSON.parse(qs.get('sl'));if(Array.isArray(sa)){st.sl=sa.slice(0,8).map(function(x){return {d:String((x&&x.d)||'').slice(0,80),g:String((x&&x.g)||'').slice(0,1500)}}).filter(function(x){return x.g});st.sli=0;if(st.sl.length)qany=true}}catch(e2){}}
+    if(qs.has('sl')){try{var sa=JSON.parse(qs.get('sl'));if(Array.isArray(sa)){st.fmt='916';st.sl=sa.slice(0,8).map(function(x){return {d:String((x&&x.d)||'').slice(0,80),g:String((x&&x.g)||'').slice(0,1500)}}).filter(function(x){return x.g});st.sli=0;if(st.sl.length)qany=true}}catch(e2){}}
     if(qany){if(!qs.has('sl'))st.sl=[];if(!qs.has('g')&&!qs.has('sl'))st.scol='';st.bx='d';st.sny=58;try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
   var items=[],frames=[],timer=0,gen=0;
@@ -2331,10 +2337,10 @@ var qrcode = function() {
     var my=++gen;var res=$('res');
     var NN=+st.lay||1;var nf=[];
     if(st.mode==='slide'){items.forEach(function(q){nf.push([q])});if(!nf.length)nf.push([{img:null,w:1,h:1}]);if(st.fin!==false)nf.push([{fin:true,img:null,w:1,h:1}])}
-    else if(st.sl&&st.sl.length&&items.length){for(var si=0;si<st.sl.length;si++){var f0=[items[si%items.length]];f0.sl=st.sl[si];nf.push(f0)}}
+    else if(st.sl&&st.sl.length&&items.length){var nn=Math.max(items.length,st.sl.length);for(var si=0;si<nn;si++){var f0=[items[si%items.length]];f0.sl=st.sl[si%st.sl.length];nf.push(f0)}}
     else for(var fi=0;fi<items.length;fi+=NN)nf.push(items.slice(fi,fi+NN));
     frames=nf;
-    $('cnt').textContent=frames.length?('Готово кадров: '+frames.length+((st.sl&&st.sl.length&&items.length&&items.length>st.sl.length)?'. Лишние фото не использованы.':'')):'';
+    $('cnt').textContent=frames.length?('Готово кадров: '+frames.length+''):'';
     $('all').hidden=$('zip').hidden=frames.length<2;$('clr').hidden=!frames.length;
     if(!items.length&&st.mode!=='slide'){res.innerHTML='<div class="empty" style="grid-column:1/-1"><b>Здесь появятся кадры</b>'+(st.sl&&st.sl.length?'Слайдов из калькулятора: '+st.sl.length+'. Выберите фото: для каждого слайда своё или одно на все.':'Выберите одно или несколько фото слева.')+'</div>';return}
     if(!fontsOK){try{await Promise.all([document.fonts.load('700 40px Montserrat'),document.fonts.load('700 40px "Cormorant Garamond"'),document.fonts.load('700 40px Inter'),document.fonts.load('600 40px Inter')]);fontsOK=true}catch(e){}}
@@ -2679,7 +2685,8 @@ var qrcode = function() {
       var list=el('div',{id:'vList'});wrap.appendChild(list);
       var opt=el('div');opt.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))';
       function sel(id,lab,opts,def){var f=el('div',{'class':'field'});f.appendChild(el('label',{'for':id},lab));var s=el('select',{id:id});s.style.cssText='width:100%;min-height:44px;border-radius:8px;font:inherit;padding:0 10px';opts.forEach(function(o){var op=el('option',{value:o[0]},o[1]);s.appendChild(op)});s.value=def;f.appendChild(s);opt.appendChild(f);return s}
-      sel('vOv','Рамка поверх видео',[['no','Без рамки'],['cur','Рамка с цифрами (текущая)']],'cur');
+      sel('vOv','Рамка поверх видео',[['no','Без рамки'],['cur','Рамка с цифрами (текущая)'],['seq','Цифры из набора по очереди (каждому видео своя программа)'],['time','Программы из набора сменяют друг друга во времени (на каждом видео)']],(st.sl&&st.sl.length)?'seq':'cur');
+      sel('vInt','Как часто менять программу (для режима «во времени»)',[['0','Поровну на весь клип'],['3','Каждые 3 с'],['4','Каждые 4 с'],['5','Каждые 5 с'],['6','Каждые 6 с']],'0');
       sel('vFade','Переход между клипами',[['0','Без перехода'],['0.4','Плавное затухание 0,4 с'],['0.8','Плавное затухание 0,8 с']],'0.4');
       sel('vKb','Движение слайдов',[['1','Плавное приближение'],['0','Без движения']],'1');
       sel('vRes','Качество',[['720','720×1280 (быстрее)'],['1080','1080×1920 (чётче)']],'720');
@@ -2779,7 +2786,7 @@ var qrcode = function() {
       if(c0&&c0.type==='video'){var v=c0.el;if(Math.abs(v.currentTime-c0.t0)>0.05&&v.readyState>0){v.onseeked=function(){v.onseeked=null;refreshPrev()};try{v.currentTime=c0.t0}catch(e){}}
         if(v.readyState>=2&&v.videoWidth)cover(ctx,v,v.videoWidth,v.videoHeight,W,H,1)}
       else if(c0&&c0.type==='slide'){try{cover(ctx,slideCanvas(c0,W,H),W,H,W,H,1)}catch(e){}}
-      var ovs=document.getElementById('vOv');if(ovs&&ovs.value!=='no'&&c0&&c0.type==='video'){loadFonts().then(function(){if(busyV)return;ctx.drawImage(frameCanvas('cur',W,H),0,0)})}}
+      var ovs=document.getElementById('vOv');if(ovs&&ovs.value!=='no'&&c0&&c0.type==='video'){loadFonts().then(function(){if(busyV)return;ctx.drawImage(frameCanvas((ovs.value==='seq'||ovs.value==='time')&&st.sl&&st.sl.length?0:'cur',W,H),0,0)})}}
     function stopAll(){if(curStop)curStop('stop')}
 
     async function go(rec){
@@ -2797,7 +2804,7 @@ var qrcode = function() {
         if(musicFile){try{musicA=new Audio();musicA.src=URL.createObjectURL(musicFile);musicA.loop=true;var pm=musicA.play();if(pm&&pm.then)pm.then(function(){musicA.pause();musicA.currentTime=0}).catch(function(){})}catch(e){musicA=null}}
         info('Готовлю кадры…');await loadFonts();
         var cv=document.getElementById('vCv'),ctx=cv.getContext('2d');cv.width=W;cv.height=H;
-        var ov=ovk==='no'?null:frameCanvas('cur',W,H);
+        var intv=+document.getElementById('vInt').value,ovs=clips.map(function(c,i){if(ovk==='time'&&st.sl&&st.sl.length&&c.type==='video'){return st.sl.map(function(x,k){return frameCanvas(k,W,H)})}return ovk==='no'||c.type!=='video'?null:frameCanvas(ovk==='seq'&&st.sl&&st.sl.length?i%st.sl.length:'cur',W,H)});
         var slideC={};clips.forEach(function(c,i){if(c.type==='slide')slideC[i]=slideCanvas(c,W,H)});
         if(ac&&ac.state!=='running'){try{await ac.resume()}catch(e){}}
         clips.forEach(function(c){if(c.type==='video'&&ac&&!c.node){try{c.node=ac.createMediaElementSource(c.el);c.gain=ac.createGain();c.node.connect(c.gain)}catch(e){}}if(c.gain){c.gain.gain.value=vOrig;try{c.gain.disconnect()}catch(e){}c.gain.connect(rec?dest:ac.destination);}});
@@ -2819,7 +2826,7 @@ var qrcode = function() {
             var lt=(performance.now()-t0)/1000;if(lt>=L){ok();return}
             var a=1,h=fade/2;if(h>0){a=Math.min(1,lt/h,(L-lt)/h);a=Math.max(0,a)}
             ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=a;
-            if(c.type==='video'){if(c.el.videoWidth)cover(ctx,c.el,c.el.videoWidth,c.el.videoHeight,W,H,1);if(ov){ctx.drawImage(ov,0,0)}}
+            if(c.type==='video'){if(c.el.videoWidth)cover(ctx,c.el,c.el.videoWidth,c.el.videoHeight,W,H,1);var oo=ovs[i];if(Array.isArray(oo)){var MM=oo.length,ix=intv>0?Math.floor(lt/intv)%MM:Math.min(MM-1,Math.floor(lt/(L/MM)));oo=oo[ix]}if(oo){ctx.drawImage(oo,0,0)}}
             else{var z=kb?1+0.06*(lt/L):1;cover(ctx,slideC[i],W,H,W,H,z)}
             ctx.globalAlpha=1;curT=done+lt;if(subs.length)drawSub(ctx,W,H,curT);
             info((rec?'Собираю: ':'Предпросмотр: ')+fmtT(done+lt)+' из '+fmtT(T));
@@ -2846,6 +2853,8 @@ var qrcode = function() {
       var d=el('button',{type:'button','class':'btn ghost'},'Скачать файл');d.onclick=function(){var a=el('a',{href:url,download:name});document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1500)};row.appendChild(d);out.appendChild(row);
       if(ext==='webm')out.appendChild(el('div',{'class':'hint'},'Этот браузер сохраняет ролик в WebM. Для Instagram на iPhone открывайте страницу в Safari: там получится MP4.'));
       info('Готово.')}
+    var fab=el('button',{type:'button',id:'vFab'},'🎬 Монтаж');fab.onclick=open;document.body.appendChild(fab);
+    var fs=el('style');fs.textContent='#vFab{display:none}body.cc #vFab{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:10px;z-index:25;border:0;border-radius:22px;padding:0 16px;min-height:44px;font:700 14px Inter,system-ui,sans-serif;background:var(--wine);color:var(--on-wine);box-shadow:0 4px 16px rgba(0,0,0,.35)}';document.head.appendChild(fs);
     var anchor=document.getElementById('fo');
     if(anchor){var b=el('button',{type:'button','class':'btn',id:'vOpen'},'Монтаж видео: склейка, музыка, субтитры');b.onclick=open;anchor.insertAdjacentElement('afterend',b)}
   })();
