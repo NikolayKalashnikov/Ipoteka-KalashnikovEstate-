@@ -355,9 +355,9 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
       <div class="hint" style="font-size:13px;opacity:.75;margin-top:4px">Суммы с 1 февраля 2026, индексируются раз в год.</div></div>
     <div class="field"><label for="own">Свои средства клиента, ₽</label><input type="text" id="own" inputmode="numeric"></div>
     <div class="field"><label for="ownsel">Первый взнос в % от стоимости</label>
-      <div style="display:flex;gap:8px"><select id="ownsel" aria-label="Первый взнос в процентах"><option value="">вручную</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option></select>
-      <input type="text" id="ownp" inputmode="decimal" placeholder="или свой %, напр. 20,1" aria-label="Свой процент взноса"></div>
-      <div class="hint" id="ownh" style="font-size:13px;opacity:.75;margin-top:4px"></div></div>
+      <div style="display:flex;gap:8px"><button type="button" class="btn" id="ownm" aria-label="Уменьшить взнос на 5 процентов" style="flex:0 0 48px;padding:0">−</button><select id="ownsel" aria-label="Первый взнос в процентах"><option value="">вручную</option><option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option>50</option></select>
+      <input type="text" id="ownp" inputmode="decimal" placeholder="или свой %, напр. 20,1" aria-label="Свой процент взноса"><button type="button" class="btn" id="ownpl" aria-label="Увеличить взнос на 5 процентов" style="flex:0 0 48px;padding:0">+</button></div>
+      <div class="hint" id="ownh" style="font-size:13px;opacity:.75;margin-top:4px"></div><button type="button" class="btn ghost" id="ownmin" hidden style="margin-top:6px">Поставить минимальный взнос</button></div>
     <div class="field"><label for="ins">Страховка, ₽ в год</label><input type="text" id="ins" inputmode="numeric" placeholder="необязательно">
       <span class="hint">Автоматически не считается: зависит от банка и страховой. Введите сумму из их предложения.</span></div>
   </section>
@@ -457,6 +457,7 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
     <div class="field"><label id="l-tax">Показывать клиенту налоговый вычет</label><div class="seg" id="tax" role="group" aria-labelledby="l-tax"></div><span class="hint">Включайте, если у клиента официальный доход. Иначе блок в отчёте скрыт. Для вас блок виден всегда.</span></div>
     <button class="btn" id="mkrep" type="button">Скопировать ссылку на отчёт</button>
     <button class="btn" id="mkpdf" type="button">Открыть отчёт для PDF</button>
+    <button class="btn" id="sendcl" type="button">Отправить клиенту в мессенджер</button>
     <span class="hint">Клиент откроет красивую страницу с итогом расчёта. Ссылка содержит цифры расчёта и имя, если вы его указали.</span>
   </details>
 
@@ -1123,18 +1124,33 @@ $('mkrep').addEventListener('click',function(){
     done(plain())})}
   function fallback(url){var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);m.textContent=ok?okT:'Не удалось скопировать: '+url}
   var P=mkUrl();
+  var skipCp=!!(window.__send||window.__pdfw);
+  P.then(function(u){if(window.__send){window.__send=false;var nm=(S.cname||'').trim(),pn='';try{pn=phProgName()}catch(e){}var pp=PH||{};
+    var tx=(nm?nm+', добрый день! ':'Добрый день! ')+'Ваш расчёт по ипотеке'+(pn?' ('+pn+')':'')+': '+(pp.pay?'платёж '+pp.pay[0]:'')+(pp.rate?', ставка '+pp.rate[0]:'')+(pp.term?', срок '+pp.term[0]:'')+(pp.down?', первый взнос '+pp.down[0]:'')+'.\nПодробный расчёт и PDF: '+u+'\nНиколай Калашников, KalashnikovEstate, +7 913 001 90 41';
+    var cp=function(){try{navigator.clipboard.writeText(tx).then(function(){m.textContent='Сообщение скопировано. Вставьте его в Telegram, WhatsApp или Max.'},function(){m.textContent='Не удалось скопировать. Нажмите «Скопировать ссылку на отчёт».'})}catch(e){m.textContent='Не удалось скопировать. Нажмите «Скопировать ссылку на отчёт».'}};
+    if(navigator.share){navigator.share({text:tx}).then(function(){m.textContent='Готово.'},function(er){if(er&&er.name==='AbortError')m.textContent='Отправка отменена.';else cp()})}else cp()}
+  });
   P.then(function(u){var w=window.__pdfw;if(w){window.__pdfw=null;try{w.location.href=u+(u.indexOf('?')>-1?'&':'?')+'pdf=1';m.textContent='Отчёт открыт в новой вкладке, там запустится сохранение в PDF.'}catch(e){}}});
   function viaText(url){try{navigator.clipboard.writeText(url).then(function(){m.textContent=okT},function(){fallback(url)})}catch(e){fallback(url)}}
-  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+  try{if(skipCp){}else if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
     navigator.clipboard.write([new ClipboardItem({'text/plain':P.then(function(u){return new Blob([u],{type:'text/plain'})})})]).then(function(){m.textContent=okT},function(){P.then(viaText)})}
   else P.then(viaText)}catch(e){P.then(viaText)}
 });
 (function(){var sel=$('ownsel'),op=$('ownp'),oh=$('ownh'),ms=$('matsel');
   function pctTxt(v){return String(Math.round(v*10)/10).replace('.',',')}
-  function hint(){var P=num(S.price),O=num(S.own);oh.textContent=(P>0&&O>0)?'Взнос '+nf.format(O)+' ₽ = '+pctTxt(O/P*100)+' % от стоимости':''}
+  function minOwn(){try{var M=core(S);return {need:M.needShow,T:M.T,mat:M.mat}}catch(e){return null}}
+  function hint(){var P=num(S.price),O=num(S.own),t='';if(P>0&&O>0)t='Взнос '+nf.format(O)+' ₽ = '+pctTxt(O/P*100)+' % от стоимости';
+    var m=minOwn();oh.className='hint';
+    if(m&&m.T>0&&m.need>0){var mo=Math.max(Math.ceil(m.need-m.mat),0);t+=(t?'. ':'')+'Минимум своих по программе: '+nf.format(mo)+' ₽ ('+pctTxt(mo/m.T*100)+' % от цены'+(m.mat>0?', с учётом маткапитала':'')+')';
+      oh.style.color=(O+m.mat<m.need-0.5)?'#B3261E':'';oh.style.opacity=(O+m.mat<m.need-0.5)?'1':'.75'}
+    oh.textContent=t;var b=$('ownmin');if(b)b.hidden=!(m&&m.need>0&&num(S.own)+m.mat<m.need-0.5)}
+  document.addEventListener('click',function(){setTimeout(hint,60)});document.addEventListener('change',function(){setTimeout(hint,60)});
+  $('ownmin').addEventListener('click',function(){var m=minOwn();if(!m)return;S.ownp='';op.value='';sel.value='';S.own=String(Math.max(Math.ceil(m.need-m.mat),0));fmtField('own');calc();save();hint()});
   function apply(){var p=num(S.ownp),P=num(S.price);if(!(p>0)||!(P>0)){hint();return}S.own=String(Math.round(P*p/100));fmtField('own');calc();save();hint()}
   function setP(v){S.ownp=v;op.value=v===''?'':String(v).replace('.',',');sel.value=(v!==''&&Array.prototype.some.call(sel.options,function(o){return o.value===String(v)}))?String(v):'';apply();save()}
   sel.addEventListener('change',function(){setP(sel.value)});
+  function stp(d){var P=num(S.price),p=num(S.ownp);if(!(p>0)&&P>0)p=num(S.own)/P*100;if(!(p>0))p=d>0?5:10;var n=d>0?Math.floor(p/5+1e-9)*5+5:Math.ceil(p/5-1e-9)*5-5;n=Math.max(0,Math.min(100,n));setP(String(n))}
+  $('ownm').addEventListener('click',function(){stp(-1)});$('ownpl').addEventListener('click',function(){stp(1)});
   op.addEventListener('input',function(){var v=op.value.replace(',','.').replace(/[^0-9.]/g,'');S.ownp=v;sel.value=Array.prototype.some.call(sel.options,function(o){return o.value===v})?v:'';apply();save()});
   $('own').addEventListener('input',function(){S.ownp='';op.value='';sel.value='';hint()});
   $('own').addEventListener('blur',hint);
@@ -1145,6 +1161,7 @@ $('mkrep').addEventListener('click',function(){
   if(S.ownp){op.value=String(S.ownp).replace('.',',');sel.value=Array.prototype.some.call(sel.options,function(o){return o.value===String(S.ownp)})?String(S.ownp):''}
   var mv=String(Math.round(num(S.mat)));if(Array.prototype.some.call(ms.options,function(o){return o.value===mv&&mv!=='0'}))ms.value=mv;
   hint()})();
+$('sendcl').addEventListener('click',function(){window.__send=true;$('mkrep').click()});
 $('mkpdf').addEventListener('click',function(){var w=null;try{w=window.open('','_blank')}catch(e){}
   if(w){try{w.document.write('<p style="font:16px sans-serif;padding:24px">Готовлю отчёт…</p>')}catch(e){}window.__pdfw=w}
   else{$('copyMsg').textContent='Браузер заблокировал новую вкладку. Нажмите «Скопировать ссылку на отчёт» и откройте её сами.';return}
