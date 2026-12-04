@@ -664,5 +664,6 @@ app.innerHTML=h;
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#pdfBtn,[data-pdf]');if(b&&mob()){e.preventDefault();e.stopImmediatePropagation();make()}},true);
   window.__makePdf=make;
+  try{if(/[?&]pdf=1/.test(location.search)){setTimeout(function(){var b=document.getElementById('pdfBtn');if(b&&document.querySelector('#app .hero,#app section h2'))b.click()},1800)}}catch(e){}
 })();
 </script></body></html>

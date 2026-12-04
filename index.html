@@ -450,6 +450,7 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
     <div class="field"><label for="cname">Имя клиента (необязательно)</label><input type="text" id="cname" autocomplete="off"></div>
     <div class="field"><label id="l-tax">Показывать клиенту налоговый вычет</label><div class="seg" id="tax" role="group" aria-labelledby="l-tax"></div><span class="hint">Включайте, если у клиента официальный доход. Иначе блок в отчёте скрыт. Для вас блок виден всегда.</span></div>
     <button class="btn" id="mkrep" type="button">Скопировать ссылку на отчёт</button>
+    <button class="btn" id="mkpdf" type="button">Открыть отчёт для PDF</button>
     <span class="hint">Клиент откроет красивую страницу с итогом расчёта. Ссылка содержит цифры расчёта и имя, если вы его указали.</span>
   </details>
 
@@ -1116,11 +1117,16 @@ $('mkrep').addEventListener('click',function(){
     done(plain())})}
   function fallback(url){var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(t);m.textContent=ok?okT:'Не удалось скопировать: '+url}
   var P=mkUrl();
+  P.then(function(u){var w=window.__pdfw;if(w){window.__pdfw=null;try{w.location.href=u+(u.indexOf('?')>-1?'&':'?')+'pdf=1';m.textContent='Отчёт открыт в новой вкладке, там запустится сохранение в PDF.'}catch(e){}}});
   function viaText(url){try{navigator.clipboard.writeText(url).then(function(){m.textContent=okT},function(){fallback(url)})}catch(e){fallback(url)}}
   try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
     navigator.clipboard.write([new ClipboardItem({'text/plain':P.then(function(u){return new Blob([u],{type:'text/plain'})})})]).then(function(){m.textContent=okT},function(){P.then(viaText)})}
   else P.then(viaText)}catch(e){P.then(viaText)}
 });
+$('mkpdf').addEventListener('click',function(){var w=null;try{w=window.open('','_blank')}catch(e){}
+  if(w){try{w.document.write('<p style="font:16px sans-serif;padding:24px">Готовлю отчёт…</p>')}catch(e){}window.__pdfw=w}
+  else{$('copyMsg').textContent='Браузер заблокировал новую вкладку. Нажмите «Скопировать ссылку на отчёт» и откройте её сами.';return}
+  $('mkrep').click()});
 sync();calc();
 })();
 
