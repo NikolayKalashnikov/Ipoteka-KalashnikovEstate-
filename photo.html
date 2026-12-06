@@ -103,7 +103,9 @@ body.cc .item .hint{display:none}
 body.cc #panel{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;border-radius:18px 18px 0 0;border:1px solid var(--line);border-bottom:0;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);max-height:40dvh;overflow-y:auto;padding:12px 14px 0;box-shadow:0 -6px 24px rgba(0,0,0,.35)}
 body.cc #tabs{display:flex;gap:2px;overflow-x:auto;position:sticky;bottom:0;margin:8px -14px 0;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--card) 98%,transparent);border-top:1px solid var(--line);scrollbar-width:none}
 body.cc #tabs::-webkit-scrollbar{display:none}
-body.cc #tabs button{flex:1 1 0;min-width:48px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--mute);font:600 11px Inter,system-ui,sans-serif;border-radius:10px;cursor:pointer}
+body.cc #vFab{display:none!important}
+body.cc #tabs{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}body.cc #tabs button{scroll-snap-align:center}
+body.cc #tabs button{flex:0 0 clamp(58px,17.5%,92px);min-width:58px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--mute);font:600 11px Inter,system-ui,sans-serif;border-radius:10px;cursor:pointer}
 body.cc #tabs button i{font-style:normal;font-size:18px;line-height:1}
 body.cc #tabs button[aria-pressed="true"]{color:var(--wine);background:color-mix(in srgb,var(--wine) 12%,transparent)}
 body[data-mode="slide"] #tabs .k-f,body:not([data-mode="slide"]) #tabs .k-s{display:none}
@@ -113,7 +115,7 @@ body.cc .field{margin-bottom:10px}
 body.cc.col #panel>*:not(#tabs){display:none!important}
 body.cc:not(.col) #panel{height:40dvh}
 body.cc.col #panel{height:auto}
-body.cc:not([data-tab="photo"]) #panel [data-tab="photo"],body.cc:not([data-tab="text"]) #panel [data-tab="text"],body.cc:not([data-tab="nums"]) #panel [data-tab="nums"],body.cc:not([data-tab="frame"]) #panel [data-tab="frame"],body.cc:not([data-tab="label"]) #panel [data-tab="label"],body.cc:not([data-tab="slide"]) #panel [data-tab="slide"],body.cc:not([data-tab="drag"]) #panel [data-tab="drag"],body.cc:not([data-tab="more"]) #panel [data-tab="more"]{display:none}
+body.cc:not([data-tab="photo"]) #panel [data-tab="photo"],body.cc:not([data-tab="text"]) #panel [data-tab="text"],body.cc:not([data-tab="nums"]) #panel [data-tab="nums"],body.cc:not([data-tab="frame"]) #panel [data-tab="frame"],body.cc:not([data-tab="label"]) #panel [data-tab="label"],body.cc:not([data-tab="slide"]) #panel [data-tab="slide"],body.cc:not([data-tab="drag"]) #panel [data-tab="drag"],body.cc:not([data-tab="more"]) #panel [data-tab="more"],body.cc:not([data-tab="me"]) #panel [data-tab="me"]{display:none}
 </style>
 </head><body><div class="wrap">
   <div class="brand">KalashnikovEstate · Сомелье недвижимости</div>
@@ -208,7 +210,7 @@ body.cc:not([data-tab="photo"]) #panel [data-tab="photo"],body.cc:not([data-tab=
         <div class="field"><span class="lbl">Шрифт</span><div class="seg" id="tf"><button type="button" data-v="s">С засечками</button><button type="button" data-v="n">Строгий</button><button type="button" data-v="m">Широкий</button></div></div>
         <div class="field"><span class="lbl">Буквы</span><div class="seg wrap"><button type="button" id="tg">Стеклянный заголовок</button><button type="button" id="tcp">ЗАГОЛОВОК ЗАГЛАВНЫМИ</button><button type="button" id="dcp">ОПИСАНИЕ ЗАГЛАВНЫМИ</button></div></div>
       </details>
-      <details data-tab="photo" class="grp"><summary>Моё фото (портрет на кадре)</summary>
+      <details data-tab="me" class="grp"><summary>Моё фото (портрет на кадре)</summary>
         <label class="drop" for="me" style="min-height:72px;margin-top:2px"><b>Загрузить моё фото</b><span>лучше PNG без фона. Запоминается в браузере</span></label><input id="me" type="file" accept="image/*" hidden>
         <div class="field"><div class="seg" id="mon"><button type="button" data-v="true">Показывать</button><button type="button" data-v="false">Скрыть</button></div></div>
         <div class="field"><span class="lbl">Угол</span><div class="seg" id="mc"><button type="button" data-v="tl" aria-label="Слева сверху">&#8598;</button><button type="button" data-v="tr" aria-label="Справа сверху">&#8599;</button><button type="button" data-v="bl" aria-label="Слева снизу">&#8601;</button><button type="button" data-v="br" aria-label="Справа снизу">&#8600;</button></div></div>
@@ -2632,15 +2634,15 @@ var qrcode = function() {
   /* телефон: вкладки снизу как в CapCut; на компьютере остаётся как было */
   (function(){
     var mq=window.matchMedia('(max-width:760px)'),pnl=$('panel'),nav=$('tabs'),dgF=$('dgF'),topB=document.querySelector('#pv .top'),homes=[];
-    var TABS=[['photo','▦','Фото','b'],['nums','123','Цифры','f'],['text','Aa','Текст','f'],['frame','▢','Рамка','f'],['label','◆','Метка','f'],['slide','Aa','Слайд','s'],['drag','✥','Двигать','f'],['more','✓','Готово','b']];
+    var TABS=[['photo','▦','Фото','b'],['me','☺','Портрет','f'],['nums','123','Цифры','f'],['text','Aa','Текст','f'],['frame','▢','Рамка','f'],['label','◆','Метка','f'],['slide','Aa','Слайд','s'],['drag','✥','Двигать','f'],['mont','🎬','Монтаж','b'],['more','✓','Готово','b']];
     TABS.forEach(function(t){var b=document.createElement('button');b.type='button';b.dataset.t=t[0];b.className='k-'+t[3];b.innerHTML='<i>'+t[1]+'</i>'+t[2];nav.appendChild(b)});
     function vis(b){return b.offsetParent!==null}
     function setTab(t,toggle){
       if(toggle&&document.body.dataset.tab===t&&!document.body.classList.contains('col')){document.body.classList.add('col');paint();size();return}
       document.body.classList.remove('col');document.body.dataset.tab=t;paint();size();pnl.scrollTop=0}
-    function paint(){[].forEach.call(nav.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.t===document.body.dataset.tab&&!document.body.classList.contains('col')))})}
+    function paint(){[].forEach.call(nav.children,function(b){var on=b.dataset.t===document.body.dataset.tab&&!document.body.classList.contains('col');b.setAttribute('aria-pressed',String(on));if(on&&b.offsetParent!==null){try{nav.scrollTo({left:Math.max(0,b.offsetLeft-(nav.clientWidth-b.offsetWidth)/2),behavior:'smooth'})}catch(e){}}})}
     function size(){requestAnimationFrame(function(){document.documentElement.style.setProperty('--sh',pnl.offsetHeight+'px')})}
-    nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)setTab(b.dataset.t,true)});
+    nav.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.t==='mont'){var fb=document.getElementById('vOpen')||document.getElementById('vFab');if(fb)fb.click();return}setTab(b.dataset.t,true)});
     function mv(el,tab){if(!el)return;homes.push({el:el,p:el.parentNode,n:el.nextSibling});el.setAttribute('data-tab',tab);pnl.insertBefore(el,nav)}
     function enter(){
       document.body.classList.add('cc');
