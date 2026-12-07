@@ -1093,11 +1093,11 @@ function slCompare(){var cols=[],ay=0;['fam','it','mkt'].forEach(function(p){var
   i.addEventListener('input',function(){S['sd'+n]=i.value;try{calc()}catch(e){}try{save()}catch(e){}});d.appendChild(l);d.appendChild(i);g.appendChild(d)})})();
 function slKids(){if(S.reg==='izhs')return null;var yy=Math.round(num(S.years))||30;if(S.prog!=='fam'&&[15,20,30].indexOf(yy)>-1)yy=30;
   function lab(n,c){return (n===1?'1 ребёнок':(n<5?n+' ребёнка':'5 и более детей'))+(c?' · комбо':'')}
-  var A=['Ставка'],B=['Платёж в месяц'],C=['Льготный кредит до'];
+  var A=['Ставка'],B=['Платёж в месяц'];
   for(var n=1;n<=5;n++){var M;try{M=core(Object.assign({},S,{prog:'fam',kids:n,years:yy,subsidy:(num(S['sd'+n])>0?S['sd'+n]:S.subsidy)}))}catch(e){return null}
     if(!(M.T>0)||!(M.pay>0))return null;var cb=M.loan>M.limit+0.5;
-    A.push(pct(M.eff)+' | '+lab(n,false)+(num(S['sd'+n])>0?' · застройщик':''));B.push(rub(M.pay)+' | '+lab(n,cb));C.push(rub(M.limit)+' | '+lab(n,false))}
-  return {d:'Семейная ипотека по числу детей',g:A.join('\n')+'\n\n'+B.join('\n')+'\n\n'+C.join('\n')}}
+    A.push(pct(M.eff)+' | '+lab(n,false)+(num(S['sd'+n])>0?' · застройщик':''));B.push(rub(M.pay)+' | '+lab(n,cb))}
+  return {d:'Семейная ипотека по числу детей',g:A.join('\n')+'\n\n'+B.join('\n')}}
 function slSources(){var a=[['P:fam','Семейная ипотека',1],['P:it','ИТ-ипотека',1],['P:mkt','Рыночная ипотека',1],['CMP','Сравнение трёх программ',1],['KIDS','Семейная: по числу детей (1–5)',S.reg==='izhs'?0:1]];var have={};(PHR||[]).filter(function(x){return x.id!=='MAIN'}).forEach(function(x){have[x.id]=1;a.push([x.id,x.name,1])});CAT.forEach(function(c){if(!have[c[0]])a.push([c[0],c[1],0])});return a}
 var slPSig='';
 function slPickRender(){var b=$('slPick');if(!b)return;var src=slSources(),sig=JSON.stringify(src);if(sig===slPSig)return;slPSig=sig;b.innerHTML='';
