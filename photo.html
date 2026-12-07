@@ -1894,7 +1894,9 @@ var qrcode = function() {
   try{var qs=new URLSearchParams(location.search||location.hash.replace(/^#/,'')),QM={t:'ot',d:'od',v1:'s1v',c1:'s1c',v2:'s2v',c2:'s2c',v3:'s3v',c3:'s3c',v4:'s4v',c4:'s4c',v5:'s5v',c5:'s5c',v6:'s6v',c6:'s6c',v7:'s7v',c7:'s7c',v8:'s8v',c8:'s8c',v9:'s9v',c9:'s9c',v10:'s10v',c10:'s10c',v11:'s11v',c11:'s11c',v12:'s12v',c12:'s12c',g:'scol',lb:'lb'},qany=false;
     Object.keys(QM).forEach(function(k){if(qs.has(k)){st[QM[k]]=String(qs.get(k)).slice(0,QM[k]==='scol'?1500:400);qany=true}});
     if(qs.has('sl')){try{var sr=qs.get('sl');if(sr==='ls'){sr=null;try{sr=localStorage.getItem('ke-sl-handoff');localStorage.removeItem('ke-sl-handoff')}catch(e3){}}var sa=JSON.parse(sr);if(Array.isArray(sa)){st.fmt='916';st.sl=sa.slice(0,8).map(function(x){return {d:String((x&&x.d)||'').slice(0,80),g:String((x&&x.g)||'').slice(0,1500)}}).filter(function(x){return x.g});st.sli=0;if(st.sl.length)qany=true}}catch(e2){}}
-    if(qany){if(!qs.has('sl'))st.sl=[];if(!qs.has('g')&&!qs.has('sl'))st.scol='';st.bx='d';st.sny=58;try{history.replaceState(null,'',location.pathname)}catch(e){}}}catch(e){}
+    if(qany){try{sessionStorage.setItem('ke-from-calc','1')}catch(e5){}if(!qs.has('sl'))st.sl=[];if(!qs.has('g')&&!qs.has('sl'))st.scol='';st.bx='d';st.sny=58;try{history.replaceState(null,'',location.pathname)}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e6){}}}catch(e){}
+  (function(){var fc=false;try{fc=!!sessionStorage.getItem('ke-from-calc')}catch(e){}var hq=false;try{hq=new URLSearchParams(location.search||location.hash.replace(/^#/,'')).toString()!==''}catch(e){}
+    if(!fc&&!qany0()){st.scol='';st.sl=[];st.sli=0}function qany0(){return hq}})();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
   var items=[],frames=[],timer=0,gen=0;
   var C={wine:'#6B1527',deep:'#560E20',deep2:'#3A0F1D',gold:'#C9A56A',cream:'#F6ECE3'};
@@ -2228,7 +2230,7 @@ var qrcode = function() {
     drawQuote(ctx,padX,cy-30*u,46*u,P.quote);
     var lx=padX+58*u;
     ctx.fillStyle=P.main;ctx.font='700 '+Math.round(38*u)+'px Inter,system-ui,sans-serif';
-    spaced(ctx,'KalashnikovEstate',lx,cy-2*u,1.5*u,'left');
+    ctx.textBaseline='alphabetic';spaced(ctx,'KalashnikovEstate',lx,cy+16*u,1.5*u,'left');ctx.textBaseline='middle';
     if(W>=1000){
       ctx.fillStyle=P.tag;ctx.font='600 '+Math.round(22*u)+'px Inter,system-ui,sans-serif';
       spaced(ctx,'СОМЕЛЬЕ НЕДВИЖИМОСТИ',W-padX,cy,3.2*u,'right');
@@ -2411,7 +2413,15 @@ var qrcode = function() {
         var hint=document.createElement('div');hint.className='hint';hint.textContent='Если кнопка не сработала: нажмите «Скачать» ещё раз или сделайте скриншот кадра.';
         var pos=document.createElement('div');pos.className='pos';pos.appendChild(img);
         var xb=document.createElement('button');xb.type='button';xb.className='x';xb.textContent='×';xb.setAttribute('aria-label','Убрать этот кадр');xb.title='Убрать этот кадр';
-        xb.onclick=function(){var f=div._it;if(f[0]&&f[0].fin){st.fin=false;if(PAINT.fin)PAINT.fin();save();sched();return}items=items.filter(function(q){return f.indexOf(q)<0});sched()};pos.appendChild(xb);
+        xb.onclick=function(e){e.preventDefault();e.stopPropagation();var f=div._it;if(f[0]&&f[0].fin){st.fin=false;if(PAINT.fin)PAINT.fin();save();sched();return}
+          var hasSl=!!(f.sl&&f.sli!=null&&f.sli>=0&&st.sl&&st.sl[f.sli]),sli=f.sli,others=frames.filter(function(g){return g!==f});
+          var sharedSl=hasSl&&others.some(function(g){return g.sli===sli});
+          var uniq=f.filter(function(q){return items.indexOf(q)>=0&&!others.some(function(g){return g.indexOf(q)>=0})});
+          if(hasSl&&!sharedSl)st.sl.splice(sli,1);
+          items=items.filter(function(q){return uniq.indexOf(q)<0});
+          if(!uniq.length&&!hasSl)items=items.filter(function(q){return f.indexOf(q)<0});
+          if(hasSl){if(st.sli>=st.sl.length)st.sli=0;save();slUI()}
+          sched()};pos.appendChild(xb);
         div.appendChild(pos);div.appendChild(row);div.appendChild(hint);res.appendChild(div);
       });
     }
@@ -2421,9 +2431,9 @@ var qrcode = function() {
         if(rt>1.7){sf.innerHTML='<i style="left:0;right:0;top:0;height:13%">Закроет интерфейс Instagram</i><i style="left:0;right:0;bottom:0;height:18%">Закроет подписи и кнопки</i>'}
         else if(rt>1.2&&rt<1.3){sf.innerHTML='<i style="left:0;top:0;bottom:0;width:3.1%"></i><i style="right:0;top:0;bottom:0;width:3.1%"></i>'}
         if(sf.innerHTML)pos.insertBefore(sf,pos.querySelector('.x'))}});
-    clearTimeout(idleT);var snap=frames;idleT=setTimeout(async function(){for(var k=0;k<snap.length;k++){if(snap!==frames)return;try{await getBlob(snap[k])}catch(e){}}},900);
+    clearTimeout(idleT);var snap=frames;idleT=setTimeout(async function(){var sl0=function(ms){return new Promise(function(r){setTimeout(r,ms)})};for(var k=0;k<snap.length;k++){if(snap!==frames)return;while(Date.now()-LASTIN<1500){await sl0(400);if(snap!==frames)return}try{await getBlob(snap[k])}catch(e){}await sl0(250)}},2200);
   }
-  var lastR=0;
+  var lastR=0,LASTIN=0;['pointerdown','keydown','input','touchstart'].forEach(function(n){document.addEventListener(n,function(){LASTIN=Date.now()},true)});
   var onlyS=null,onlyOK=false;
   function kick(){if(timer)return;var wait=Math.max(0,50-(Date.now()-lastR));timer=setTimeout(function(){timer=0;lastR=Date.now();render()},wait)}
   function sched(){onlyOK=false;kick()}
@@ -2611,9 +2621,9 @@ var qrcode = function() {
   var res0=$('res');
   res0.addEventListener('pointerdown',function(e){
     if(!DRAG||st.mode==='slide')return;var img=e.target.closest('.pos img');if(!img||!LAY.W)return;
-    e.preventDefault();if(st.sl&&st.sl.length){var ch=Array.prototype.indexOf.call(res0.querySelectorAll(':scope > .item'),img.closest('.item')),cs=(ch>=0&&frames[ch]&&frames[ch].sli!=null)?frames[ch].sli:(ch>=0?ch%st.sl.length:-1);if(cs>=0&&cs!==(st.sli||0)){st.sli=cs;slUI()}}drag={x:e.clientX,y:e.clientY,k:LAY.W/img.clientWidth};try{res0.setPointerCapture(e.pointerId)}catch(x){}});
+    e.preventDefault();if(st.sl&&st.sl.length){var ch=Array.prototype.indexOf.call(res0.querySelectorAll(':scope > .item'),img.closest('.item')),cs=(ch>=0&&frames[ch]&&frames[ch].sli!=null)?frames[ch].sli:(ch>=0?ch%st.sl.length:-1);if(cs>=0&&cs!==(st.sli||0)){st.sli=cs;slUI()}}drag={x:e.clientX,y:e.clientY,k:LAY.W/img.clientWidth,tr:DRAG==='sn'};if(DRAG==='sn')trashShow(true);try{res0.setPointerCapture(e.pointerId)}catch(x){}});
   res0.addEventListener('pointermove',function(e){
-    if(!drag||!DRAG)return;var dx=(e.clientX-drag.x)*drag.k,dy=(e.clientY-drag.y)*drag.k;drag.x=e.clientX;drag.y=e.clientY;
+    if(!drag||!DRAG)return;if(drag.tr)trashHot(overTrash(e));var dx=(e.clientX-drag.x)*drag.k,dy=(e.clientY-drag.y)*drag.k;drag.x=e.clientX;drag.y=e.clientY;
     if(DRAG.charAt(0)==='f'){var i=+DRAG.charAt(1),f=st.fl&&st.fl[i],L=LAY.fl[i];if(!f||!L||!(f.t||'').trim())return;
       var rX=LAY.rw-24*LAY.u-L.fm,rY=LAY.rh-L.fs*1.2;
       if(rX>1)f.x=clamp((f.x==null?50:f.x)+dx/rX*100);if(rY>1)f.y=clamp((f.y==null?50:f.y)+dy/rY*100);
@@ -2625,7 +2635,14 @@ var qrcode = function() {
     else if(DRAG==='ov'&&LAY.ov){if(LAY.ov.ay>1){st.oy=clamp(st.oy+dy/LAY.ov.ay*100);$('oy').value=st.oy}}
     else return;
     save();if(drag&&drag.s!=null)schedS(drag.s);else sched()});
-  function endDrag(){drag=null}
+  var TR=null;
+  function trashEl(){if(TR)return TR;TR=document.createElement('div');TR.id='trashZ';TR.setAttribute('aria-hidden','true');TR.textContent='🗑 Отпустите здесь, чтобы убрать цифры';
+    TR.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9000;min-width:240px;max-width:92vw;padding:16px 22px;border-radius:16px;background:rgba(60,12,24,.94);color:#fff;font:700 16px/1.2 var(--font-body,system-ui);text-align:center;border:2px dashed rgba(255,255,255,.6);box-shadow:0 8px 28px rgba(0,0,0,.4);display:none;pointer-events:none';document.body.appendChild(TR);return TR}
+  function overTrash(e){var t=trashEl(),r=t.getBoundingClientRect();return e.clientY>=r.top-30&&e.clientY<=r.bottom+30&&e.clientX>=r.left-30&&e.clientX<=r.right+30}
+  function trashShow(on){var t=trashEl();t.style.display=on?'block':'none';if(!on){t.style.background='rgba(60,12,24,.94)';t.style.transform='translateX(-50%)'}}
+  function trashHot(h){var t=trashEl();t.style.background=h?'rgba(190,24,60,.98)':'rgba(60,12,24,.94)';t.style.transform=h?'translateX(-50%) scale(1.06)':'translateX(-50%)'}
+  function wipeNums(){if(st.sl&&st.sl.length){var q=st.sl[st.sli||0];if(q)q.g=''}else st.scol='';var sc=$('scol');if(sc&&!(st.sl&&st.sl.length))sc.value='';save();slUI();sched()}
+  function endDrag(e){var was=drag;drag=null;if(TR&&TR.style.display==='block'){var hit=was&&was.tr&&e&&e.type==='pointerup'&&overTrash(e);trashShow(false);if(hit)wipeNums()}}
   res0.addEventListener('pointerup',endDrag);res0.addEventListener('pointercancel',endDrag);
   /* ZIP без сжатия */
   var CRCT=null;
@@ -2923,9 +2940,11 @@ var qrcode = function() {
     function stopAll(){if(curStop)curStop('stop')}
 
     var ins=[];
-    function addIns(files){Array.prototype.forEach.call(files,function(f){var u=URL.createObjectURL(f),im=new Image();
-      im.onload=function(){var last=ins[ins.length-1];ins.push({name:f.name,url:u,im:im,t0:last?Math.round((last.t0+last.dur+1)*10)/10:2,dur:3,mode:'card',cap:''});renderIns();info('Вставка добавлена. Задайте секунду появления и длительность.')};
-      im.onerror=function(){URL.revokeObjectURL(u);info('Не удалось открыть изображение '+f.name)};im.src=u})}
+    function addIns(files){Array.prototype.forEach.call(files,async function(f){var u=null,im=null;
+      try{var bm=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*k));cv.height=Math.max(1,Math.round(bm.height*k));cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);if(bm.close)bm.close();im=cv;
+        u=await new Promise(function(ok){cv.toBlob(function(b){ok(b?URL.createObjectURL(b):null)},'image/jpeg',0.92)})}catch(e){im=null}
+      if(!im||!u){try{u=URL.createObjectURL(f);im=await new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=u})}catch(e2){if(u)URL.revokeObjectURL(u);info('Не удалось открыть изображение '+(f.name||'')+'. Если это HEIC, выберите фото в формате JPG или PNG.');return}}
+      var last=ins[ins.length-1];ins.push({name:f.name,url:u,im:im,t0:last?Math.round((last.t0+last.dur+1)*10)/10:2,dur:3,mode:'card',cap:''});renderIns();refreshPrev();info('Вставка добавлена. Задайте секунду появления и длительность.')})}
     function renderIns(){var b=document.getElementById('vIns');if(!b)return;b.innerHTML='';if(!ins.length)return;var T=0;try{T=totalLen()}catch(e){}
       ins.forEach(function(x,i){var r=el('div');r.style.cssText='border:1px solid var(--line,#ddd);border-radius:12px;padding:10px;display:grid;gap:8px;margin-top:8px';
         var top=el('div');top.style.cssText='display:flex;align-items:center;gap:8px';var th=el('img',{src:x.url,alt:''});th.style.cssText='width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none';top.appendChild(th);
