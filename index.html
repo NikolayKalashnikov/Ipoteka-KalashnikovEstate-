@@ -328,7 +328,10 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
       <span class="hint" id="halfHint">«Да» — ставка не выше 6 %.</span></div>
     <div class="field" id="subF"><label for="subsidy">Ставка по предложению застройщика, % годовых</label>
       <input type="text" id="subsidy" inputmode="decimal" placeholder="0 — нет">
-      <span class="hint">Впишите, если застройщик снижает ставку ниже программной. 0 или пусто — не применяется.</span></div>
+      <span class="hint">Впишите, если застройщик снижает ставку ниже программной. 0 или пусто — не применяется.</span>
+      <details class="sub" style="margin-top:8px"><summary>Свои ставки застройщика по числу детей (для слайда «по детям»)</summary>
+        <div class="hint" style="margin:6px 0">Впишите ставку для каждого случая. Они же применяются на главном экране для выбранного числа детей, если общая ставка застройщика выше не заполнена. Пустое поле — ставка программы.</div>
+        <div id="sdGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px"></div></details></div>
   </section>
 
   <section class="card" aria-labelledby="h-obj">
@@ -525,7 +528,7 @@ function core(S){
   else if(iz){rate=0.06;limit=num(S.izlim)>0?num(S.izlim):6e6}
   else{var tb=(ms?RM:RN)[kids];rate=tb[0];limit=tb[1]}
   var half=fam&&!iz&&S.half==='Да';
-  var sub=mk?0:num(S.subsidy)/100;
+  var sub=mk?0:(num(S.subsidy)>0?num(S.subsidy):((fam&&!iz)?num(S['sd'+kids]):0))/100;
   var eff=mk?rate:(sub>0?sub:(half?Math.min(rate,0.06):rate));
   var itm=num(S.itmkt!=null&&S.itmkt!==''?S.itmkt:'21')/100;
   var price=num(S.price), ddu=S.ddu==='Да', area=num(S.area), rpm=num(S.rub);
@@ -1086,15 +1089,24 @@ function withProg(p,fn){var kp=S.prog,ky=S.years,r=null;if(p!==kp){var yy=Math.r
 function slMakeProg(p){return withProg(p,function(){if(!PH)return null;var ks=PHSC,km=PHM;PHSC='MAIN';PHM='cols';try{var g=phColsText(true);return g?{d:PNAME[p],g:g}:null}finally{PHSC=ks;PHM=km}})}
 function slCompare(){var cols=[],ay=0;['fam','it','mkt'].forEach(function(p){var c=withProg(p,function(){if(!PH)return null;var rows=[PH.pay[0].replace(/ в мес\.$/,'')+' | платёж в месяц',PH.rate[0]+' | ставка'];if(PH.bal)rows.push(PH.bal[0]+' | '+PH.bal[1]);return PNAME[p]+'\n'+rows.join('\n')});if(c)cols.push(c)});
   return cols.length>1?{d:'Сравнение программ',g:cols.join('\n\n')}:null}
-function slSources(){var a=[['P:fam','Семейная ипотека',1],['P:it','ИТ-ипотека',1],['P:mkt','Рыночная ипотека',1],['CMP','Сравнение трёх программ',1]];var have={};(PHR||[]).filter(function(x){return x.id!=='MAIN'}).forEach(function(x){have[x.id]=1;a.push([x.id,x.name,1])});CAT.forEach(function(c){if(!have[c[0]])a.push([c[0],c[1],0])});return a}
+(function(){var g=$('sdGrid');if(!g)return;[1,2,3,4,5].forEach(function(n){var d=document.createElement('div'),l=document.createElement('label'),i=document.createElement('input');l.className='hint';l.textContent=n===5?'5 и более, %':n+(n===1?' ребёнок, %':' реб., %');i.type='text';i.inputMode='decimal';i.placeholder='—';i.id='sd'+n;i.setAttribute('aria-label','Ставка застройщика для '+n+' детей');i.value=S['sd'+n]||'';
+  i.addEventListener('input',function(){S['sd'+n]=i.value;try{calc()}catch(e){}try{save()}catch(e){}});d.appendChild(l);d.appendChild(i);g.appendChild(d)})})();
+function slKids(){if(S.reg==='izhs')return null;var yy=Math.round(num(S.years))||30;if(S.prog!=='fam'&&[15,20,30].indexOf(yy)>-1)yy=30;
+  function lab(n,c){return (n===1?'1 ребёнок':(n<5?n+' ребёнка':'5 и более детей'))+(c?' · комбо':'')}
+  var A=['Ставка'],B=['Платёж в месяц'],C=['Льготный кредит до'];
+  for(var n=1;n<=5;n++){var M;try{M=core(Object.assign({},S,{prog:'fam',kids:n,years:yy,subsidy:(num(S['sd'+n])>0?S['sd'+n]:S.subsidy)}))}catch(e){return null}
+    if(!(M.T>0)||!(M.pay>0))return null;var cb=M.loan>M.limit+0.5;
+    A.push(pct(M.eff)+' | '+lab(n,false)+(num(S['sd'+n])>0?' · застройщик':''));B.push(rub(M.pay)+' | '+lab(n,cb));C.push(rub(M.limit)+' | '+lab(n,false))}
+  return {d:'Семейная ипотека по числу детей',g:A.join('\n')+'\n\n'+B.join('\n')+'\n\n'+C.join('\n')}}
+function slSources(){var a=[['P:fam','Семейная ипотека',1],['P:it','ИТ-ипотека',1],['P:mkt','Рыночная ипотека',1],['CMP','Сравнение трёх программ',1],['KIDS','Семейная: по числу детей (1–5)',S.reg==='izhs'?0:1]];var have={};(PHR||[]).filter(function(x){return x.id!=='MAIN'}).forEach(function(x){have[x.id]=1;a.push([x.id,x.name,1])});CAT.forEach(function(c){if(!have[c[0]])a.push([c[0],c[1],0])});return a}
 var slPSig='';
 function slPickRender(){var b=$('slPick');if(!b)return;var src=slSources(),sig=JSON.stringify(src);if(sig===slPSig)return;slPSig=sig;b.innerHTML='';
   function head(t){var h=document.createElement('div');h.className='hint';h.style.cssText='margin-top:6px;font-weight:700';h.textContent=t;b.appendChild(h)}
-  src.forEach(function(x,i){if(i===0)head('Ипотечные программы (считаются по вашим данным)');if(i===4)head('Рассрочки, транши и другие схемы покупки');
+  src.forEach(function(x,i){if(i===0)head('Ипотечные программы (считаются по вашим данным)');if(i===5)head('Рассрочки, транши и другие схемы покупки');
     var l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:10px;min-height:40px;font-weight:600;cursor:pointer'+(x[2]?'':';opacity:.55');var c=document.createElement('input');c.type='checkbox';c.disabled=!x[2];c.checked=!!SLP[x[0]]&&!!x[2];c.style.cssText='width:22px;height:22px';c.onchange=function(){SLP[x[0]]=c.checked;try{localStorage.setItem(SLPK,JSON.stringify(SLP))}catch(e){}};l.appendChild(c);l.appendChild(document.createTextNode(x[1]+(x[2]?'':' (не заполнено)')));b.appendChild(l)})}
 $('slAdd').addEventListener('click',function(){var srcs=slSources(),ids=srcs.filter(function(x){return SLP[x[0]]&&x[2]}).map(function(x){return x[0]}),m=$('slMsg');
   if(!ids.length){m.textContent='Отметьте галочками, какие программы вывести в слайды.';return}
-  SL=[];var ok=0,bad=[];ids.forEach(function(k){var x=k.indexOf('P:')===0?slMakeProg(k.slice(2)):(k==='CMP'?slCompare():slMake(k));if(slPut(x))ok++;else bad.push(srcs.filter(function(y){return y[0]===k})[0][1])});
+  SL=[];var ok=0,bad=[];ids.forEach(function(k){var x=k.indexOf('P:')===0?slMakeProg(k.slice(2)):(k==='CMP'?slCompare():(k==='KIDS'?slKids():slMake(k)));if(slPut(x))ok++;else bad.push(srcs.filter(function(y){return y[0]===k})[0][1])});
   slSave();slRender();m.textContent='В наборе слайдов: '+ok+' (набор собран заново из отмеченного).'+(bad.length?' Нет данных для: '+bad.join(', ')+'. Заполните их блоки.':'')+' Теперь нажмите «В редактор: набор слайдов».'});
 $('slAddAll').addEventListener('click',function(){slSources().forEach(function(x){if(x[2])SLP[x[0]]=true});try{localStorage.setItem(SLPK,JSON.stringify(SLP))}catch(e){}slPSig='';slPickRender()});
 setInterval(slPickRender,1200);slPickRender();
