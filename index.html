@@ -476,7 +476,7 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
       <div id="slPick" style="margin:6px 0;display:grid;gap:4px"></div>
       <div id="slList" style="margin:6px 0"></div>
       <div class="actions" style="margin:0 0 6px"><button class="btn ghost" id="slAdd" type="button">Собрать набор из отмеченных</button><button class="btn ghost" id="slAddAll" type="button">Отметить все</button></div>
-      <div class="actions" style="margin:0"><button class="btn" id="slOpen" type="button">В редактор: набор слайдов (несколько программ)</button><button class="btn ghost" id="slClear" type="button">Очистить набор</button><button class="btn ghost" id="slBlocks" type="button">Показать все блоки (рассрочка, транш)</button></div>
+      <div class="actions" style="margin:0"><button class="btn" id="slOpen" type="button">В редактор: набор слайдов (несколько программ)</button><button class="btn" id="slOpenS" type="button">В новую студию (бета)</button><button class="btn ghost" id="slClear" type="button">Очистить набор</button><button class="btn ghost" id="slBlocks" type="button">Показать все блоки (рассрочка, транш)</button></div>
       <span class="hint" id="slMsg">Рассчитали семейную: добавьте в набор. Переключили на ИТ-ипотеку или заполнили рассрочку: снова добавьте. Затем откройте набор: в редакторе у каждого слайда будут свои цифры, а фото можно задать своё на каждый слайд.</span></div>
   </section>
 
@@ -1113,6 +1113,8 @@ setInterval(slPickRender,1200);slPickRender();
 $('slClear').addEventListener('click',function(){SL=[];slSave();slRender()});
 $('slOpen').addEventListener('click',function(){if(!SL.length&&Object.keys(SLP).some(function(k){return SLP[k]}))$('slAdd').click();if(!SL.length){$('slMsg').textContent='Набор пуст: отметьте программы галочками и нажмите «Собрать набор из отмеченных».';return}var js=JSON.stringify(SL),ok=false;try{localStorage.setItem('ke-sl-handoff',js);ok=true}catch(e){}
   goPhoto('photo.html?t='+encodeURIComponent('Расчёт от сомелье')+'&sl='+(ok?'ls':encodeURIComponent(js)))});
+$('slOpenS').addEventListener('click',function(){if(!SL.length&&Object.keys(SLP).some(function(k){return SLP[k]}))$('slAdd').click();if(!SL.length){$('slMsg').textContent='Набор пуст: отметьте программы галочками и нажмите «Собрать набор из отмеченных».';return}var js=JSON.stringify(SL),ok=false;try{localStorage.setItem('ke-sl-handoff',js);ok=true}catch(e){}
+  goPhoto('studio.html?sl='+(ok?'ls':encodeURIComponent(js)))});
 slRender();
 $('slBlocks').addEventListener('click',function(){var b=document.querySelector('#qmode [data-v="f"]');if(b)b.click();$('slMsg').textContent='Включены все блоки: заполните рассрочку или транш выше по странице, затем они станут доступны в списке.'});
 $('apply').addEventListener('click',function(){location.href='card.html?calc='+encodeURIComponent(last)+'#zayavka'});
