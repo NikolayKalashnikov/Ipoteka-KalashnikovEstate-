@@ -1797,13 +1797,19 @@ function drawMedia(ctx,W,H,c,k){
   ctx.restore()}
 var BS={wine:{bg:'#5a1022',tx:'#f3ebdd',qt:'#d2ae62',tg:'#e3c98a',ln:'#d2ae62'},graph:{bg:'#26242a',tx:'#f3ebdd',qt:'#d2ae62',tg:'#d2ae62',ln:'#6b1a2e'},light:{bg:'#f3ebdd',tx:'#2b2a2e',qt:'#6b1a2e',tg:'#6b1a2e',ln:'#d2ae62'},glass:{bg:'rgba(30,22,25,.55)',tx:'#ffffff',qt:'#e3c084',tg:'#e3c084',ln:'rgba(201,165,92,.8)'}};
 function botOn(){return P.frame.on&&P.frame.bot&&String(P.frame.con||'').trim()}
+var SC={};
+function fontsOK(){try{return document.fonts.check('700 20px Montserrat')&&document.fonts.check('700 20px "Cormorant Garamond"')?1:0}catch(e){return 1}}
+function blitStatic(ctx,W,H,name,key,fn){var id=name+W,s=SC[id];key=key+'|'+W+'x'+H+'|'+fontsOK();
+  if(!s||s.key!==key){if(!s)s=SC[id]={c:document.createElement('canvas')};s.c.width=W;s.c.height=H;fn(s.c.getContext('2d'));s.key=key}
+  ctx.drawImage(s.c,0,0)}
 function drawBars(ctx,W,H,k){
   var f=P.frame;if(!f.on)return;var s=BS[f.style]||BS.wine,h=160*k;ctx.save();
   ctx.fillStyle=s.bg;ctx.fillRect(0,0,W,h);var gl=ctx.createLinearGradient(0,0,W,0);gl.addColorStop(0,'#b8923f');gl.addColorStop(.5,'#f0dba0');gl.addColorStop(1,'#b8923f');ctx.fillStyle=s.ln.charAt(0)==='#'&&s.ln==='#d2ae62'?gl:s.ln;ctx.fillRect(0,h,W,3*k);
-  var qh=62*k,qw=drawQuote(ctx,46*k,(h-qh)/2-2*k,qh,s.qt);
-  ctx.textBaseline='alphabetic';ctx.fillStyle=s.tx;ctx.font='700 '+(48*k)+'px Montserrat,Inter,sans-serif';
-  ctx.textAlign='left';ctx.fillText('KalashnikovEstate',46*k+qw+16*k,(h-qh)/2-2*k+qh);
-  ctx.fillStyle=s.tg;ctx.font='700 '+(21*k)+'px Montserrat,Inter,sans-serif';spaced(ctx,'СОМЕЛЬЕ НЕДВИЖИМОСТИ',W-46*k,h/2+8*k,3.3*k,'right');
+  var qh=70*k,qy=(h-qh)/2-1*k,qw=drawQuote(ctx,46*k,qy,qh,s.qt),nx=46*k+qw+18*k;
+  ctx.textBaseline='alphabetic';ctx.fillStyle=s.tx;ctx.font='700 '+(50*k)+'px Montserrat,Inter,sans-serif';ctx.textAlign='left';
+  var nm='KalashnikovEstate',nw=ctx.measureText(nm).width;ctx.fillText(nm,nx,h/2+6*k);
+  var tg='СОМЕЛЬЕ НЕДВИЖИМОСТИ',tf=21*k;ctx.font='700 '+tf+'px Montserrat,Inter,sans-serif';var tw0=ctx.measureText(tg).width,sp=Math.max(1*k,Math.min(8*k,(nw-tw0)/(tg.length-1)));
+  ctx.fillStyle=s.tg;spaced(ctx,tg,nx,h/2+6*k+tf+16*k,sp,'left');
   if(botOn()){var bh=84*k;ctx.fillStyle=s.bg;ctx.fillRect(0,H-bh,W,bh);ctx.fillStyle=s.ln;ctx.fillRect(0,H-bh-3*k,W,3*k);
     var fs=30*k;do{ctx.font='600 '+fs+'px Inter,system-ui,sans-serif';if(ctx.measureText(f.con).width<=W-70*k)break;fs-=1}while(fs>12);ctx.fillStyle=s.tg;ctx.textAlign='center';ctx.fillText(f.con,W/2,H-bh/2+fs*.35)}
   ctx.restore()}
@@ -1917,9 +1923,9 @@ function render(ctx,W,H,t,ui){
   var l=loc(t);if(l){drawMedia(ctx,W,H,l.c,k);if(l.i>0&&l.c.tr&&l.c.tr!=='none'&&l.lt<.45){var a=1-l.lt/.45;ctx.fillStyle=l.c.tr==='flash'?'rgba(255,255,255,'+(a*.95)+')':'rgba(0,0,0,'+(a*.95)+')';ctx.fillRect(0,0,W,H)}}
   var hit=[];
   var lh_=drawLayout(ctx,W,H,k,ui);lh_.forEach(function(h){hit.push(h)});
-  drawWm(ctx,W,H,k);
+  if(P.wm&&P.wm.mode!=='none')blitStatic(ctx,W,H,'wm',JSON.stringify(P.wm),function(x){drawWm(x,W,H,k)});
   P.ovs.forEach(function(o){if(vis(o,t)){var b=drawOv(ctx,W,H,k,o);if(b)hit.push({k:'ov',id:o.id,b:b})}});
-  drawBars(ctx,W,H,k);
+  if(P.frame.on)blitStatic(ctx,W,H,'bars',JSON.stringify(P.frame),function(x){drawBars(x,W,H,k)});
   if(l&&l.c.g){var nb=drawNums(ctx,W,H,k,l.c);if(nb)hit.push({k:'num',id:l.c.id,b:nb})}
   var cb=drawCard(ctx,W,H,k,P.card);if(cb)hit.push({k:'card',id:'card',b:cb});
   var lb=drawLabel(ctx,W,H,k,P.label);if(lb)hit.push({k:'label',id:'label',b:lb});
@@ -1940,7 +1946,9 @@ function musSync(t,play){var m=P.music;if(!m)return;setMus();if(play){if(m.el.pa
 var cv=null,raf=0,need=true,playStart=0,EXP=null;
 function draw(){need=true;if(!raf)raf=requestAnimationFrame(loop)}
 function slotSync(t,play){slotClips().forEach(function(c){if(c.kind!=='v')return;var e=c.el,d=Math.max(.2,c.b-c.a),st=c.a+(t%d);setGain(c);
-    if(play){if(e.paused){try{e.currentTime=st}catch(x){}var p=e.play();if(p&&p.catch)p.catch(function(){})}else if(Math.abs(e.currentTime-st)>.5&&Math.abs(e.currentTime-st)<d-.5)try{e.currentTime=st}catch(x){}}
+    if(play){var dr=Math.abs(e.currentTime-st),now=performance.now();
+      if(e.paused||e.ended){if(!c._kick||now-c._kick>400){c._kick=now;try{e.currentTime=st}catch(x){}var p=e.play();if(p&&p.catch)p.catch(function(){})}}
+      else if(dr>1.2&&dr<d-1.2){try{e.currentTime=st}catch(x){}}}
     else{if(!e.paused)e.pause();if(Math.abs(e.currentTime-st)>.03)try{e.currentTime=st}catch(x){}}})}
 function sync(t,play){
   slotSync(t,play);var l=loc(t);P.clips.forEach(function(c){if(c.kind==='v'&&(!l||c!==l.c)&&!c.el.paused)c.el.pause()});
