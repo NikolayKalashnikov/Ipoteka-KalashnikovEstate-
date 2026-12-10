@@ -1263,6 +1263,8 @@ function parseDev(raw){
       ['kn','kp','ks','kd','ke'].forEach(function(f){var key=f+n,v=o.k[f];if(v==null)return;if(f==='ke')S[key]=v;else setF(key,v)});['ku','ki'].forEach(function(f){setF(f+n,'')});}
     if(o.open){full();var d=$(o.open);if(d)d.open=true;if(o.k){var kb=$('kbox'+n_(o));if(kb)kb.open=true}}
     sync();calc();save()}
+  var WH={fam:['Раздел «Программа» → «Свои ставки застройщика по числу детей». Они же в слайде «по детям».','sdGrid'],it:['Поле «Ставка по предложению застройщика» в разделе программы.','subsidy'],base:['Блок «Рыночная ипотека».','mrate'],tr:['Блок «Траншевая ипотека». Результат появится в «Способы покупки», когда заполнены ставка и транши.','cTr'],inst:['Блок «Рассрочки» → «Своя рассрочка». Результат смотрите в «Способы покупки».','cBuy'],cash:['«Другие способы» → «Условия застройщика» → «Оплата 100 % сразу». Результат в «Способы покупки».','cBuy']};
+  function show(id){var e=$(id);if(!e)return;var d=e;while(d){if(d.tagName==='DETAILS')d.open=true;d=d.parentElement}try{e.scrollIntoView({behavior:'smooth',block:'center'})}catch(x){e.scrollIntoView()}}
   function n_(o){for(var i=1;i<=4;i++){if(String(S['kn'+i]||'')===o.k.kn&&String(S['ks'+i]||'')===o.k.ks)return i}return 1}
   function render(r){
     res.innerHTML='';
@@ -1276,8 +1278,19 @@ function parseDev(raw){
       var t=mk('div','',o.title);t.style.fontWeight='700';c.appendChild(t);
       o.items.forEach(function(x){c.appendChild(mk('div','hint','• '+x))});
       o.warn.forEach(function(x){var w=mk('div','hint','⚠ '+x);w.style.color='#b86a00';c.appendChild(w)});
+      var ri=null,sel=null;
+      if(o.id==='tr'){var rw=mk('div','hint','Ставка банка, % (в тексте не указана):');ri=document.createElement('input');ri.type='text';ri.inputMode='decimal';ri.placeholder='например, 8,5';ri.style.cssText='width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1.5px solid var(--line);font:inherit';rw.appendChild(ri);c.appendChild(rw);
+        var rw2=mk('div','hint','Схема траншей (подставится шаблон, суммы потом можно поправить):');sel=document.createElement('select');sel.style.cssText='width:100%;margin-top:4px;padding:10px;border-radius:8px;border:1.5px solid var(--line);font:inherit';[['','не выбирать'],['classic','100 тыс → 20 % через 9 мес → остаток через 14'],['two','20 % → остаток (два транша)'],['big','10 % → 10 % через 6 мес → остаток через 18']].forEach(function(x){var op=document.createElement('option');op.value=x[0];op.textContent=x[1];sel.appendChild(op)});rw2.appendChild(sel);c.appendChild(rw2)}
       var b=mk('button','btn ghost','Применить');b.type='button';b.style.minHeight='40px';b.style.flex='none';
-      b.addEventListener('click',function(){applyOffer(o);b.textContent='Применено ✓';b.disabled=true});c.appendChild(b);res.appendChild(c);
+      var done=mk('div','hint','');done.style.cssText='display:none;color:#1f6b2f;font-weight:600';
+      b.addEventListener('click',function(){
+        if(o.id==='tr'){if(ri&&ri.value.trim())o.patch.btr=ri.value.trim()}
+        applyOffer(o);
+        if(o.id==='tr'&&sel&&sel.value&&window.__trTpl){window.__trTpl(sel.value)}
+        b.textContent='Применено ✓';b.disabled=true;var w=WH[o.id.replace(/\d+$/,'')]||['',''];
+        done.style.display='block';done.textContent='Заполнено: '+w[0];
+        var go=mk('button','btn ghost','Показать где');go.type='button';go.style.cssText='min-height:36px;flex:none;margin-top:6px';go.addEventListener('click',function(){show(w[1])});c.appendChild(go);show(w[1])});
+      c.appendChild(b);c.appendChild(done);res.appendChild(c);
       if(!o.alt)batch.push([o,b])});
     if(batch.length>1){var ab=mk('button','btn','Применить всё, кроме смены программы');ab.type='button';ab.style.flex='none';ab.addEventListener('click',function(){batch.forEach(function(x){if(!x[1].disabled){applyOffer(x[0]);x[1].textContent='Применено ✓';x[1].disabled=true}});ab.disabled=true;ab.textContent='Применено ✓'});res.appendChild(ab)}
     r.notes.forEach(function(x){res.appendChild(mk('div','hint','ℹ '+x))});
@@ -1285,7 +1298,7 @@ function parseDev(raw){
   }
   $('dgo').addEventListener('click',function(){var t=$('dtxt').value;if(!t.trim()){res.innerHTML='';res.appendChild(mk('div','hint','Сначала вставьте текст.'));return}render(parseDev(t))});
   $('dclr').addEventListener('click',function(){$('dtxt').value='';res.innerHTML=''});
-  window.parseDev=parseDev;
+  window.parseDev=parseDev;window.__trTpl=function(v){var T=BTPL[v];if(!T)return;Object.keys(T).forEach(function(k){S[k]=T[k];try{fmtField(k)}catch(e){}});S.btpl=v;try{tui()}catch(e){}sync();calc();save()};
 })();
 sync();calc();
 })();
