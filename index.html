@@ -278,6 +278,13 @@ body.quick #cMore,body.quick #cBuy,body.quick #cTerm,body.quick #cDonut,body.qui
     <div class="mhint" id="pmodeHint"></div>
   </section>
 
+  <details class="card" id="cParse"><summary><span>Вставить текст застройщика</span></summary>
+    <span class="hint">Скопируйте сообщение застройщика с условиями и вставьте сюда. Калькулятор покажет, что он понял. Нужное применяйте кнопкой, ничего не подставится само.</span>
+    <div class="field"><label for="dtxt">Текст от застройщика</label><textarea id="dtxt" rows="8" style="width:100%;font:inherit;padding:10px;border-radius:8px;border:1.5px solid var(--line);background:transparent;color:inherit" placeholder="Вставьте сюда текст: ставки, рассрочки, траншевая, скидки…"></textarea></div>
+    <div class="row2" style="gap:8px"><button class="btn" id="dgo" type="button">Разобрать</button><button class="btn ghost" id="dclr" type="button">Очистить</button></div>
+    <div id="dres" style="display:flex;flex-direction:column;gap:10px;margin-top:12px" aria-live="polite"></div>
+  </details>
+
   <section class="card" id="progCard" aria-labelledby="h-prog">
     <h2 id="h-prog">Программа</h2>
     <div class="seg" id="prog" role="group" aria-labelledby="h-prog"></div>
@@ -1181,6 +1188,105 @@ $('mkpdf').addEventListener('click',function(){var w=null;try{w=window.open('','
   if(w){try{w.document.write('<p style="font:16px sans-serif;padding:24px">Готовлю отчёт…</p>')}catch(e){}window.__pdfw=w}
   else{$('copyMsg').textContent='Браузер заблокировал новую вкладку. Нажмите «Скопировать ссылку на отчёт» и откройте её сами.';return}
   $('mkrep').click()});
+/* ===== разбор текста застройщика ===== */
+/* Разбор «грязного» текста застройщика. Чистая функция, без доступа к странице. */
+function parseDev(raw){
+  var out={project:'',developer:'',until:'',offers:[],notes:[],unknown:[]};
+  var lines=String(raw||'').replace(/[   ]/g,' ').replace(/[️‍]/g,'').split(/\r?\n/);
+  function nu(s){return parseFloat(String(s).replace(/\s/g,'').replace(',','.'))}
+  function money(s,tail){var v=nu(s);if(/^\s*(млн|миллион)/i.test(tail||''))v*=1e6;else if(/^\s*тыс/i.test(tail||''))v*=1e3;return v}
+  function rub(v){return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'}
+  function pc(v){return String(v).replace('.',',')+' %'}
+  var trBank='',sec='',used={},fam={},famLim={},famFrom=false,it=null,base=null,tr=null,insts=[],cash=null,unk=[];
+  var HDR=[['fam',/семейн/i],['it',/(^|[^а-яa-z])(ит|it|айти)[\s-]*ипотек/i],['base',/базов\S*\s+ипотек|рыночн\S*\s+ипотек|обычн\S*\s+ипотек/i],['tr',/транш/i],['inst',/рассрочк/i],['cash',/скидк\S*\s+за\s+налич|налич\S*\s+расч/i]];
+  lines.forEach(function(L0,idx){
+    var L=L0.replace(/^[\s✅✔☑❌‼❗•·▪▫●○■□►▶➔→*\-–—🔥💚👉⭐]+/u,'').trim();if(!L)return;
+    var low=L.toLowerCase();
+    if(/действительн/i.test(L)){var d=L.match(/до\s+(\d{1,2}\s+[а-яё]+\s+\d{4}|\d{2}\.\d{2}\.\d{4})/i);if(d)out.until=d[1];used[idx]=1;return}
+    if(/инструменты\s+продаж|партнер/i.test(L)){var pj=L.match(/проект\s+(.+)$/i);if(pj)out.project=pj[1].replace(/[^A-Za-zА-Яа-яЁё0-9 \-«»"]/g,'').trim();used[idx]=1;return}
+    var gk=L.match(/ГК\s+[«"]?([A-Za-zА-Яа-яЁё\-]+)/);if(gk&&!out.developer)out.developer=gk[1];
+    var isHdr=!/[%₽]/.test(L)&&!/\d{3}/.test(L);
+    if(isHdr){for(var i=0;i<HDR.length;i++){if(HDR[i][1].test(L)){sec=HDR[i][0];if(sec==='tr'){var bk=L.match(/сбер\S*|втб|альфа\S*|совком\S*|левобереж\S*|дом\.?\s?рф/i);if(bk)trBank=bk[0]}used[idx]=1;return}}}
+    /* лимит под базовой: «*лимит до 10 000 000 ₽» */
+    var lm=L.match(/лимит\S*\s*(?:кредита\s*)?до\s*([\d\s]+?)\s*(млн|тыс)?\s*(?:₽|руб|р\b)?\s*$/i);
+    if(lm&&sec==='base'){if(!base)base={};base.limit=money(lm[1],lm[2]);used[idx]=1;return}
+    if(sec==='fam'){
+      var m=L.match(/(\d)\s*(\+)?\s*(?:ребен\S*|ребён\S*|реб\.?|дет\S*)\s*[—–:\-]*\s*(от\s*)?(\d+(?:[.,]\d+)?)\s*%(?:[\s,;]*до\s*([\d\s]+?)\s*(млн|тыс)?\s*(?:₽|руб|р\b)?\s*$)?/i);
+      if(m){var n=Math.min(+m[1],5);fam[n]=nu(m[4]);if(m[3])famFrom=true;if(m[5])famLim[n]=money(m[5],m[6]);used[idx]=1;return}
+    }
+    if(sec==='it'){var r=L.match(/(\d+(?:[.,]\d+)?)\s*%/);if(r){it={rate:nu(r[1]),from:/от\s*\d/i.test(L),whole:/весь\s+срок/i.test(L),line:L};used[idx]=1;return}}
+    if(sec==='base'){var r2=L.match(/(от\s*)?(\d+(?:[.,]\d+)?)\s*%/);if(r2){base=base||{};base.rate=nu(r2[2]);base.from=!!r2[1];var y=L.match(/на\s*(\d+)\s*лет/i);if(y)base.years=+y[1];used[idx]=1;return}}
+    if(sec==='tr'){tr=tr||{lines:[]};var pv=L.match(/(?:ПВ|взнос)\s*(?:от\s*)?(\d+(?:[.,]\d+)?)\s*%/i);if(pv)tr.pv=nu(pv[1]);var tc=L.match(/(\d)\s*транш/i);if(tc)tr.n=+tc[1];var dd=L.match(/до\s*(\d{2}\.\d{2}\.\d{4})/);if(dd)tr.until=dd[1];if(pv||tc||dd){used[idx]=1;return}}
+    if(sec==='inst'){
+      var pv2=L.match(/(?:ПВ|взнос)\s*(?:от\s*)?(\d+(?:[.,]\d+)?)\s*%/i),pay=L.match(/платеж\S*\s*(?:от\s*)?([\d\s]+?)\s*(тыс)?\s*(?:₽|руб|р\b)/i),tm=L.match(/срок\S*\s*(?:до\s*)?(\d+)\s*мес/i),ds=L.match(/скидк\S*\s*(\d+(?:[.,]\d+)?)\s*%/i);
+      if(pv2||pay||tm){insts.push({pv:pv2?nu(pv2[1]):null,pay:pay?money(pay[1],pay[2]):null,months:tm?+tm[1]:null,disc:ds?nu(ds[1]):0,line:L});used[idx]=1;return}}
+    if(sec==='cash'){var cs=L.match(/(?:до\s*)?(\d+(?:[.,]\d+)?)\s*%/);if(cs){var tg=/квартир/i.test(L)?'flat':/офис|коммерч/i.test(L)?'office':/апартамент/i.test(L)?'apart':'other';cash=cash||{};cash[tg]={v:nu(cs[1]),max:/до\s*\d/i.test(L),line:L};used[idx]=1;return}}
+    if(/\d/.test(L))unk.push(L);
+  });
+  /* карточки */
+  var kids=Object.keys(fam);
+  if(kids.length){var it_=[],warn=[],patch={prog:'fam',subsidy:''};
+    [1,2,3,4,5].forEach(function(n){if(fam[n]!=null){patch['sd'+n]=String(fam[n]).replace('.',',');it_.push((n===5?'5 и более':n+(n===1?' ребёнок':n<5?' ребёнка':''))+': '+pc(fam[n])+(famLim[n]?', лимит '+rub(famLim[n]):''))}});
+    var RN={1:6e6,2:8e6,3:10e6,4:10e6,5:10e6},diff=[];[1,2,3,4,5].forEach(function(n){if(famLim[n]&&famLim[n]!==RN[n])diff.push(n)});
+    if(famFrom)warn.push('В тексте стоит «от»: реальная ставка по конкретной квартире может быть выше. Проверьте по расчёту застройщика.');
+    if(diff.length)warn.push('Лимиты в тексте отличаются от программных для детей: '+diff.join(', ')+'. Калькулятор берёт лимиты программы.');
+    if(kids.length<5)warn.push('Найдены ставки не для всех вариантов (1–5 детей). Остальные поля останутся пустыми.');
+    out.offers.push({id:'fam',title:'Семейная ипотека: ставки застройщика по числу детей',items:it_,warn:warn,patch:patch,sure:!famFrom&&kids.length===5});}
+  if(it){var w=[];if(it.from)w.push('«от»: ставка может отличаться по квартире.');out.offers.push({id:'it',title:'ИТ-ипотека со ставкой застройщика',items:[pc(it.rate)+(it.whole?' на весь срок':'')],warn:w.concat(['Применение переключит программу на «ИТ-ипотека» и заменит общую ставку застройщика.']),patch:{prog:'it',subsidy:String(it.rate).replace('.',',')},sure:!it.from,alt:true})}
+  if(base&&base.rate){var w2=[],p2={prog:'mkt',mrate:String(base.rate).replace('.',','),myrs:''};if(base.years)p2.years=String(base.years);var it2=[pc(base.rate)+(base.from?' (от)':'')+(base.years?', на '+base.years+' лет':'')];if(base.limit)it2.push('лимит '+rub(base.limit)+' (в калькуляторе для рыночной лимита нет)');
+    if(base.from)w2.push('«от»: итоговая ставка может быть выше.');w2.push('«На '+(base.years||'N')+' лет» понято как срок ипотеки: уточните, не срок ли субсидии.');w2.push('Применение переключит программу на «Рыночная».');
+    out.offers.push({id:'base',title:'Базовая ипотека со ставкой застройщика',items:it2,warn:w2,patch:p2,sure:false,alt:true})}
+  if(tr){var it3=[],w3=[],p3={};if(tr.pv){it3.push('Первоначальный взнос от '+pc(tr.pv));p3.btpv=String(tr.pv).replace('.',',')}if(tr.n)it3.push('Траншей: '+tr.n+(tr.until?', до '+tr.until:''));w3.push('Ставка банка и суммы траншей в тексте не указаны: впишите их в блоке «Траншевая ипотека».');
+    if(it3.length)out.offers.push({id:'tr',title:'Траншевая ипотека'+(trBank?' ('+trBank+')':''),items:it3,warn:w3,patch:p3,sure:false,open:'cTr'})}
+  insts.forEach(function(x,i){var it4=[],w4=[],kp=x.pv!=null?String(x.pv).replace('.',',')+'%':'',ks='';
+    if(x.pv!=null)it4.push('Первый взнос '+pc(x.pv));if(x.pay)it4.push('Платёж '+rub(x.pay)+' в месяц'+(x.months?', '+x.months+' мес':''));if(x.disc)it4.push('Скидка '+pc(x.disc)+' «на остаток»');
+    if(x.pay&&x.months)ks=Math.round(x.pay)+'@1-'+x.months;else{w4.push('Не хватает платежа или срока: график не собран, впишите его в «Рассрочки» вручную.')}
+    if(x.disc)w4.push('Скидку «на остаток» калькулятор умеет только как скидку от цены: применена ко всей цене. Если скидка на остаток платежа, поправьте.');
+    w4.push('Чем закрывается остаток, в тексте не сказано: выбрано «своими деньгами».');
+    out.offers.push({id:'inst'+i,title:'Рассрочка: взнос '+(x.pv!=null?pc(x.pv):'?')+(x.pay?', '+rub(x.pay)+' × '+(x.months||'?')+' мес':''),items:it4,warn:w4,k:{kp:kp,ks:ks,kd:x.disc?String(x.disc).replace('.',','):'',ke:'cash',kn:'Рассрочка ПВ '+(x.pv!=null?x.pv+'%':'')},sure:false,open:'cInst'})});
+  if(cash){if(cash.flat){out.offers.push({id:'cash',title:'Скидка за наличный расчёт на квартиры',items:['до '+pc(cash.flat.v)],warn:['«До»: это максимум. Реальную скидку уточните и поправьте поле.'],patch:{bcash:String(cash.flat.v).replace('.',',')},sure:false,open:'cMore'})}
+    ['office','apart','other'].forEach(function(k){if(cash[k])out.notes.push((k==='office'?'Офисы и коммерция: ':k==='apart'?'Апартаменты: ':'Скидка: ')+cash[k].line+' (не подставлено)')})}
+  if(out.until)out.notes.push('Условия действительны до '+out.until+'.');
+  out.unknown=unk;return out}
+
+
+(function(){
+  var res=$('dres');if(!res)return;
+  function mk(t,c,txt){var e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e}
+  function full(){var q=document.querySelector('#qmode [data-v="f"]');if(q&&document.body.classList.contains('quick'))q.click()}
+  function setF(k,v){S[k]=v;if($(k))try{fmtField(k)}catch(e){}}
+  function applyOffer(o){
+    if(o.patch){var p=o.patch;if(p.prog){S.prog=p.prog;try{defYears()}catch(e){}}
+      Object.keys(p).forEach(function(k){if(k==='prog')return;setF(k,p[k])});
+      [1,2,3,4,5].forEach(function(n){var i=$('sd'+n);if(i)i.value=S['sd'+n]||''})}
+    if(o.k){var n=0;for(var i=1;i<=4;i++){if(!String(S['ks'+i]||'').trim()){n=i;break}}if(!n)n=4;
+      ['kn','kp','ks','kd','ke'].forEach(function(f){var key=f+n,v=o.k[f];if(v==null)return;if(f==='ke')S[key]=v;else setF(key,v)});['ku','ki'].forEach(function(f){setF(f+n,'')});}
+    if(o.open){full();var d=$(o.open);if(d)d.open=true;if(o.k){var kb=$('kbox'+n_(o));if(kb)kb.open=true}}
+    sync();calc();save()}
+  function n_(o){for(var i=1;i<=4;i++){if(String(S['kn'+i]||'')===o.k.kn&&String(S['ks'+i]||'')===o.k.ks)return i}return 1}
+  function render(r){
+    res.innerHTML='';
+    var head=[];if(r.developer)head.push('ГК '+r.developer);if(r.project)head.push(r.project);
+    if(!r.offers.length){res.appendChild(mk('div','hint','Не нашёл условий, которые умею считать. Проверьте, что вставлен текст целиком.'));
+      if(r.unknown.length){res.appendChild(mk('div','hint','Строки с цифрами, которые не разобраны:'));r.unknown.forEach(function(u){res.appendChild(mk('div','hint','• '+u))})}return}
+    res.appendChild(mk('div','hint','Найдено: '+r.offers.length+(head.length?' · '+head.join(', '):'')+(r.until?' · действует до '+r.until:'')));
+    var batch=[];
+    r.offers.forEach(function(o){
+      var c=mk('div','');c.style.cssText='border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px';
+      var t=mk('div','',o.title);t.style.fontWeight='700';c.appendChild(t);
+      o.items.forEach(function(x){c.appendChild(mk('div','hint','• '+x))});
+      o.warn.forEach(function(x){var w=mk('div','hint','⚠ '+x);w.style.color='#b86a00';c.appendChild(w)});
+      var b=mk('button','btn ghost','Применить');b.type='button';b.style.minHeight='40px';b.style.flex='none';
+      b.addEventListener('click',function(){applyOffer(o);b.textContent='Применено ✓';b.disabled=true});c.appendChild(b);res.appendChild(c);
+      if(!o.alt)batch.push([o,b])});
+    if(batch.length>1){var ab=mk('button','btn','Применить всё, кроме смены программы');ab.type='button';ab.style.flex='none';ab.addEventListener('click',function(){batch.forEach(function(x){if(!x[1].disabled){applyOffer(x[0]);x[1].textContent='Применено ✓';x[1].disabled=true}});ab.disabled=true;ab.textContent='Применено ✓'});res.appendChild(ab)}
+    r.notes.forEach(function(x){res.appendChild(mk('div','hint','ℹ '+x))});
+    if(r.unknown.length){res.appendChild(mk('div','hint','Строки с цифрами, которые я не разобрал (проверьте вручную):'));r.unknown.forEach(function(u){res.appendChild(mk('div','hint','• '+u))})}
+  }
+  $('dgo').addEventListener('click',function(){var t=$('dtxt').value;if(!t.trim()){res.innerHTML='';res.appendChild(mk('div','hint','Сначала вставьте текст.'));return}render(parseDev(t))});
+  $('dclr').addEventListener('click',function(){$('dtxt').value='';res.innerHTML=''});
+  window.parseDev=parseDev;
+})();
 sync();calc();
 })();
 
