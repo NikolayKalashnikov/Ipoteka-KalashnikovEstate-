@@ -220,8 +220,10 @@ function fillTarget(grp, i) {
   save(); render(); toast('Подставил вес ' + fmt(t.w) + ' кг во все подходы. Повторы впиши сам');
 }
 function removeEx(i) {
-  const s = active(); if (!confirm('Убрать «' + getEx(s.exs[i].ex).ru + '» из этой тренировки?')) return;
-  s.exs.splice(i, 1); save(); render();
+  const s = active(); const id = s.exs[i].ex; if (!confirm('Убрать «' + getEx(id).ru + '» из этой тренировки?')) return;
+  s.exs.splice(i, 1);
+  if (S.slots[s.type].includes(id) && confirm('Убрать «' + getEx(id).ru + '» из программы ' + s.type + ' насовсем?\n\nОК: насовсем (на следующих тренировках не будет)\nОтмена: только сегодня')) S.slots[s.type] = S.slots[s.type].filter((x) => x !== id);
+  save(); render();
 }
 function swapEx(i) {
   const s = active(); const cur = getEx(s.exs[i].ex); const alts = cur.alts || [];
@@ -241,10 +243,21 @@ function openAdd() {
   const opts = allExIds().filter((id) => !have.has(id));
   openModal('<h3>Добавить упражнение</h3>' +
     opts.map((id) => '<button class="ghost block" style="margin:5px 0;text-align:left" onclick="doAdd(\'' + id + '\')"><b>' + e(getEx(id).ru) + '</b><br><small class="mute">' + e(getEx(id).sub) + '</small></button>').join('') +
+    '<label style="display:flex;gap:10px;align-items:center;margin:12px 0 4px;color:var(--text);font-size:15px"><input type="checkbox" id="add_keep" checked style="width:24px;min-height:24px;flex:0 0 24px"> Оставить в программе тренировки ' + s.type + ' навсегда</label>' +
     '<details style="margin-top:10px"><summary>Своё упражнение</summary><label>Название</label><input id="cx_n" placeholder="Например: Жим в тренажёре"><div class="grid3" style="margin-top:8px"><div><label>Подходов</label><input id="cx_s" inputmode="numeric" value="3"></div><div><label>Повт. от</label><input id="cx_lo" inputmode="numeric" value="8"></div><div><label>Повт. до</label><input id="cx_hi" inputmode="numeric" value="12"></div></div><button class="block" style="margin-top:10px" onclick="doAddCustom()">Создать и добавить</button></details>' +
     '<button class="line block" style="margin-top:10px" onclick="closeModal()">Закрыть</button>');
 }
-function doAdd(id) { const s = active(); s.exs.push({ ex: id, sets: Array.from({ length: getEx(id).sets }, newSet) }); save(); closeModal(); render(); }
+function doAdd(id) {
+  const s = active(); const keep = $('#add_keep') ? $('#add_keep').checked : false;
+  const item = { ex: id, sets: Array.from({ length: getEx(id).sets }, newSet) };
+  const ci = s.exs.length && s.exs[s.exs.length - 1].ex === 'calf' ? s.exs.length - 1 : -1;   // икры остаются последними
+  if (ci >= 0) s.exs.splice(ci, 0, item); else s.exs.push(item);
+  if (keep && !S.slots[s.type].includes(id)) {
+    const sl = S.slots[s.type], k = sl[sl.length - 1] === 'calf' ? sl.length - 1 : sl.length;
+    sl.splice(k, 0, id);
+  }
+  save(); closeModal(); render();
+}
 function doAddCustom() {
   const n = $('#cx_n').value.trim(); if (!n) return alert('Введи название');
   const id = 'c_' + uid();
