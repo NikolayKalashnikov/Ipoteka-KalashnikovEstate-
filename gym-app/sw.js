@@ -1,5 +1,5 @@
 /* Service worker: оболочка кэшируется сразу, модуль распознавания (vendor/) кэшируется при первом использовании. */
-const VERSION = 'gym-v4';
+const VERSION = 'gym-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'inbody.js', 'app.js', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
