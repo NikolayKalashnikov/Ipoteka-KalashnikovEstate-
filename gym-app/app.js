@@ -31,7 +31,7 @@ function defaults() {
     profile: { height: 180, birth: '1983-12-15', goalFat: 15 },
     norms: { kcal: 2300, p: 160, f: 65, c: 270 },
     settings: { rest: 90 },
-    links: {}, notes: {}, dbx: { ldbp: true, fly: true, dblr: true, incurl: true, janicki: true }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
+    links: {}, notes: {}, eq: { ldbp: 'db', fly: 'db', dblr: 'db', incurl: 'db', janicki: 'db' }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
     custom: { exs: [] }, absLib: [],
     sessions: [], activeId: null, body: [], food: [],
   };
@@ -41,6 +41,7 @@ function load() {
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
   const def = defaults();
   if (!d) d = def;
+  if (d.dbx && !d.eq) { d.eq = {}; Object.keys(d.dbx).forEach((k) => { if (d.dbx[k]) d.eq[k] = 'db'; }); }
   for (const k of Object.keys(def)) if (d[k] == null) d[k] = def[k];
   d.profile = Object.assign({}, def.profile, d.profile);
   d.norms = Object.assign({}, def.norms, d.norms);
@@ -106,9 +107,17 @@ function validSets(info, blk) {
 const e1rm = (x) => x.w * (1 + x.r / 30);
 const betterSet = (a, b) => !a || b.w > a.w || (b.w === a.w && b.r > a.r) ? b : a;
 /** Гантели: в дневнике пишем вес одной гантели, тоннаж считается ×2 для упражнений с отметкой S.dbx */
-const dbm = (ex) => (ex && S.dbx && S.dbx[ex]) ? 2 : 1;
+const EQ = [['db', 'Гантели', 'вес одной гантели, тоннаж ×2'], ['bb', 'Штанга', 'вес на штанге'], ['mach', 'Тренажёр', 'вес по стеку'], ['cable', 'Блок / кроссовер', 'вес по стеку'], ['bw', 'Свой вес', 'доп. вес, если есть']];
+const eqName = (ex) => { const q = EQ.find((x) => x[0] === (S.eq || {})[ex]); return q ? q[1] : null; };
+const dbm = (ex) => (ex && S.eq && S.eq[ex] === 'db') ? 2 : 1;
 function tonnage(info, blk) { return dbm(blk.ex) * validSets(info, blk).reduce((a, x) => a + (x.w > 0 ? x.w * x.r : 0), 0); }
-function toggleDb(grp, i) { const b = blkOf(active(), grp, i); S.dbx[b.ex] = !S.dbx[b.ex]; save(); render(); toast(S.dbx[b.ex] ? 'Тоннаж считается ×2 (две гантели)' : 'Тоннаж без ×2'); }
+function openEq(grp, i) {
+  const b = blkOf(active(), grp, i), cur = (S.eq || {})[b.ex];
+  openModal('<h3>Каким снарядом делаешь?</h3><div class="small-t mute" style="margin-bottom:8px">«Гантели»: пиши вес одной гантели, тоннаж посчитается ×2. Остальное считается как записано.</div>' +
+    EQ.map((q) => '<button class="' + (cur === q[0] ? '' : 'ghost ') + 'block" style="margin:5px 0;text-align:left" onclick="setEq(\'' + b.ex + '\',\'' + q[0] + '\')">' + (cur === q[0] ? '✓ ' : '') + '<b>' + q[1] + '</b><br><small class="mute">' + q[2] + '</small></button>').join('') +
+    '<button class="line block" style="margin-top:8px" onclick="setEq(\'' + b.ex + '\',\'\')">Не указывать</button>');
+}
+function setEq(ex, v) { if (!S.eq) S.eq = {}; if (v) S.eq[ex] = v; else delete S.eq[ex]; save(); closeModal(); render(); toast(v === 'db' ? 'Гантели: тоннаж ×2' : (v ? 'Снаряд: ' + eqName(ex) : 'Снаряд не указан')); }
 
 /** История упражнения из завершённых тренировок (новые сверху), без текущей */
 function history(key) {
@@ -390,7 +399,7 @@ function exCard(s, grp, i) {
     (blk.sets.length > 1 ? '<button class="ghost small" onclick="delSet(\'' + grp + '\',' + i + ')">− подход</button>' : '') +
     (li ? '<button class="ghost small" onclick="fillLast(\'' + grp + '\',' + i + ')">Как в прошлый раз</button>' : '') +
     (li && targetFor(info, li.best || li.old) ? '<button class="ghost small" onclick="fillTarget(\'' + grp + '\',' + i + ')">Вес по цели</button>' : '') +
-    (grp === 'x' ? '<button class="ghost small" onclick="toggleDb(\'' + grp + '\',' + i + ')">' + (S.dbx[blk.ex] ? '✓ гантели ×2' : 'гантели ×2') + '</button>' : '') +
+    (grp === 'x' ? '<button class="ghost small" onclick="openEq(\'' + grp + '\',' + i + ')">🛠 ' + (eqName(blk.ex) ? eqName(blk.ex) + (S.eq[blk.ex] === 'db' ? ' ×2' : '') : 'снаряд') + '</button>' : '') +
     '<button class="ghost small" onclick="editNote(\'' + grp + '\',' + i + ')">' + (S.notes[key] ? '✎ заметка' : '📝 заметка') + '</button><button class="ghost small" onclick="openProgIdx(\'' + grp + '\',' + i + ')">📈 график</button>' +
     '<span class="ton" id="ton_' + grp + i + '"></span></div></div>';
 }
