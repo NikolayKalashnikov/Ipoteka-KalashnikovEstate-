@@ -31,7 +31,7 @@ function defaults() {
     profile: { height: 180, birth: '1983-12-15', goalFat: 15 },
     norms: { kcal: 2300, p: 160, f: 65, c: 270 },
     settings: { rest: 90 },
-    links: {}, notes: {}, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
+    links: {}, notes: {}, dbx: { ldbp: true, fly: true, dblr: true, incurl: true, janicki: true }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
     custom: { exs: [] }, absLib: [],
     sessions: [], activeId: null, body: [], food: [],
   };
@@ -105,7 +105,10 @@ function validSets(info, blk) {
 }
 const e1rm = (x) => x.w * (1 + x.r / 30);
 const betterSet = (a, b) => !a || b.w > a.w || (b.w === a.w && b.r > a.r) ? b : a;
-function tonnage(info, blk) { return validSets(info, blk).reduce((a, x) => a + (x.w > 0 ? x.w * x.r : 0), 0); }
+/** Гантели: в дневнике пишем вес одной гантели, тоннаж считается ×2 для упражнений с отметкой S.dbx */
+const dbm = (ex) => (ex && S.dbx && S.dbx[ex]) ? 2 : 1;
+function tonnage(info, blk) { return dbm(blk.ex) * validSets(info, blk).reduce((a, x) => a + (x.w > 0 ? x.w * x.r : 0), 0); }
+function toggleDb(grp, i) { const b = blkOf(active(), grp, i); S.dbx[b.ex] = !S.dbx[b.ex]; save(); render(); toast(S.dbx[b.ex] ? 'Тоннаж считается ×2 (две гантели)' : 'Тоннаж без ×2'); }
 
 /** История упражнения из завершённых тренировок (новые сверху), без текущей */
 function history(key) {
@@ -129,6 +132,14 @@ function lastInfo(key) {
   const recent = h.filter((x) => x.date >= cut);
   const best = recent.length ? bestOf(recent) : null;
   return { h, last: h[0], best, recent: recent.length > 0, old: !recent.length ? bestOf([h[0]]) : null, oldDate: h[0].date };
+}
+/** Застой: за последние 3 тренировки лучший подход не стал лучше, чем в самой старой из них (допуск 1%) */
+function stallInfo(key, info) {
+  if (info.abs || !info.hi) return null;
+  const h = history(key); if (h.length < 3) return null;
+  const m = (x) => { const b = bestOf([x]); return b.w > 0 ? e1rm(b) : b.r; };
+  const e0 = m(h[0]), e1 = m(h[1]), e2 = m(h[2]);
+  return (e0 <= e2 * 1.01 && e1 <= e2 * 1.01) ? { n: 3 } : null;
 }
 function setStr(info, st) {
   if (info.unit === 'sec') return (st.w > 0 ? fmt(st.w) + ' кг × ' : '') + st.r + ' сек';
@@ -352,6 +363,8 @@ function exCard(s, grp, i) {
       (t ? '<br><span class="tg">Цель: ' + (t.w > 0 ? fmt(t.w) + ' кг × ' : '') + t.r + (t.up ? ' · прибавь вес!' : ' · на повтор больше') + '</span>' : '') +
       '<br><span class="mute small-t">Последняя (' + fdate(li.last.date) + '): ' + e(lastSession) + '</span></div>';
   } else lastHtml = '<div class="last mute">Прошлый раз: пока нет записей. Первый раз просто запиши свои веса.</div>';
+  const stall = stallInfo(key, info);
+  if (stall) lastHtml += '<div class="tipbox" style="border-color:var(--amber);margin-top:8px">⚠ <b>Застой:</b> 3 тренировки подряд без роста. Попробуй: 1) снять вес на 10% и сделать все повторы чисто, 2) отдых между подходами 2–3 минуты, 3) проверь сон и калории, 4) если не помогает, замени упражнение (⇄) на пару недель.</div>';
   let wn = 0;
   const rows = blk.sets.map((st, j) => {
     const p = st.wu ? null : ph(li, wn);
@@ -377,6 +390,7 @@ function exCard(s, grp, i) {
     (blk.sets.length > 1 ? '<button class="ghost small" onclick="delSet(\'' + grp + '\',' + i + ')">− подход</button>' : '') +
     (li ? '<button class="ghost small" onclick="fillLast(\'' + grp + '\',' + i + ')">Как в прошлый раз</button>' : '') +
     (li && targetFor(info, li.best || li.old) ? '<button class="ghost small" onclick="fillTarget(\'' + grp + '\',' + i + ')">Вес по цели</button>' : '') +
+    (grp === 'x' ? '<button class="ghost small" onclick="toggleDb(\'' + grp + '\',' + i + ')">' + (S.dbx[blk.ex] ? '✓ гантели ×2' : 'гантели ×2') + '</button>' : '') +
     '<button class="ghost small" onclick="editNote(\'' + grp + '\',' + i + ')">' + (S.notes[key] ? '✎ заметка' : '📝 заметка') + '</button><button class="ghost small" onclick="openProgIdx(\'' + grp + '\',' + i + ')">📈 график</button>' +
     '<span class="ton" id="ton_' + grp + i + '"></span></div></div>';
 }
@@ -911,7 +925,7 @@ function vStrength() {
   const noWeight = hist.every((x) => x.sets.every((st) => st.w === 0));
   const metrics = noWeight ? [['r', info.unit === 'sec' ? 'Секунды' : 'Повторы']] : [['w', 'Рабочий вес'], ['m', 'Расчётный максимум'], ['t', 'Тоннаж']];
   if (!metrics.some(([k]) => k === strMetric)) strMetric = metrics[0][0];
-  const val = (x) => strMetric === 'r' ? Math.max(...x.sets.map((q) => q.r)) : strMetric === 'm' ? Math.max(...x.sets.map(e1rm)) : strMetric === 't' ? x.sets.reduce((a, q) => a + q.w * q.r, 0) : Math.max(...x.sets.map((q) => q.w));
+  const val = (x) => strMetric === 'r' ? Math.max(...x.sets.map((q) => q.r)) : strMetric === 'm' ? Math.max(...x.sets.map(e1rm)) : strMetric === 't' ? dbm(strSel) * x.sets.reduce((a, q) => a + q.w * q.r, 0) : Math.max(...x.sets.map((q) => q.w));
   const pts = hist.map((x) => ({ d: x.date, v: val(x) }));
   const best = bestOf(hist), first = pts[0], last = pts[pts.length - 1];
   const unitTxt = strMetric === 'r' ? (info.unit === 'sec' ? ' сек' : ' повт.') : ' кг';
