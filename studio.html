@@ -2380,7 +2380,7 @@ var TOOLS={
   if(!S.hasF)sh.appendChild(el('p',{'class':'hint'},'Этот браузер не поддерживает фильтры на холсте. Они заработают в Chrome.'))},
  exp:function(sh){var p=P();sh.appendChild(head('Скачать'));
   sh.appendChild(row(btn('Этот кадр, PNG','p',function(){exportPng(P().clips.indexOf(curClip()))}),btn('Все кадры, PNG','',exportAllPng)));
-  if(p.mode==='video'){sh.appendChild(seg('Способ сборки',[['hq','Точный: без тормозов'],['live','Быстрый: запись экрана']],function(){return exportMode},function(v){exportMode=v;buildPanel()}));if(exportMode==='hq')sh.appendChild(el('p',{'class':'hint'},'Кадры считаются по одному, как в видеоредакторе. Сборка идёт дольше самого ролика, зато картинка плавная и в высоком качестве, даже на слабом телефоне. Экран не выключайте.'));sh.appendChild(seg('Качество видео',[['720','720×1280, быстрее'],['1080','1080×1920, максимум']],function(){return exportQ},function(v){exportQ=v}));sh.appendChild(row(btn('Собрать видео','g',exportVideo)));
+  if(p.mode==='video'){sh.appendChild(seg('Способ сборки',[['hq','Точный: без тормозов'],['live','Быстрый: запись экрана']],function(){return exportMode},function(v){exportMode=v;buildPanel()}));if(ISIOS)sh.appendChild(el('p',{'class':'hint'},'На iPhone после сборки появится кнопка «Сохранить в Фото»: нажмите её и выберите «Сохранить видео». Файл попадёт прямо в галерею.'));if(exportMode==='hq')sh.appendChild(el('p',{'class':'hint'},'Кадры считаются по одному, как в видеоредакторе. Сборка идёт дольше самого ролика, зато картинка плавная и в высоком качестве, даже на слабом телефоне. Экран не выключайте.'));sh.appendChild(seg('Качество видео',[['720','720×1280, быстрее'],['1080','1080×1920, максимум']],function(){return exportQ},function(v){exportQ=v}));sh.appendChild(row(btn('Собрать видео','g',exportVideo)));
     sh.appendChild(el('p',{'class':'hint'},'Видео записывается в реальном времени: оставайтесь на странице, пока идёт сборка. Формат MP4, если браузер умеет, иначе WebM.'))}}
 };
 var BAR_PHOTO=[['clip','Кадр'],['text','Текст'],['ov','Наложение фото'],['nums','Цифры'],['lay','Макет'],['frame','Рамка'],['mark','Метка и QR'],['draw','Рисунок'],['icons','Иконки'],['tpl','Мои макеты'],['filt','Фильтр'],['exp','Скачать']];
@@ -2545,13 +2545,17 @@ async function asrGo(){if(asrBusy)return;var p=P();if(!p.clips.some(function(c){
   catch(e){toast('Не получилось распознать: '+(e&&e.message?e.message:e)+'. Запасной путь: субтитры из CapCut в .srt, кнопка «Загрузить .srt».',9000)}
   finally{asrBusy=false}}
 /* ===== экспорт ===== */
+var STANDALONE=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+var ISIOS=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function toPhotos(b,name){var f=new File([b],name,{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});toast('Готово: выберите «Сохранить видео» или «Сохранить изображение»',3500);return true}catch(e){if(e&&e.name==='AbortError')return true}}return false}
+async function saveAs(b,name){if(window.showSaveFilePicker){try{var ext='.'+name.split('.').pop(),h=await showSaveFilePicker({suggestedName:name,types:[{description:ext.slice(1).toUpperCase(),accept:{[b.type||'application/octet-stream']:[ext]}}]}),w=await h.createWritable();await w.write(b);await w.close();toast('Сохранено: '+h.name,2500);return}catch(e){if(e&&e.name==='AbortError')return}}saveBlob(b,name);if(STANDALONE&&/iPhone|iPad/.test(navigator.userAgent))toast('Откроется меню iPhone: выберите «Сохранить в Файлы». Чтобы файл сразу падал в «Загрузки», откройте студию в Safari, а не с иконки.',9000)}
 function saveBlob(b,name){var u=URL.createObjectURL(b),a=el('a',{href:u,download:name});document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},4000)}
 async function loadFonts(){try{var L=[];Object.keys(FONTS).forEach(function(k){L.push(document.fonts.load(FONTS[k][2]+' 40px '+FONTS[k][1].split(',')[0]))});L.push(document.fonts.load('800 40px Montserrat'),document.fonts.load('700 40px Montserrat'),document.fonts.load('500 40px Inter'));await Promise.race([Promise.all(L),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}}
 async function frameBlob(i){var p=P(),c=p.clips[i];if(!c)return null;var st=S.starts()[i],lt=Math.min(.3,S.L(c)/2),t=st+lt;
   if(c.kind==='v'){var src=clamp(c.a+lt*c.speed,0,Math.max(0,c.el.duration-.05));if(Math.abs(c.el.currentTime-src)>.02){c.el.currentTime=src;try{await waitEvt(c.el,'seeked',2500)}catch(e){}}}
   await loadFonts();var xc=document.createElement('canvas');var dm=S.DIMS[p.fmt]||S.DIMS['916'];xc.width=dm[0];xc.height=dm[1];var keepSel=p.sel,keepSafe=p.safe;S.render(xc.getContext('2d'),dm[0],dm[1],t,false);
   return new Promise(function(ok){xc.toBlob(ok,'image/png')})}
-async function exportPng(i){if(i<0||!P().clips.length){toast('Сначала добавьте кадр.');return}toast('Готовлю PNG…',8000);var b=await frameBlob(i);if(!b){toast('Не получилось.');return}saveBlob(b,'kalashnikovestate-kadr-'+(i+1)+'.png');toast('PNG сохранён',2500)}
+async function exportPng(i){if(i<0||!P().clips.length){toast('Сначала добавьте кадр.');return}toast('Готовлю PNG…',8000);var b=await frameBlob(i);if(!b){toast('Не получилось.');return}var nm='kalashnikovestate-kadr-'+(i+1)+'.png';if(ISIOS&&await toPhotos(b,nm))return;saveBlob(b,nm);toast('PNG сохранён',2500)}
 async function exportAllPng(){var p=P();if(!p.clips.length){toast('Сначала добавьте кадры.');return}toast('Готовлю все кадры…',30000);var files=[];
   for(var i=0;i<p.clips.length;i++){var b=await frameBlob(i);if(b)files.push(new File([b],'kalashnikovestate-kadr-'+(i+1)+'.png',{type:'image/png'}))}
   if(navigator.canShare&&navigator.canShare({files:files})){try{await navigator.share({files:files});toast('Готово',2000);return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -2637,9 +2641,9 @@ async function exportHQ(){var p=P(),tot=S.T();if(!(window.VideoEncoder&&window.V
         await ae.flush();ae.close()}}
     muxer.finalize();var b=new Blob([muxer.target.buffer],{type:'video/mp4'});if(wl)try{wl.release()}catch(e){}
     var name='kalashnikovestate-rils.mp4';prog(true,'Видео готово','MP4, '+Wd+'×'+Hd+', '+(b.size/1048576).toFixed(1)+' МБ'+(kind==='vp9'?'. Кодек VP9: если Instagram не принимает, соберите в Chrome на ноутбуке.':'.'),100,true);$('pX').onclick=function(){prog(false)};
-    var box=$('prog').querySelector('.bx');var d=btn('Скачать','p dl',function(){saveBlob(b,name)});d.style.marginRight='8px';box.insertBefore(d,$('pX'));
-    if(navigator.canShare&&navigator.canShare({files:[new File([b],name,{type:b.type})]})){var sh=btn('Поделиться','dl',function(){navigator.share({files:[new File([b],name,{type:b.type})]}).catch(function(){})});sh.style.marginRight='8px';box.insertBefore(sh,$('pX'))}
-    saveBlob(b,name);S.seek(0);return'ok'
+    var box=$('prog').querySelector('.bx');var d=btn(ISIOS?'Сохранить в Фото':'Скачать','p dl',function(){if(ISIOS)toPhotos(b,name).then(function(ok){if(!ok)saveAs(b,name)});else saveAs(b,name)});d.style.marginRight='8px';box.insertBefore(d,$('pX'));
+    if(!ISIOS&&navigator.canShare&&navigator.canShare({files:[new File([b],name,{type:b.type})]})){var sh=btn('Поделиться','dl',function(){navigator.share({files:[new File([b],name,{type:b.type})]}).catch(function(){})});sh.style.marginRight='8px';box.insertBefore(sh,$('pX'))}
+    if(!ISIOS)saveBlob(b,name);S.seek(0);return'ok'
   }catch(e){if(wl)try{wl.release()}catch(x){}prog(false);toast('Точная сборка не удалась ('+(e&&e.message||e)+'). Пробую запись экрана.',6000);return'fallback'}finally{S.slotClips().concat(P().clips).forEach(function(c){if(c._fs){try{c._fs.close()}catch(e){}}delete c._fs;delete c.xf})}}
 async function exportVideo(){var p=P();if(!p.clips.length){toast('Сначала добавьте видео или фото.');return}if(exportMode==='hq'){var r=await exportHQ();if(r!=='fallback')return}if(!window.MediaRecorder){toast('Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.',7000);return}
   S.stop();await loadFonts();var ok=S.ensureAudio(),dm=S.DIMS[p.fmt]||S.DIMS['916'],sc=exportQ==='720'?2/3:1,Wd=Math.round(dm[0]*sc),Hd=Math.round(dm[1]*sc),xc=document.createElement('canvas');xc.width=Wd;xc.height=Hd;var ctx=xc.getContext('2d');
@@ -2648,9 +2652,9 @@ async function exportVideo(){var p=P();if(!p.clips.length){toast('Сначала
   chunks=[];cancelled=false;rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
   rec.onstop=function(){S.setExp(null);S.stop();var b=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});if(cancelled||!b.size){prog(false);return}var ext=/mp4/.test(b.type)?'mp4':'webm',name='kalashnikovestate-rils.'+ext;
     prog(true,'Видео готово','Формат '+ext.toUpperCase()+', '+(b.size/1048576).toFixed(1)+' МБ. '+(ext==='webm'?'Если Instagram не принимает WebM, конвертируйте в CapCut.':''),100,true);$('pX').onclick=function(){prog(false)};
-    var box=$('prog').querySelector('.bx');[].slice.call(box.querySelectorAll('.dl')).forEach(function(x){x.remove()});var d=btn('Скачать','p dl',function(){saveBlob(b,name)});d.style.marginRight='8px';box.insertBefore(d,$('pX'));
-    if(navigator.canShare&&navigator.canShare({files:[new File([b],name,{type:b.type})]})){var sh=btn('Поделиться','dl',function(){navigator.share({files:[new File([b],name,{type:b.type})]}).catch(function(){})});sh.style.marginRight='8px';box.insertBefore(sh,$('pX'))}
-    saveBlob(b,name)};
+    var box=$('prog').querySelector('.bx');[].slice.call(box.querySelectorAll('.dl')).forEach(function(x){x.remove()});var d=btn(ISIOS?'Сохранить в Фото':'Скачать','p dl',function(){if(ISIOS)toPhotos(b,name).then(function(ok){if(!ok)saveAs(b,name)});else saveAs(b,name)});d.style.marginRight='8px';box.insertBefore(d,$('pX'));
+    if(!ISIOS&&navigator.canShare&&navigator.canShare({files:[new File([b],name,{type:b.type})]})){var sh=btn('Поделиться','dl',function(){navigator.share({files:[new File([b],name,{type:b.type})]}).catch(function(){})});sh.style.marginRight='8px';box.insertBefore(sh,$('pX'))}
+    if(!ISIOS)saveBlob(b,name)};
   $('pX').onclick=function(){cancelled=true;try{rec.stop()}catch(e){}prog(false)};[].slice.call($('prog').querySelectorAll('.dl')).forEach(function(x){x.remove()});
   var ex={xc:xc,ctx:ctx,W:Wd,H:Hd,started:false,ending:false};S.setExp(ex);prog(true,'Собираю видео','Не закрывайте страницу…',0);
   P().cur=0;S.sync(0,false);await new Promise(function(r){setTimeout(r,500)});rec.start(250);ex.started=true;S.play()}
