@@ -113,7 +113,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .tc .tx{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:14px;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1}
 .ig button{display:flex;flex-direction:column;align-items:center;gap:2px;height:auto;padding:8px 12px;min-width:64px;font-size:11px}
 body.drawing #pvw{cursor:crosshair;touch-action:none}
-.acc{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;background:var(--s2)}.acc summary{padding:13px 14px;font-weight:700;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}.acc summary::-webkit-details-marker{display:none}.acc summary::after{content:'＋';color:var(--gold)}.acc[open] summary::after{content:'−'}.accb{padding:2px 14px 6px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}.acc{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;background:var(--s2)}.acc summary{padding:13px 14px;font-weight:700;font-size:15px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:44px}.acc summary::-webkit-details-marker{display:none}.acc summary::after{content:'＋';color:var(--gold)}.acc[open] summary::after{content:'−'}.accb{padding:2px 14px 6px}
 </style>
 <link rel="manifest" href="manifest-studio.json"><link rel="apple-touch-icon" href="icon-studio-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Студия"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
 <body>
@@ -2302,7 +2302,7 @@ var TOOLS={
   if(p.fmt==='916'){sh.appendChild(seg('Зоны, закрытые интерфейсом Instagram',[[false,'Скрыть'],[true,'Показать']],function(){return !!p.safe},function(v){p.safe=v}));
   sh.appendChild(el('p',{'class':'hint'},'Красные полосы видны только на экране и не попадают в готовый файл.'))}},
  lay:function(sh){var p=P(),L=p.lay;sh.appendChild(head('Макет'));
-  var ch=el('div',{'class':'chips'});Object.keys(S.LAYS).forEach(function(id){var b=el('button',{type:'button','aria-pressed':String(L&&L.id===id)},S.LAYS[id].n);b.onclick=function(){applyLayout(id)};ch.appendChild(b)});sh.appendChild(ch);
+  var ch=el('div',{'class':'chips wrap'});Object.keys(S.LAYS).forEach(function(id){var b=el('button',{type:'button','aria-pressed':String(L&&L.id===id)},S.LAYS[id].n);b.onclick=function(){applyLayout(id)};ch.appendChild(b)});sh.appendChild(ch);
   if(!L){sh.appendChild(el('p',{'class':'hint'},'Выберите заготовку. Потом нажмите на пустую зону в кадре и вставьте фото или видео.'));return}
   sh.appendChild(seg('Фон макета',[['graph','Графит'],['wine','Бордо'],['cream','Светлый'],['black','Чёрный']],function(){return L.bg},function(v){L.bg=v}));
   if(!L.full){sh.appendChild(rng('Расстояние между блоками',function(){return L.gap},function(v){L.gap=v},0,40,1));sh.appendChild(rng('Скругление углов',function(){return L.r},function(v){L.r=v},0,60,1))}
