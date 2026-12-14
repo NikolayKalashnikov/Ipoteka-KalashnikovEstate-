@@ -2099,7 +2099,7 @@ var MP4Box=(()=>{var mt=Object.defineProperty;var Ps=Object.getOwnPropertyDescri
 var S=window.__S,$=S.$,el=S.el,clamp=S.clamp,fmt=S.fmt,toast=S.toast,FONTS=S.FONTS,FILT=S.FILT;
 function P(){return S.P}
 var cv=$('cv');S.setCv(cv);S.P=S.newP('video');
-var tool=null,exportQ='1080',exportMode='hq',scrubbing=false;
+var tool=null,exportQ='1080',exportMode='hq',exportBR='8',scrubbing=false;
 /* ===== добавление файлов ===== */
 function waitEvt(o,ev,ms){return new Promise(function(ok,no){var t=setTimeout(function(){no(new Error('timeout'))},ms||10000);o.addEventListener(ev,function f(){clearTimeout(t);o.removeEventListener(ev,f);ok()})})}
 function baseClip(kind,name){return{id:S.uid(),kind:kind,name:name,a:0,b:0,dur:4,speed:1,vol:1,f:'none',zoom:1,fit:false,tr:'none',g:'',cap:'',ny:100,ns:100}}
@@ -2380,7 +2380,7 @@ var TOOLS={
   if(!S.hasF)sh.appendChild(el('p',{'class':'hint'},'Этот браузер не поддерживает фильтры на холсте. Они заработают в Chrome.'))},
  exp:function(sh){var p=P();sh.appendChild(head('Скачать'));
   sh.appendChild(row(btn('Этот кадр, PNG','p',function(){exportPng(P().clips.indexOf(curClip()))}),btn('Все кадры, PNG','',exportAllPng)));
-  if(p.mode==='video'){sh.appendChild(seg('Способ сборки',[['hq','Точный: без тормозов'],['live','Быстрый: запись экрана']],function(){return exportMode},function(v){exportMode=v;buildPanel()}));if(ISIOS)sh.appendChild(el('p',{'class':'hint'},'На iPhone после сборки появится кнопка «Сохранить в Фото»: нажмите её и выберите «Сохранить видео». Файл попадёт прямо в галерею.'));if(exportMode==='hq')sh.appendChild(el('p',{'class':'hint'},'Кадры считаются по одному, как в видеоредакторе. Сборка идёт дольше самого ролика, зато картинка плавная и в высоком качестве, даже на слабом телефоне. Экран не выключайте.'));sh.appendChild(seg('Качество видео',[['720','720×1280, быстрее'],['1080','1080×1920, максимум']],function(){return exportQ},function(v){exportQ=v}));sh.appendChild(row(btn('Собрать видео','g',exportVideo)));
+  if(p.mode==='video'){sh.appendChild(seg('Способ сборки',[['hq','Точный: без тормозов'],['live','Быстрый: запись экрана']],function(){return exportMode},function(v){exportMode=v;buildPanel()}));if(ISIOS)sh.appendChild(el('p',{'class':'hint'},'На iPhone после сборки появится кнопка «Сохранить в Фото»: нажмите её и выберите «Сохранить видео». Файл попадёт прямо в галерею.'));if(exportMode==='hq')sh.appendChild(el('p',{'class':'hint'},'Кадры считаются по одному, как в видеоредакторе. Сборка идёт дольше самого ролика, зато картинка плавная и в высоком качестве, даже на слабом телефоне. Экран не выключайте.'));sh.appendChild(seg('Размер файла',[['5','Малый ~5 Мбит/с'],['8','Для Instagram ~8'],['16','Максимум ~16']],function(){return exportBR},function(v){exportBR=v;buildPanel()}));(function(){var tt=S.T(),mb=tt*(+exportBR)*(exportQ==='720'?.55:1)/8;sh.appendChild(el('p',{'class':'hint'},'Примерно '+(mb<10?mb.toFixed(1):Math.round(mb))+' МБ на '+Math.round(tt)+' с. Instagram всё равно пережимает ролик, поэтому 8 Мбит/с хватает: картинка остаётся чёткой, а файл лёгкий. Для рилса лучше не длиннее 90 с.'))})();sh.appendChild(seg('Качество видео',[['720','720×1280, быстрее'],['1080','1080×1920, максимум']],function(){return exportQ},function(v){exportQ=v}));sh.appendChild(row(btn('Собрать видео','g',exportVideo)));
     sh.appendChild(el('p',{'class':'hint'},'Видео записывается в реальном времени: оставайтесь на странице, пока идёт сборка. Формат MP4, если браузер умеет, иначе WebM.'))}}
 };
 var BAR_PHOTO=[['clip','Кадр'],['text','Текст'],['ov','Наложение фото'],['nums','Цифры'],['lay','Макет'],['frame','Рамка'],['mark','Метка и QR'],['draw','Рисунок'],['icons','Иконки'],['tpl','Мои макеты'],['filt','Фильтр'],['exp','Скачать']];
@@ -2611,7 +2611,7 @@ async function mixAudio(tot,onP){var sr=48000,P0=P(),oc=new OfflineAudioContext(
   if(P0.music&&P0.music.url&&P0.mv>0){var bm=await dec(P0.music.url);if(bm){var n3=node(bm,P0.mv);n3.loop=true;n3.start(0);used=true}}
   if(!used)return null;onP&&onP();return await oc.startRendering()}
 async function exportHQ(){var p=P(),tot=S.T();if(!(window.VideoEncoder&&window.VideoFrame&&window.Mp4Muxer)){toast('Этот браузер не умеет точную сборку, включаю запись экрана.',5000);return'fallback'}
-  var dm=S.DIMS[p.fmt]||S.DIMS['916'],sc=exportQ==='720'?2/3:1,Wd=Math.round(dm[0]*sc/2)*2,Hd=Math.round(dm[1]*sc/2)*2,fps=30,N=Math.max(1,Math.ceil(tot*fps)),br=sc<1?8e6:16e6;
+  var dm=S.DIMS[p.fmt]||S.DIMS['916'],sc=exportQ==='720'?2/3:1,Wd=Math.round(dm[0]*sc/2)*2,Hd=Math.round(dm[1]*sc/2)*2,fps=30,N=Math.max(1,Math.ceil(tot*fps)),br=(+exportBR)*1e6*(sc<1?.55:1);
   var cfg=null,kind='avc',cands=[['avc1.640028','avc'],['avc1.640032','avc'],['avc1.4d0028','avc'],['avc1.42001f','avc'],['vp09.00.40.08','vp9']];
   for(var ci=0;ci<cands.length&&!cfg;ci++){var t={codec:cands[ci][0],width:Wd,height:Hd,bitrate:br,framerate:fps};if(cands[ci][1]==='avc')t.avc={format:'avc'};try{var r=await VideoEncoder.isConfigSupported(t);if(r&&r.supported){cfg=r.config||t;kind=cands[ci][1]}}catch(e){}}
   if(!cfg){toast('Не нашёл кодек видео, включаю запись экрана.',5000);return'fallback'}
@@ -2647,7 +2647,7 @@ async function exportHQ(){var p=P(),tot=S.T();if(!(window.VideoEncoder&&window.V
   }catch(e){if(wl)try{wl.release()}catch(x){}prog(false);toast('Точная сборка не удалась ('+(e&&e.message||e)+'). Пробую запись экрана.',6000);return'fallback'}finally{S.slotClips().concat(P().clips).forEach(function(c){if(c._fs){try{c._fs.close()}catch(e){}}delete c._fs;delete c.xf})}}
 async function exportVideo(){var p=P();if(!p.clips.length){toast('Сначала добавьте видео или фото.');return}if(exportMode==='hq'){var r=await exportHQ();if(r!=='fallback')return}if(!window.MediaRecorder){toast('Этот браузер не умеет записывать видео. Откройте страницу в Chrome или Safari.',7000);return}
   S.stop();await loadFonts();var ok=S.ensureAudio(),dm=S.DIMS[p.fmt]||S.DIMS['916'],sc=exportQ==='720'?2/3:1,Wd=Math.round(dm[0]*sc),Hd=Math.round(dm[1]*sc),xc=document.createElement('canvas');xc.width=Wd;xc.height=Hd;var ctx=xc.getContext('2d');
-  var vs=xc.captureStream(30),tracks=vs.getVideoTracks();if(ok&&S.getAD()){tracks=tracks.concat(S.getAD().stream.getAudioTracks())}var mime=pickMime(),opts={videoBitsPerSecond:sc<1?5e6:9e6};if(mime)opts.mimeType=mime;
+  var vs=xc.captureStream(30),tracks=vs.getVideoTracks();if(ok&&S.getAD()){tracks=tracks.concat(S.getAD().stream.getAudioTracks())}var mime=pickMime(),opts={videoBitsPerSecond:(+exportBR)*1e6*(sc<1?.55:1)};if(mime)opts.mimeType=mime;
   try{rec=new MediaRecorder(new MediaStream(tracks),opts)}catch(e){toast('Не удалось начать запись: '+e.message,7000);return}
   chunks=[];cancelled=false;rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
   rec.onstop=function(){S.setExp(null);S.stop();var b=new Blob(chunks,{type:rec.mimeType||mime||'video/webm'});if(cancelled||!b.size){prog(false);return}var ext=/mp4/.test(b.type)?'mp4':'webm',name='kalashnikovestate-rils.'+ext;
