@@ -3,7 +3,7 @@
 const KEY = 'gym_v1';
 const TABS = [['train', '🏋️', 'Тренировка'], ['prog', '📈', 'Прогресс'], ['cal', '📅', 'Календарь'], ['food', '🍽️', 'Питание'], ['more', '⚙️', 'Ещё']];
 let calMonth = '', foodMeal = 1, tab = 'train', openSess = {}, foodDay = '', foodSel = null, measSel = 'weight', deferredInstall = null;
-let progSub = 'body', strSel = '', strMetric = 'w', foodSub = 'day', foodRange = 7, progSel = [], progPhotos = [];
+let progSub = 'week', strSel = '', strMetric = 'w', foodSub = 'day', foodRange = 7, progSel = [], progPhotos = [];
 try { tab = sessionStorage.getItem('tab') || 'train'; } catch (x) {}
 
 /* ---------- утилиты ---------- */

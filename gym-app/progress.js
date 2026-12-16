@@ -4,7 +4,7 @@
 function seg(items, cur, fn) { return '<div class="seg">' + items.map(([k, n]) => '<button class="' + (k === cur ? 'on' : '') + '" onclick="' + fn + '(\'' + k + '\')">' + n + '</button>').join('') + '</div>'; }
 function setProgSub(k) { progSub = k; render(); if (k === 'photo') loadProgPhotos().then(render); }
 function setFoodSub(k) { foodSub = k; render(); }
-function vProg() { return seg([['body', 'Тело'], ['str', 'Силовые'], ['photo', 'Фото']], progSub, 'setProgSub') + (progSub === 'str' ? vStrength() : progSub === 'photo' ? vPhotos() : vProgBody()); }
+function vProg() { return seg([['week', 'Неделя'], ['body', 'Тело'], ['str', 'Силовые'], ['photo', 'Фото']], progSub, 'setProgSub') + (progSub === 'week' ? vWeek() : progSub === 'str' ? vStrength() : progSub === 'photo' ? vPhotos() : vProgBody()); }
 function vFood() { return seg([['day', 'День'], ['stats', 'Динамика']], foodSub, 'setFoodSub') + (foodSub === 'stats' ? vFoodStats() : vFoodDay()); }
 
 /* ---------- силовые: недели и график по упражнению ---------- */
