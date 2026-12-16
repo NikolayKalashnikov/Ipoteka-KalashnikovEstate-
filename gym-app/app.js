@@ -31,7 +31,7 @@ function defaults() {
     profile: { height: 180, birth: '1983-12-15', goalFat: 15 },
     norms: { kcal: 2300, p: 160, f: 65, c: 270 },
     settings: { rest: 90 },
-    links: {}, notes: {}, eq: {}, sched: { days: [1, 3, 5] }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
+    links: {}, notes: {}, eq: {}, sched: { mode: 'every', every: 2, days: [1, 3, 5] }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
     custom: { exs: [] }, absLib: [],
     sessions: [], activeId: null, body: [], food: [],
   };
@@ -44,6 +44,7 @@ function load() {
   const EQ_DEF = { hack: 'mach', ldbp: 'db', fly: 'db', face: 'cable', calf: 'mach', sldl: 'bb', slc: 'mach', pullup: 'bw', row: 'bb', prayer: 'cable', dblr: 'db', incurl: 'db', skull: 'bb', dips: 'bw', janicki: 'db', defpu: 'bw', llc: 'mach', superman: 'cable', ghr: 'bw' };
   if (d.dbx && !d.eq) { d.eq = {}; Object.keys(d.dbx).forEach((k) => { if (d.dbx[k]) d.eq[k] = 'db'; }); }
   for (const k of Object.keys(def)) if (d[k] == null) d[k] = def[k];
+  if (!d.sched.mode) { d.sched.mode = 'every'; d.sched.every = 2; }
   Object.keys(EQ_DEF).forEach((k) => { if (d.eq[k] == null && !(d.dbx && k in d.dbx)) d.eq[k] = EQ_DEF[k]; });
   d.profile = Object.assign({}, def.profile, d.profile);
   d.norms = Object.assign({}, def.norms, d.norms);
@@ -912,17 +913,18 @@ const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const wdOf = (iso) => new Date(iso + 'T12:00:00').getDay();
 /** Карта дней: done (зелёный, выполнено), plan (синий, по расписанию; miss = дата прошла, а тренировки не было) */
 function planMap(toIso) {
-  const fin = finished().slice().reverse();
-  const out = {}; if (!fin.length && !S.sched.days.length) return out;
+  const fin = finished().slice().reverse(), sc = S.sched, ev = sc.mode === 'every';
+  const out = {}; if (!ev && !sc.days.length) return out;
   const anchor = fin.length ? fin[0].date : today();
   const by = {}; fin.forEach((x) => { (by[x.date] = by[x.date] || []).push(x); });
-  let last = null, d = anchor, n = 0; const t0 = today();
+  let last = null, d = anchor, n = 0, slot = ev ? anchor : null; const t0 = today(), step = Math.max(1, sc.every || 2);
   while (d <= toIso && n++ < 900) {
-    if (by[d]) { out[d] = { kind: 'done', type: by[d][by[d].length - 1].type, sess: by[d] }; last = out[d].type; }
-    else if (S.sched.days.includes(wdOf(d))) {
+    if (by[d]) { out[d] = { kind: 'done', type: by[d][by[d].length - 1].type, sess: by[d] }; last = out[d].type; if (ev) slot = addDays(d, step); }
+    else if (ev ? d === slot : sc.days.includes(wdOf(d))) {
       const type = last === 'A' ? 'B' : 'A';
+      if (ev && d < t0) { slot = t0; d = addDays(d, 1); continue; } /* «через N дней»: невыполненная тренировка переезжает на сегодня, график сдвигается */
       out[d] = { kind: 'plan', type, miss: d < t0 };
-      if (d >= t0) last = type;
+      if (d >= t0) { last = type; if (ev) slot = addDays(d, step); } else if (ev) slot = t0;
     }
     d = addDays(d, 1);
   }
@@ -934,6 +936,8 @@ function nextPlanned() {
   return d ? { d, type: m[d].type } : null;
 }
 function calShift(n) { const [y, m] = (calMonth || today().slice(0, 7)).split('-').map(Number); const dt = new Date(y, m - 1 + n, 1); calMonth = dt.getFullYear() + '-' + pad(dt.getMonth() + 1); render(); }
+function calMode(m) { S.sched.mode = m; save(); render(); }
+function calEvery(n) { S.sched.every = n; save(); render(); }
 function calToggleDay(n) { const a = S.sched.days; const i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); save(); render(); }
 function vCal() {
   const cm = calMonth || today().slice(0, 7); const [y, mo] = cm.split('-').map(Number);
@@ -957,8 +961,10 @@ function vCal() {
   h += '<div class="card"><h2>' + MONF[mo - 1] + '</h2><div class="grid3"><div class="stat"><div class="v">' + done + '</div><div class="l">выполнено</div></div><div class="stat"><div class="v">' + (plan - miss) + '</div><div class="l">ещё по плану</div></div><div class="stat"><div class="v">' + fmt(ton / 1000, 1) + '</div><div class="l">тонн поднято</div></div></div>' +
     (miss ? '<div class="small-t" style="margin-top:8px;color:var(--amber)">Пропущено по расписанию: ' + miss + '</div>' : '') + '</div>';
   if (nx) h += '<div class="card"><h2>Следующая тренировка</h2><div class="row"><div class="sp"><b>Тренировка ' + nx.type + '</b><br><span class="mute small-t">' + (nx.d === t0 ? 'сегодня' : DOW[wdOf(nx.d)] + ', ' + fdate(nx.d)) + ' · ' + e(PROGRAM[nx.type].focus) + '</span></div>' + (nx.d === t0 ? '<button onclick="startSession(\'' + nx.type + '\');go(\'train\')">Начать</button>' : '') + '</div></div>';
-  h += '<div class="card"><h2>Дни тренировок</h2><div class="small-t mute">Отметь дни, в которые ходишь. A и B чередуются сами.</div><div class="chips">' +
-    [1, 2, 3, 4, 5, 6, 0].map((n) => '<button class="' + (S.sched.days.includes(n) ? 'on' : '') + '" onclick="calToggleDay(' + n + ')">' + DOW[n] + '</button>').join('') + '</div></div>';
+  const ev = S.sched.mode === 'every';
+  h += '<div class="card"><h2>Как ты ходишь</h2><div class="chips" style="margin-top:0"><button class="' + (ev ? 'on' : '') + '" onclick="calMode(\'every\')">Через N дней</button><button class="' + (!ev ? 'on' : '') + '" onclick="calMode(\'week\')">По дням недели</button></div>' +
+    (ev ? '<div class="small-t mute" style="margin-top:8px">Следующая тренировка через столько дней после последней. Если не сходил в плановый день, тренировка переезжает на следующий день, и весь график сдвигается.</div><div class="chips">' + [1, 2, 3, 4].map((n) => '<button class="' + (S.sched.every === n ? 'on' : '') + '" onclick="calEvery(' + n + ')">' + (n === 1 ? 'каждый день' : n === 2 ? 'через день' : 'каждые ' + n + ' дн.') + '</button>').join('') + '</div>'
+      : '<div class="small-t mute" style="margin-top:8px">Отметь дни, в которые ходишь. A и B чередуются сами.</div><div class="chips">' + [1, 2, 3, 4, 5, 6, 0].map((n) => '<button class="' + (S.sched.days.includes(n) ? 'on' : '') + '" onclick="calToggleDay(' + n + ')">' + DOW[n] + '</button>').join('') + '</div>') + '</div>';
   return h;
 }
 function prevBest(key, sess) {
