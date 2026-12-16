@@ -1,6 +1,6 @@
 /* Service worker: оболочка кэшируется сразу, модуль распознавания (vendor/) кэшируется при первом использовании. */
-const VERSION = 'gym-v11';
-const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'inbody.js', 'app.js', 'manifest.json',
+const VERSION = 'gym-v12';
+const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'inbody.js', 'core.js', 'train.js', 'body.js', 'food.js', 'calendar.js', 'progress.js', 'more.js', 'ui.js', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (ev) => {
