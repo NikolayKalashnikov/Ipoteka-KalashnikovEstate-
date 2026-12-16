@@ -126,3 +126,15 @@ a{color:#e3b8c0}
 .edu{margin:10px 0 0;padding-left:18px;font-size:14px;color:#d8cdd0;line-height:1.5}
 .edu li{margin:6px 0}
 details.card summary{padding:2px 0}
+/* календарь */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cw{text-align:center;color:var(--mute);font-size:12px;padding:2px 0}
+.cd{aspect-ratio:1;min-height:0;padding:0;border-radius:12px;background:var(--card2);color:var(--text);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid transparent}
+.cd small{font-size:10px;font-weight:700;opacity:.85}
+.cd.out{background:none;pointer-events:none}
+.cd.done{background:linear-gradient(135deg,#2f8f62,#1f6a47);color:#fff}
+.cd.plan{background:linear-gradient(135deg,#2c5fa8,#1d3f73);color:#fff}
+.cd.plan.miss{background:#1d3250;border:1px dashed #5b86c4;color:#cfe0ff}
+.cd.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px}
+.dot.g{background:#2f8f62}.dot.b{background:#2c5fa8}

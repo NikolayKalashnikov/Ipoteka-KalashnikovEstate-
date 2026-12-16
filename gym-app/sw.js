@@ -1,5 +1,5 @@
 /* Service worker: оболочка кэшируется сразу, модуль распознавания (vendor/) кэшируется при первом использовании. */
-const VERSION = 'gym-v7';
+const VERSION = 'gym-v9';
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'inbody.js', 'app.js', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
@@ -14,7 +14,7 @@ self.addEventListener('fetch', (ev) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  const isVendor = /tesseract|worker\.min|traineddata/.test(url.pathname);
+  const isVendor = /tesseract|worker\.min|traineddata|zxing/.test(url.pathname);
   if (isVendor) {
     // большие файлы: сначала кэш
     ev.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {

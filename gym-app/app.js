@@ -1,8 +1,8 @@
 'use strict';
 /* ====================== Мой прогресс · DDX ====================== */
 const KEY = 'gym_v1';
-const TABS = [['train', '🏋️', 'Тренировка'], ['prog', '📈', 'Прогресс'], ['food', '🍽️', 'Питание'], ['more', '⚙️', 'Ещё']];
-let tab = 'train', openSess = {}, foodDay = '', foodSel = null, measSel = 'weight', deferredInstall = null;
+const TABS = [['train', '🏋️', 'Тренировка'], ['prog', '📈', 'Прогресс'], ['cal', '📅', 'Календарь'], ['food', '🍽️', 'Питание'], ['more', '⚙️', 'Ещё']];
+let calMonth = '', foodMeal = 1, tab = 'train', openSess = {}, foodDay = '', foodSel = null, measSel = 'weight', deferredInstall = null;
 let progSub = 'body', strSel = '', strMetric = 'w', foodSub = 'day', foodRange = 7, progSel = [], progPhotos = [];
 try { tab = sessionStorage.getItem('tab') || 'train'; } catch (x) {}
 
@@ -31,7 +31,7 @@ function defaults() {
     profile: { height: 180, birth: '1983-12-15', goalFat: 15 },
     norms: { kcal: 2300, p: 160, f: 65, c: 270 },
     settings: { rest: 90 },
-    links: {}, notes: {}, eq: { ldbp: 'db', fly: 'db', dblr: 'db', incurl: 'db', janicki: 'db' }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
+    links: {}, notes: {}, eq: {}, sched: { days: [1, 3, 5] }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
     custom: { exs: [] }, absLib: [],
     sessions: [], activeId: null, body: [], food: [],
   };
@@ -41,8 +41,10 @@ function load() {
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
   const def = defaults();
   if (!d) d = def;
+  const EQ_DEF = { hack: 'mach', ldbp: 'db', fly: 'db', face: 'cable', calf: 'mach', sldl: 'bb', slc: 'mach', pullup: 'bw', row: 'bb', prayer: 'cable', dblr: 'db', incurl: 'db', skull: 'bb', dips: 'bw', janicki: 'db', defpu: 'bw', llc: 'mach', superman: 'cable', ghr: 'bw' };
   if (d.dbx && !d.eq) { d.eq = {}; Object.keys(d.dbx).forEach((k) => { if (d.dbx[k]) d.eq[k] = 'db'; }); }
   for (const k of Object.keys(def)) if (d[k] == null) d[k] = def[k];
+  Object.keys(EQ_DEF).forEach((k) => { if (d.eq[k] == null && !(d.dbx && k in d.dbx)) d.eq[k] = EQ_DEF[k]; });
   d.profile = Object.assign({}, def.profile, d.profile);
   d.norms = Object.assign({}, def.norms, d.norms);
   d.settings = Object.assign({}, def.settings, d.settings);
@@ -107,17 +109,18 @@ function validSets(info, blk) {
 const e1rm = (x) => x.w * (1 + x.r / 30);
 const betterSet = (a, b) => !a || b.w > a.w || (b.w === a.w && b.r > a.r) ? b : a;
 /** Гантели: в дневнике пишем вес одной гантели, тоннаж считается ×2 для упражнений с отметкой S.dbx */
-const EQ = [['db', 'Гантели', 'вес одной гантели, тоннаж ×2'], ['bb', 'Штанга', 'вес на штанге'], ['mach', 'Тренажёр', 'вес по стеку'], ['cable', 'Блок / кроссовер', 'вес по стеку'], ['bw', 'Свой вес', 'доп. вес, если есть']];
+const EQ = [['db', 'Гантели', 'вес одной гантели, тоннаж ×2'], ['kb2', 'Две гири', 'вес одной гири, тоннаж ×2'], ['kb', 'Гиря (одна)', 'вес гири'], ['bb', 'Штанга', 'вес на штанге, с грифом'], ['smith', 'Смит', 'вес на штанге в Смите'], ['mach', 'Тренажёр', 'вес по стеку / блины'], ['cable', 'Блок / кроссовер', 'вес по стеку'], ['bw', 'Свой вес', 'доп. вес, если есть'], ['oth', 'Другое', 'резинка, диск и т.п.']];
 const eqName = (ex) => { const q = EQ.find((x) => x[0] === (S.eq || {})[ex]); return q ? q[1] : null; };
-const dbm = (ex) => (ex && S.eq && S.eq[ex] === 'db') ? 2 : 1;
-function tonnage(info, blk) { return dbm(blk.ex) * validSets(info, blk).reduce((a, x) => a + (x.w > 0 ? x.w * x.r : 0), 0); }
+const dbm = (ex) => (ex && S.eq && (S.eq[ex] === 'db' || S.eq[ex] === 'kb2')) ? 2 : 1;
+const eqKey = (grp, blk) => grp === 'a' ? 'abs:' + blk.name.toLowerCase() : blk.ex;
+function tonnage(info, blk) { return dbm(blk.ex || (blk.name ? 'abs:' + blk.name.toLowerCase() : '')) * validSets(info, blk).reduce((a, x) => a + (x.w > 0 ? x.w * x.r : 0), 0); }
 function openEq(grp, i) {
-  const b = blkOf(active(), grp, i), cur = (S.eq || {})[b.ex];
+  const b = blkOf(active(), grp, i), k = eqKey(grp, b), cur = (S.eq || {})[k];
   openModal('<h3>Каким снарядом делаешь?</h3><div class="small-t mute" style="margin-bottom:8px">«Гантели»: пиши вес одной гантели, тоннаж посчитается ×2. Остальное считается как записано.</div>' +
-    EQ.map((q) => '<button class="' + (cur === q[0] ? '' : 'ghost ') + 'block" style="margin:5px 0;text-align:left" onclick="setEq(\'' + b.ex + '\',\'' + q[0] + '\')">' + (cur === q[0] ? '✓ ' : '') + '<b>' + q[1] + '</b><br><small class="mute">' + q[2] + '</small></button>').join('') +
-    '<button class="line block" style="margin-top:8px" onclick="setEq(\'' + b.ex + '\',\'\')">Не указывать</button>');
+    EQ.map((q) => '<button class="' + (cur === q[0] ? '' : 'ghost ') + 'block" style="margin:5px 0;text-align:left" onclick="setEq(\'' + k.replace(/'/g, '') + '\',\'' + q[0] + '\')">' + (cur === q[0] ? '✓ ' : '') + '<b>' + q[1] + '</b><br><small class="mute">' + q[2] + '</small></button>').join('') +
+    '<button class="line block" style="margin-top:8px" onclick="setEq(\'' + k.replace(/'/g, '') + '\',\'\')">Не указывать</button>');
 }
-function setEq(ex, v) { if (!S.eq) S.eq = {}; if (v) S.eq[ex] = v; else delete S.eq[ex]; save(); closeModal(); render(); toast(v === 'db' ? 'Гантели: тоннаж ×2' : (v ? 'Снаряд: ' + eqName(ex) : 'Снаряд не указан')); }
+function setEq(ex, v) { if (!S.eq) S.eq = {}; S.eq[ex] = v || 'none'; save(); closeModal(); render(); toast(dbm(ex) === 2 ? eqName(ex) + ': тоннаж ×2' : (v ? 'Снаряд: ' + eqName(ex) : 'Снаряд не указан')); }
 
 /** История упражнения из завершённых тренировок (новые сверху), без текущей */
 function history(key) {
@@ -399,7 +402,7 @@ function exCard(s, grp, i) {
     (blk.sets.length > 1 ? '<button class="ghost small" onclick="delSet(\'' + grp + '\',' + i + ')">− подход</button>' : '') +
     (li ? '<button class="ghost small" onclick="fillLast(\'' + grp + '\',' + i + ')">Как в прошлый раз</button>' : '') +
     (li && targetFor(info, li.best || li.old) ? '<button class="ghost small" onclick="fillTarget(\'' + grp + '\',' + i + ')">Вес по цели</button>' : '') +
-    (grp === 'x' ? '<button class="ghost small" onclick="openEq(\'' + grp + '\',' + i + ')">🛠 ' + (eqName(blk.ex) ? eqName(blk.ex) + (S.eq[blk.ex] === 'db' ? ' ×2' : '') : 'снаряд') + '</button>' : '') +
+    '<button class="ghost small" style="' + (eqName(key) ? '' : 'border-color:var(--gold)') + '" onclick="openEq(\'' + grp + '\',' + i + ')">🛠 ' + (eqName(key) ? eqName(key) + (dbm(key) === 2 ? ' ×2' : '') : 'снаряд?') + '</button>' +
     '<button class="ghost small" onclick="editNote(\'' + grp + '\',' + i + ')">' + (S.notes[key] ? '✎ заметка' : '📝 заметка') + '</button><button class="ghost small" onclick="openProgIdx(\'' + grp + '\',' + i + ')">📈 график</button>' +
     '<span class="ton" id="ton_' + grp + i + '"></span></div></div>';
 }
@@ -424,10 +427,10 @@ function sessStats(s) {
   return { ton, sets };
 }
 function vTrainHome() {
-  const nx = nextType(), ot = nx === 'A' ? 'B' : 'A';
+  const nx = nextType(), ot = nx === 'A' ? 'B' : 'A', nxp = nextPlanned();
   const fin = finished();
   const wk = fin.filter((s) => s.date >= addDays(today(), -6)).length;
-  let h = '<div class="note" style="margin-top:6px">По очереди сегодня: <b>тренировка ' + nx + '</b>. За 7 дней: ' + wk + ' ' + (wk === 1 ? 'тренировка' : wk >= 2 && wk <= 4 ? 'тренировки' : 'тренировок') + '.</div>';
+  let h = '<div class="note" style="margin-top:6px">По очереди: <b>тренировка ' + nx + '</b>' + (nxp && nxp.d !== today() ? ', по расписанию ' + DOW[wdOf(nxp.d)] + ' ' + fdate(nxp.d) : '') + '. За 7 дней: ' + wk + ' ' + (wk === 1 ? 'тренировка' : wk >= 2 && wk <= 4 ? 'тренировки' : 'тренировок') + '.</div>';
   [nx, ot].forEach((t, k) => {
     h += '<button class="pick ' + (k === 0 ? 'next' : 'other') + '" onclick="startSession(\'' + t + '\')"><b>' + PROGRAM[t].title + (k === 0 ? ' · начать' : '') + '</b><span>' + e(PROGRAM[t].focus) + ' · ' + S.slots[t].length + ' упражнений</span></button>';
   });
@@ -755,10 +758,44 @@ async function saveReview() {
 
 /* ---------- питание ---------- */
 const foodDate = () => foodDay || today();
+const FZERO = () => ({ kcal: 0, p: 0, f: 0, c: 0 });
+const fsum = (arr) => arr.reduce((a, f) => ({ kcal: a.kcal + f.kcal, p: a.p + f.p, f: a.f + f.f, c: a.c + f.c }), FZERO());
+const fline = (t) => fint(t.kcal) + ' ккал · Б ' + fmt(t.p, 0) + ' · Ж ' + fmt(t.f, 0) + ' · У ' + fmt(t.c, 0);
+const fleft = (t) => 'ккал ' + fint(t.kcal) + ' · Б ' + fmt(t.p, 0) + ' · Ж ' + fmt(t.f, 0) + ' · У ' + fmt(t.c, 0);
+const fsub = (a, b) => ({ kcal: a.kcal - b.kcal, p: a.p - b.p, f: a.f - b.f, c: a.c - b.c });
+const mealTitle = (n) => n === 5 ? 'Приём 5 · завершающий' : n === 6 ? 'Приём 6 · запас' : n === 0 ? 'Без номера приёма' : 'Приём ' + n;
+function setMeal(n) { foodMeal = n; render(); }
+/** Чем закрыть остаток: продукты из базы, которые добирают недостающий белок / углеводы / жиры и вписываются в остаток калорий */
+function fillIdeas(R) {
+  const out = [], need = { p: R.p, c: R.c, f: R.f }, th = { p: 10, c: 25, f: 8 }, fac = { p: 4, c: 4, f: 9 }, minShare = { p: 0.45, c: 0.65, f: 0.8 };
+  ['p', 'c', 'f'].forEach((m) => {
+    if (need[m] < th[m]) return;
+    const list = [];
+    (S.foods || []).forEach((x) => {
+      const kU = fdK(x) / (x.u === 'шт' ? 1 : 100), mU = x[m] / (x.u === 'шт' ? 1 : 100);
+      if (!(kU > 0) || !(mU > 0) || (mU * fac[m]) / kU < minShare[m]) return;
+      let amt = need[m] / mU; const cap = Math.max(0, (R.kcal + 50) / kU); amt = Math.min(amt, cap, (x.q || 100) * 1.5);
+      amt = x.u === 'шт' ? Math.round(amt) : Math.round(amt / 5) * 5;
+      if (amt < (x.u === 'шт' ? 1 : 10)) return;
+      const r = fdCalc(x, amt); if (r[m] < 5) return;
+      const over = Math.max(0, r.f - R.f - 3) * 9 + Math.max(0, r.c - R.c - 5) * 4;
+      list.push({ m, x, amt, r, score: (mU * fac[m]) / kU - 0.5 * over / Math.max(1, r.kcal) + 0.3 * Math.min(1, r[m] / need[m]) });
+    });
+    list.sort((a, b) => b.score - a.score);
+    out.push({ m, need: need[m], items: list.slice(0, m === 'p' ? 3 : 2) });
+  });
+  return out;
+}
+const MNAME = { p: 'белка', c: 'углеводов', f: 'жиров' };
+function addIdea(fid, amt) { const x = S.foods.find((y) => y.id === fid); if (!x) return; pushFoodEntry(x, amt); save(); render(); toast('Добавлено: ' + x.n); }
+function pushFoodEntry(x, a) {
+  const r = fdCalc(x, a);
+  S.food.push({ id: uid(), d: foodDate(), m: foodMeal, fid: x.id, amt: a, n: x.n.replace(/, (сырое|сухая|сухой|варёная|варёный)$/, ' ($1)') + ', ' + fmt(a, 1).replace(/,0$/, '') + ' ' + fdUnit(x), kcal: Math.round(r.kcal), p: rnd(r.p, 1), f: rnd(r.f, 1), c: rnd(r.c, 1) });
+}
 function vFoodDay() {
   const N = S.norms, d = foodDate(), items = S.food.filter((f) => f.d === d);
-  const T = items.reduce((a, f) => ({ kcal: a.kcal + f.kcal, p: a.p + f.p, f: a.f + f.f, c: a.c + f.c }), { kcal: 0, p: 0, f: 0, c: 0 });
-  const bar = (name, v, n, u, hi) => {
+  const T = fsum(items), Nn = { kcal: N.kcal, p: N.p, f: N.f, c: N.c }, R = fsub(Nn, T);
+  const bar = (name, v, n, u) => {
     const pct = Math.min(100, v / n * 100), cls = v > n * 1.05 ? 'over' : (v >= n * 0.95 ? 'ok' : '');
     const left = n - v;
     return '<div class="row"><b>' + name + '</b><span class="sp"></span><span><b>' + fint(v) + '</b> / ' + fint(n) + ' ' + u + '</span></div><div class="bar"><i class="' + cls + '" style="width:' + pct + '%"></i></div>' +
@@ -766,14 +803,42 @@ function vFoodDay() {
   };
   let h = '<div class="row" style="margin:6px 0"><button class="icon" onclick="foodShift(-1)">‹</button><div class="sp" style="text-align:center"><b>' + (d === today() ? 'Сегодня' : fdate(d)) + '</b> <span class="mute small-t">' + fdateY(d) + '</span></div><button class="icon" onclick="foodShift(1)">›</button></div>';
   h += '<div class="card"><h2>Итог дня</h2>' + bar('Калории', T.kcal, N.kcal, 'ккал') + bar('Белки', T.p, N.p, 'г') + bar('Жиры', T.f, N.f, 'г') + bar('Углеводы', T.c, N.c, 'г') + '</div>';
+  /* приёмы 1–6 */
+  const by = (m) => items.filter((f) => (f.m || 0) === m), m = foodMeal;
+  const before = fsum(items.filter((f) => (f.m || 0) < m)), mt = fsum(by(m)), rb = fsub(Nn, before);
+  const tgt = m <= 5 ? { kcal: rb.kcal / (6 - m), p: rb.p / (6 - m), f: rb.f / (6 - m), c: rb.c / (6 - m) } : rb;
+  const lf = fsub(tgt, mt), after = fsub(Nn, fsum(items.filter((f) => (f.m || 0) <= m)));
+  const pos = (t) => ({ kcal: Math.max(0, t.kcal), p: Math.max(0, t.p), f: Math.max(0, t.f), c: Math.max(0, t.c) });
+  h += '<div class="card"><h2>Приёмы пищи</h2><div class="chips" style="margin-top:0">' + [1, 2, 3, 4, 5, 6].map((n) => { const t = fsum(by(n)); return '<button class="' + (n === m ? 'on' : '') + '" onclick="setMeal(' + n + ')" style="min-width:48px"><b>' + n + '</b><br><span class="small-t">' + (by(n).length ? fint(t.kcal) : '–') + '</span></button>'; }).join('') + '</div>' +
+    '<div style="margin-top:10px"><b>' + mealTitle(m) + '</b> <span class="mute small-t">' + (m <= 5 ? '(' + (m === 5 ? 'добрать всё, что осталось за день' : 'остаток дня делится на приёмы ' + m + '–5') : 'на всякий случай, остаток после 1–5') + ')</span></div>' +
+    '<div class="small-t" style="margin-top:6px">Ориентир на приём: <b>' + fleft(pos(tgt)) + '</b></div>' +
+    '<div class="small-t">Набрано в приёме: ' + (by(m).length ? fline(mt) : 'пока ничего') + '</div>' +
+    '<div class="small-t" style="margin-top:4px;color:' + (lf.kcal >= -50 ? 'var(--gold)' : 'var(--amber)') + '">' + (lf.kcal >= -50 ? 'Ещё в этот приём: ' + fleft(pos(lf)) : 'Выше ориентира на ' + fint(-lf.kcal) + ' ккал, следующие приёмы пересчитаются') + '</div>' +
+    '<div class="small-t mute" style="margin-top:4px">Останется на день после приёма ' + m + ': ' + (after.kcal >= 0 ? fleft(pos(after)) : '<span style="color:var(--amber)">калории выше нормы на ' + fint(-after.kcal) + '</span>') + '</div></div>';
+  /* чем закрыть остаток */
+  if (R.kcal > 60 || R.p > 8) {
+    const ideas = fillIdeas(R).filter((g) => g.items.length);
+    h += '<div class="card"><h2>Чем закрыть остаток</h2><div class="small-t mute">Осталось за день: ' + fleft(pos(R)) + '. Нажми «＋», чтобы добавить в приём ' + m + '.</div>' +
+      (ideas.length ? ideas.map((g) => '<div style="margin-top:10px"><b class="small-t">Не хватает ' + MNAME[g.m] + ': ' + fint(g.need) + ' г</b>' + g.items.map((o) => '<div class="item" style="padding:7px 0"><div class="sp"><b>' + e(o.x.n) + '</b>, ' + fmt(o.amt, 0) + ' ' + fdUnit(o.x) + '<br><span class="small-t mute">+' + fmt(o.r[g.m], 0) + ' г ' + MNAME[g.m] + ' (из ' + fint(g.need) + ') · ' + fint(o.r.kcal) + ' ккал</span></div><button class="icon" onclick="addIdea(\'' + o.x.id + '\',' + o.amt + ')">＋</button></div>').join('') + '</div>').join('') : '<div class="small-t" style="margin-top:8px">По калориям почти всё выбрано, подбирать нечего. Если не добрал белок, замени часть углеводов или жиров на белковый продукт.</div>') + '</div>';
+  } else if (items.length) h += '<div class="note good">День закрыт: калории и белок в норме.</div>';
   const recent = []; const seen = new Set();
   S.food.slice().reverse().forEach((f) => { const k = f.n.toLowerCase(); if (!seen.has(k) && recent.length < 12) { seen.add(k); recent.push(f); } });
   h += foodBaseCard();
   h += '<div class="card"><h2>Добавить вручную</h2>' +
     (recent.length ? '<div class="small-t mute">Недавние, нажми чтобы добавить сразу:</div><div class="chips">' + recent.map((f) => '<button onclick="quickFood(\'' + f.id + '\')">' + e(f.n) + ' <span class="mute small-t">' + fint(f.kcal) + '</span></button>').join('') + '</div>' : '') +
     '<label>Продукт / приём пищи</label><input id="fn" placeholder="Например: творог 5% 200 г"><div class="grid3" style="margin-top:8px"><div><label>Белки, г</label><input id="fp" inputmode="decimal" oninput="calcK()"></div><div><label>Жиры, г</label><input id="ff" inputmode="decimal" oninput="calcK()"></div><div><label>Углеводы, г</label><input id="fc" inputmode="decimal" oninput="calcK()"></div></div>' +
-    '<label style="margin-top:8px">Калории, ккал <span class="mute">(если пусто, считаются по БЖУ: Б×4 + Ж×9 + У×4)</span></label><input id="fk" inputmode="numeric" placeholder="авто"><button class="block" style="margin-top:10px" onclick="addFood()">Добавить</button></div>';
-  h += '<div class="card"><h2>Записи за день</h2>' + (items.length ? items.map((f) => '<div class="item"><div class="sp"><b>' + e(f.n) + '</b><br><small class="mute">' + fint(f.kcal) + ' ккал · Б ' + fmt(f.p, 0) + ' · Ж ' + fmt(f.f, 0) + ' · У ' + fmt(f.c, 0) + '</small></div><button class="icon" onclick="delFood(\'' + f.id + '\')">🗑</button></div>').join('') : '<div class="empty">Пока ничего не добавлено</div>') + '</div>';
+    '<label style="margin-top:8px">Калории, ккал <span class="mute">(если пусто, считаются по БЖУ: Б×4 + Ж×9 + У×4)</span></label><input id="fk" inputmode="numeric" placeholder="авто"><button class="block" style="margin-top:10px" onclick="addFood()">Добавить в приём ' + m + '</button></div>';
+  /* записи по приёмам */
+  h += '<div class="card"><h2>Записи за день</h2>';
+  if (!items.length) h += '<div class="empty" style="padding:8px 0">Пока пусто.</div>';
+  [0, 1, 2, 3, 4, 5, 6].forEach((n) => {
+    const g = by(n); if (!g.length) return;
+    const gt = fsum(g), aft = fsub(Nn, fsum(items.filter((f) => (f.m || 0) <= n)));
+    h += '<div style="margin:8px 0 2px"><b>' + mealTitle(n) + '</b> <span class="mute small-t">· ' + fline(gt) + '</span></div>' +
+      g.map((f) => '<div class="item"><div class="sp"><b>' + e(f.n) + '</b><br><small class="mute">' + fline(f) + '</small></div><button class="icon" title="Удалить" onclick="delFood(\'' + f.id + '\')">🗑</button></div>').join('') +
+      (n ? '<div class="small-t mute" style="margin:2px 0 6px">после приёма осталось: ' + (aft.kcal >= 0 ? fleft(pos(aft)) : 'калории выше нормы на ' + fint(-aft.kcal)) + '</div>' : '');
+  });
+  h += '</div>';
   const kc = N.p * 4 + N.f * 9 + N.c * 4;
   h += '<div class="small-t mute" style="margin:6px 4px">Твоя норма: ' + N.kcal + ' ккал, Б ' + N.p + ' · Ж ' + N.f + ' · У ' + N.c + ' г (по БЖУ выходит ' + fint(kc) + ' ккал). Менять можно в разделе «Ещё».</div>';
   return h;
@@ -787,9 +852,9 @@ function addFood() {
   const n = $('#fn').value.trim() || 'Без названия', p = num($('#fp').value) || 0, f = num($('#ff').value) || 0, c = num($('#fc').value) || 0;
   let k = num($('#fk').value); if (k == null) k = Math.round(p * 4 + f * 9 + c * 4);
   if (!(k > 0) && !(p || f || c)) return alert('Введи калории или БЖУ');
-  S.food.push({ id: uid(), d: foodDate(), n, kcal: Math.round(k), p, f, c }); save(); render();
+  S.food.push({ id: uid(), d: foodDate(), m: foodMeal, n, kcal: Math.round(k), p, f, c }); save(); render();
 }
-function quickFood(id) { const x = S.food.find((f) => f.id === id); if (!x) return; S.food.push({ id: uid(), d: foodDate(), n: x.n, kcal: x.kcal, p: x.p, f: x.f, c: x.c }); save(); render(); toast('Добавлено: ' + x.n); }
+function quickFood(id) { const x = S.food.find((f) => f.id === id); if (!x) return; S.food.push({ id: uid(), d: foodDate(), m: foodMeal, fid: x.fid, amt: x.amt, n: x.n, kcal: x.kcal, p: x.p, f: x.f, c: x.c }); save(); render(); toast('Добавлено: ' + x.n); }
 function delFood(id) { S.food = S.food.filter((f) => f.id !== id); save(); render(); }
 
 /* ---------- база продуктов ---------- */
@@ -807,7 +872,7 @@ function foodBaseCard() {
       '<div id="fprev" class="small-t" style="margin:8px 0;color:var(--gold)"></div>' +
       '<div class="row"><button class="sp" onclick="addFromBase()">Добавить</button><button class="ghost" onclick="openFoodEdit(\'' + x.id + '\')">✎</button></div></div>';
   }
-  h += '<button class="line block" style="margin-top:10px" onclick="openFoodEdit()">＋ Новый продукт в базу</button></div>';
+  h += '<div class="row" style="margin-top:10px"><button class="line sp" onclick="openScan()">📷 Штрихкод</button><button class="line sp" onclick="openFoodEdit()">＋ Новый продукт</button></div></div>';
   return h;
 }
 function foodFilter() { const q = $('#fq').value.trim().toLowerCase(); document.querySelectorAll('#fchips button').forEach((b) => { b.style.display = !q || b.dataset.n.includes(q) ? '' : 'none'; }); }
@@ -820,27 +885,155 @@ function fdPrev() {
 function addFromBase() {
   const x = S.foods.find((y) => y.id === foodSel), a = num($('#fa').value);
   if (!x || !(a > 0)) return alert('Введи количество');
-  const r = fdCalc(x, a);
-  S.food.push({ id: uid(), d: foodDate(), n: x.n.replace(/, (сырое|сухая|сухой|варёная|варёный)$/, ' ($1)') + ', ' + fmt(a, 1).replace(/,0$/, '') + ' ' + fdUnit(x), kcal: Math.round(r.kcal), p: rnd(r.p, 1), f: rnd(r.f, 1), c: rnd(r.c, 1) });
-  save(); render(); toast('Добавлено: ' + x.n);
+  pushFoodEntry(x, a); save(); render(); toast('Добавлено в приём ' + foodMeal + ': ' + x.n);
 }
-function openFoodEdit(id) {
-  const x = S.foods.find((y) => y.id === id) || { n: '', u: 'g', p: '', f: '', c: '', q: 100 };
-  openModal('<h3>' + (id ? 'Продукт' : 'Новый продукт') + '</h3><label>Название</label><input id="fe_n" value="' + e(x.n) + '">' +
+function openFoodEdit(id, pre) {
+  const x = S.foods.find((y) => y.id === id) || Object.assign({ n: '', u: 'g', p: '', f: '', c: '', q: 100 }, pre || {});
+  const V = (v) => (v == null ? '' : v);
+  openModal('<h3>' + (id ? 'Продукт' : 'Новый продукт') + '</h3>' + (pre && pre.found ? '<div class="note good">Нашёл по штрихкоду в открытой базе. Сверь цифры с упаковкой (на 100 г).</div>' : pre && pre.bc ? '<div class="note">' + (pre.offline ? 'Нет связи с базой штрихкодов.' : 'Такого штрихкода нет в открытой базе.') + ' Введи цифры с упаковки на 100 г. В следующий раз сканер найдёт продукт сам.</div>' : '') + '<label>Название</label><input id="fe_n" value="' + e(x.n) + '">' +
     '<label>Цифры указаны</label><select id="fe_u"><option value="g"' + (x.u === 'g' ? ' selected' : '') + '>на 100 г</option><option value="шт"' + (x.u === 'шт' ? ' selected' : '') + '>на 1 штуку</option></select>' +
-    '<div class="grid3" style="margin-top:8px"><div><label>Белки, г</label><input id="fe_p" inputmode="decimal" value="' + x.p + '"></div><div><label>Жиры, г</label><input id="fe_f" inputmode="decimal" value="' + x.f + '"></div><div><label>Углеводы, г</label><input id="fe_c" inputmode="decimal" value="' + x.c + '"></div></div>' +
-    '<label>Порция по умолчанию (г или шт)</label><input id="fe_q" inputmode="decimal" value="' + x.q + '">' +
+    '<div class="grid3" style="margin-top:8px"><div><label>Белки, г</label><input id="fe_p" inputmode="decimal" value="' + V(x.p) + '"></div><div><label>Жиры, г</label><input id="fe_f" inputmode="decimal" value="' + V(x.f) + '"></div><div><label>Углеводы, г</label><input id="fe_c" inputmode="decimal" value="' + V(x.c) + '"></div></div>' +
+    '<label>Порция по умолчанию (г или шт)</label><input id="fe_q" inputmode="decimal" value="' + x.q + '"><label>Штрихкод (необязательно)</label><input id="fe_bc" inputmode="numeric" value="' + e(x.bc || '') + '">' +
     '<button class="block" style="margin-top:12px" onclick="saveFoodEdit(\'' + (id || '') + '\')">Сохранить</button>' +
     (id ? '<button class="danger block" style="margin-top:8px" onclick="delFoodBase(\'' + id + '\')">Удалить из базы</button>' : '') +
     '<button class="line block" style="margin-top:8px" onclick="closeModal()">Отмена</button>');
 }
 function saveFoodEdit(id) {
   const n = $('#fe_n').value.trim(); if (!n) return alert('Введи название');
-  const o = { n, u: $('#fe_u').value, p: num($('#fe_p').value) || 0, f: num($('#fe_f').value) || 0, c: num($('#fe_c').value) || 0, q: num($('#fe_q').value) || 100 };
+  const o = { n, u: $('#fe_u').value, p: num($('#fe_p').value) || 0, f: num($('#fe_f').value) || 0, c: num($('#fe_c').value) || 0, q: num($('#fe_q').value) || 100, bc: ($('#fe_bc').value || '').replace(/\D/g, '') || undefined };
   if (id) { const x = S.foods.find((y) => y.id === id); Object.assign(x, o); delete x.chk; } else { o.id = uid(); S.foods.push(o); foodSel = o.id; }
   save(); closeModal(); render(); fdPrev();
 }
 function delFoodBase(id) { if (!confirm('Удалить из базы? Записи в дневнике останутся.')) return; S.foods = S.foods.filter((y) => y.id !== id); if (foodSel === id) foodSel = null; save(); closeModal(); render(); }
+
+/* ---------- календарь тренировок ---------- */
+const MONF = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const DOW = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const wdOf = (iso) => new Date(iso + 'T12:00:00').getDay();
+/** Карта дней: done (зелёный, выполнено), plan (синий, по расписанию; miss = дата прошла, а тренировки не было) */
+function planMap(toIso) {
+  const fin = finished().slice().reverse();
+  const out = {}; if (!fin.length && !S.sched.days.length) return out;
+  const anchor = fin.length ? fin[0].date : today();
+  const by = {}; fin.forEach((x) => { (by[x.date] = by[x.date] || []).push(x); });
+  let last = null, d = anchor, n = 0; const t0 = today();
+  while (d <= toIso && n++ < 900) {
+    if (by[d]) { out[d] = { kind: 'done', type: by[d][by[d].length - 1].type, sess: by[d] }; last = out[d].type; }
+    else if (S.sched.days.includes(wdOf(d))) {
+      const type = last === 'A' ? 'B' : 'A';
+      out[d] = { kind: 'plan', type, miss: d < t0 };
+      if (d >= t0) last = type;
+    }
+    d = addDays(d, 1);
+  }
+  return out;
+}
+function nextPlanned() {
+  const m = planMap(addDays(today(), 21)), t0 = today();
+  const d = Object.keys(m).sort().find((x) => x >= t0 && m[x].kind === 'plan');
+  return d ? { d, type: m[d].type } : null;
+}
+function calShift(n) { const [y, m] = (calMonth || today().slice(0, 7)).split('-').map(Number); const dt = new Date(y, m - 1 + n, 1); calMonth = dt.getFullYear() + '-' + pad(dt.getMonth() + 1); render(); }
+function calToggleDay(n) { const a = S.sched.days; const i = a.indexOf(n); if (i >= 0) a.splice(i, 1); else a.push(n); save(); render(); }
+function vCal() {
+  const cm = calMonth || today().slice(0, 7); const [y, mo] = cm.split('-').map(Number);
+  const first = cm + '-01', dim = new Date(y, mo, 0).getDate(), end = cm + '-' + pad(dim);
+  const map = planMap(end), t0 = today();
+  const lead = (wdOf(first) + 6) % 7;
+  let done = 0, plan = 0, miss = 0, ton = 0;
+  let cells = '';
+  for (let i = 0; i < lead; i++) cells += '<div class="cd out"></div>';
+  for (let k = 1; k <= dim; k++) {
+    const iso = cm + '-' + pad(k), c = map[iso];
+    let cls = 'cd', lbl = '';
+    if (c) { cls += ' ' + (c.kind === 'done' ? 'done' : (c.miss ? 'plan miss' : 'plan')); lbl = '<small>' + c.type + '</small>'; if (c.kind === 'done') { done++; c.sess.forEach((x) => { ton += sessStats(x).ton; }); } else if (c.miss) { plan++; miss++; } else plan++; }
+    if (iso === t0) cls += ' today';
+    cells += '<button class="' + cls + '" onclick="openDay(\'' + iso + '\')">' + k + lbl + '</button>';
+  }
+  const nx = nextPlanned();
+  let h = '<div class="row" style="margin:6px 0"><button class="icon" onclick="calShift(-1)">‹</button><div class="sp" style="text-align:center"><b style="font-family:Georgia,serif;font-size:19px">' + MONF[mo - 1] + ' ' + y + '</b></div><button class="icon" onclick="calShift(1)">›</button></div>';
+  h += '<div class="card"><div class="cal">' + ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'].map((x) => '<div class="cw">' + x + '</div>').join('') + cells + '</div>' +
+    '<div class="small-t mute" style="margin-top:10px"><span class="dot g"></span> выполнено &nbsp; <span class="dot b"></span> по плану, ещё не сходил &nbsp; буква — тренировка A или B</div></div>';
+  h += '<div class="card"><h2>' + MONF[mo - 1] + '</h2><div class="grid3"><div class="stat"><div class="v">' + done + '</div><div class="l">выполнено</div></div><div class="stat"><div class="v">' + (plan - miss) + '</div><div class="l">ещё по плану</div></div><div class="stat"><div class="v">' + fmt(ton / 1000, 1) + '</div><div class="l">тонн поднято</div></div></div>' +
+    (miss ? '<div class="small-t" style="margin-top:8px;color:var(--amber)">Пропущено по расписанию: ' + miss + '</div>' : '') + '</div>';
+  if (nx) h += '<div class="card"><h2>Следующая тренировка</h2><div class="row"><div class="sp"><b>Тренировка ' + nx.type + '</b><br><span class="mute small-t">' + (nx.d === t0 ? 'сегодня' : DOW[wdOf(nx.d)] + ', ' + fdate(nx.d)) + ' · ' + e(PROGRAM[nx.type].focus) + '</span></div>' + (nx.d === t0 ? '<button onclick="startSession(\'' + nx.type + '\');go(\'train\')">Начать</button>' : '') + '</div></div>';
+  h += '<div class="card"><h2>Дни тренировок</h2><div class="small-t mute">Отметь дни, в которые ходишь. A и B чередуются сами.</div><div class="chips">' +
+    [1, 2, 3, 4, 5, 6, 0].map((n) => '<button class="' + (S.sched.days.includes(n) ? 'on' : '') + '" onclick="calToggleDay(' + n + ')">' + DOW[n] + '</button>').join('') + '</div></div>';
+  return h;
+}
+function prevBest(key, sess) {
+  const abs = key.startsWith('abs:');
+  for (const x of finished()) {
+    if (x.id === sess.id) continue;
+    if (!(x.date < sess.date || (x.date === sess.date && x.startedAt < sess.startedAt))) continue;
+    const list = abs ? x.abs.filter((a) => 'abs:' + a.name.toLowerCase() === key) : x.exs.filter((b) => b.ex === key);
+    for (const blk of list) { const v = validSets(abs ? { bw: true } : getEx(blk.ex), blk); if (v.length) return { best: bestOf([{ sets: v }]), date: x.date }; }
+  }
+  return null;
+}
+function cmpChip(info, now, prev) {
+  if (!prev) return '<span class="mute">новое</span>';
+  const m = (x) => x.w > 0 ? e1rm(x) : x.r, a = m(now), b = m(prev.best);
+  if (a > b * 1.01) return '<span style="color:var(--green)">▲ было ' + e(setStr(info, prev.best)) + '</span>';
+  if (a < b * 0.99) return '<span style="color:var(--amber)">▼ было ' + e(setStr(info, prev.best)) + '</span>';
+  return '<span class="mute">= как в прошлый раз</span>';
+}
+function jumpProg(key) { strSel = key; progSub = 'str'; closeModal(); go('prog'); }
+function jumpHist(id) { openSess[id] = true; closeModal(); go('train'); setTimeout(() => { const el = document.querySelector('.item'); if (el) el.scrollIntoView({ block: 'start' }); }, 50); }
+function openDay(iso) {
+  const c = planMap(iso)[iso], t0 = today();
+  let h = '<h3>' + DOW[wdOf(iso)] + ', ' + fdate(iso) + '</h3>';
+  if (c && c.kind === 'done') {
+    c.sess.forEach((s) => {
+      const st = sessStats(s), dur = s.finishedAt && s.startedAt ? Math.max(1, Math.round((s.finishedAt - s.startedAt) / 60000)) : null;
+      const pv = finished().find((x) => x.id !== s.id && x.type === s.type && (x.date < s.date || (x.date === s.date && x.startedAt < s.startedAt)));
+      const pst = pv ? sessStats(pv) : null, dl = pst && pst.ton > 0 ? (st.ton - pst.ton) / pst.ton * 100 : null;
+      h += '<div class="card" style="margin:8px 0"><b>Тренировка ' + s.type + '</b> <span class="mute small-t">· ' + st.sets + ' подх. · ' + fint(st.ton) + ' кг' + (dur && dur < 300 ? ' · ' + dur + ' мин' : '') + '</span>' +
+        (dl != null ? '<div class="small-t" style="margin-top:4px;color:' + (dl >= 0 ? 'var(--green)' : 'var(--amber)') + '">Тоннаж ' + (dl >= 0 ? '+' : '') + fmt(dl, 0) + '% к прошлой ' + s.type + ' (' + fdate(pv.date) + ')</div>' : '<div class="small-t mute" style="margin-top:4px">Прошлой такой тренировки нет, сравнивать пока не с чем.</div>');
+      s.exs.forEach((b) => { const i = getEx(b.ex), v = validSets(i, b); if (!v.length) return; const bs = bestOf([{ sets: v }]);
+        h += '<div class="item" style="padding:8px 0"><div class="sp"><b>' + e(i.ru) + '</b><br><span class="mute small-t">' + v.map((x) => e(setStr(i, x))).join(' · ') + '</span><br><span class="small-t">' + cmpChip(i, bs, prevBest(b.ex, s)) + '</span></div><button class="icon" title="График" onclick="jumpProg(\'' + b.ex + '\')">📈</button></div>'; });
+      s.abs.forEach((b) => { const v = validSets({ bw: true }, b); if (v.length) h += '<div class="item" style="padding:8px 0"><div class="sp"><b>Пресс: ' + e(b.name) + '</b><br><span class="mute small-t">' + v.map((x) => e(setStr({ unit: b.unit }, x))).join(' · ') + '</span></div></div>'; });
+      h += '<button class="ghost block" style="margin-top:8px" onclick="jumpHist(\'' + s.id + '\')">Открыть в истории</button></div>';
+    });
+  } else if (c && c.kind === 'plan') {
+    h += '<p>По расписанию: <b>тренировка ' + c.type + '</b>' + (c.miss ? '. <span style="color:var(--amber)">Не выполнена.</span>' : '.') + '</p><div class="small-t mute">' + e(PROGRAM[c.type].focus) + '</div>';
+    if (iso <= t0) h += '<button class="block" style="margin-top:12px" onclick="closeModal();startSession(\'' + c.type + '\');go(\'train\')">Начать ' + c.type + ' сейчас</button>';
+  } else h += '<p class="mute">В этот день тренировки не было и по расписанию её нет.</p>';
+  openModal(h + '<button class="line block" style="margin-top:10px" onclick="closeModal()">Закрыть</button>');
+}
+
+/* ---------- штрихкод ---------- */
+let zxReader = null;
+function stopScan() { try { if (zxReader) zxReader.reset(); } catch (x) {} zxReader = null; }
+function loadZX() { return window.ZXing ? Promise.resolve() : new Promise((res, rej) => { const el = document.createElement('script'); el.src = 'zxing.min.js'; el.onload = res; el.onerror = () => rej(new Error('lib')); document.head.appendChild(el); }); }
+async function openScan() {
+  openModal('<h3>Сканер штрихкода</h3><video id="scv" playsinline muted autoplay style="width:100%;border-radius:14px;background:#000;max-height:44vh"></video><div id="scs" class="small-t mute" style="margin:8px 0">Наведи камеру на штрихкод на упаковке…</div><label>Или введи номер штрихкода вручную</label><input id="scm" inputmode="numeric" placeholder="4600…"><button class="block" style="margin-top:8px" onclick="scanManual()">Найти</button><button class="line block" style="margin-top:8px" onclick="closeModal()">Закрыть</button>');
+  try {
+    await loadZX();
+    const Z = window.ZXing, hints = new Map(); hints.set(Z.DecodeHintType.POSSIBLE_FORMATS, [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A, Z.BarcodeFormat.UPC_E, Z.BarcodeFormat.CODE_128]);
+    zxReader = new Z.BrowserMultiFormatReader(hints, 250);
+    await zxReader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' } } }, 'scv', (r) => { if (r) { const c = r.getText(); closeModal(); handleBarcode(c); } });
+  } catch (x) { const el = $('#scs'); if (el) el.textContent = 'Камера недоступна (разреши доступ к камере для сайта в настройках Safari). Введи номер вручную.'; }
+}
+function scanManual() { const c = ($('#scm').value || '').replace(/\D/g, ''); if (c.length < 8) return alert('Введи номер штрихкода (8–13 цифр)'); closeModal(); handleBarcode(c); }
+async function handleBarcode(code) {
+  code = String(code).replace(/\D/g, '');
+  const loc = S.foods.find((f) => f.bc === code);
+  if (loc) { foodSel = loc.id; render(); fdPrev(); toast('Нашёл в твоей базе: ' + loc.n); return; }
+  toast('Ищу штрихкод ' + code + '…');
+  const pre = { bc: code };
+  try {
+    const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name,brands,nutriments,serving_quantity');
+    const j = await r.json();
+    if (j && j.status === 1 && j.product) {
+      const n = j.product.nutriments || {}, r1 = (v) => (v == null || v === '' ? undefined : rnd(+v, 1));
+      pre.n = [j.product.product_name, j.product.brands && j.product.brands.split(',')[0]].filter(Boolean).join(' · ');
+      pre.p = r1(n.proteins_100g); pre.f = r1(n.fat_100g); pre.c = r1(n.carbohydrates_100g);
+      pre.q = +j.product.serving_quantity > 0 ? +j.product.serving_quantity : 100; pre.found = true;
+    }
+  } catch (x) { pre.offline = true; }
+  openFoodEdit('', pre);
+}
 
 /* ---------- ещё ---------- */
 function vMore() {
@@ -1009,6 +1202,19 @@ function eduFood() {
   t += '<li>Цвет столбиков: бордовый — в норме, золотой — перебор калорий, тусклый — недобор. Дни без записей в среднем не учитываются.</li>';
   return '<details class="card"><summary style="font-size:15px;color:var(--text)">Как читать эти цифры</summary><ul class="edu">' + t + '</ul></details>';
 }
+function foodTopCard(ds, nDays) {
+  const set = new Set(ds), items = S.food.filter((f) => set.has(f.d)); if (!items.length) return '';
+  const agg = {}; let P = 0;
+  items.forEach((f) => { const nm = f.n.replace(/,\s*[\d.,]+\s*(г|шт)$/, ''), k = f.fid || nm.toLowerCase(); const o = agg[k] || (agg[k] = { n: nm, c: 0, k: 0, p: 0, amt: 0, u: '' }); o.c++; o.k += f.kcal; o.p += f.p; P += f.p; if (f.amt) { o.amt += f.amt; const b = (S.foods || []).find((y) => y.id === f.fid); o.u = b ? fdUnit(b) : ''; } });
+  const top = Object.values(agg).sort((a, b) => b.p - a.p).slice(0, 8);
+  const N = S.norms; const lowP = ds.filter((d) => dayTot(d).p < N.p * 0.9).length, lowK = ds.filter((d) => dayTot(d).kcal < N.kcal * 0.85).length;
+  let h = '<div class="card"><h2>Что ты ел</h2><div class="small-t mute">Главные источники белка за период (за ' + nDays + ' дн. с записями):</div>';
+  h += top.map((o) => '<div class="item" style="padding:7px 0"><div class="sp"><b>' + e(o.n) + '</b><br><span class="small-t mute">' + o.c + ' раз' + (o.amt ? ' · всего ' + fint(o.amt) + ' ' + o.u : '') + ' · ' + fint(o.k / nDays) + ' ккал в день</span></div><div style="text-align:right"><b>' + fint(o.p / nDays) + ' г</b><br><span class="small-t mute">' + fint(o.p / Math.max(1, P) * 100) + '% белка</span></div></div>').join('');
+  const mm = [1, 2, 3, 4, 5, 6].map((n) => { const v = ds.map((d) => fsum(S.food.filter((f) => f.d === d && f.m === n)).kcal).filter((x) => x > 0); return { n, v: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null, days: v.length }; });
+  if (mm.some((x) => x.v)) h += '<div style="margin-top:10px"><b class="small-t">В среднем по приёмам</b><div class="small-t mute">' + mm.filter((x) => x.v).map((x) => 'приём ' + x.n + ': ' + fint(x.v) + ' ккал (' + x.days + ' дн.)').join(' · ') + '</div></div>';
+  h += '<div class="small-t" style="margin-top:10px;color:var(--gold)">Белка ниже 90% нормы: ' + lowP + ' из ' + nDays + ' дн. · калорий ниже 85% нормы: ' + lowK + ' из ' + nDays + ' дн.</div></div>';
+  return h;
+}
 function vFoodStats() {
   const N = S.norms, n = foodRange;
   const days = Array.from({ length: n }, (_, k) => addDays(today(), -(n - 1 - k)));
@@ -1031,6 +1237,7 @@ function vFoodStats() {
   else if (ak < N.kcal * 0.85) notes.push('В среднем сильно ниже нормы (на ' + fint(N.kcal - ak) + ' ккал). Слишком глубокий дефицит бьёт по мышцам и силе, добавь еды.');
   h += notes.length ? notes.map((x) => '<div class="note">' + x + '</div>').join('') : '<div class="note good">Калории и белок в коридоре нормы. Так держать.</div>';
   h += '</div>';
+  h += foodTopCard(logged.map((x) => x.d), logged.length);
   h += '<div class="card"><h2>Калории по дням</h2>' + barChart(tot.map((x) => ({ d: x.d, v: x.t ? x.t.kcal : null })), N.kcal, 'kcal') + '</div>';
   h += '<div class="card"><h2>Белок по дням, г</h2>' + barChart(tot.map((x) => ({ d: x.d, v: x.t ? x.t.p : null })), N.p, 'p') + '</div>';
   return h + eduFood();
@@ -1038,12 +1245,12 @@ function vFoodStats() {
 
 /* ---------- модалка, тост, рендер ---------- */
 function openModal(html) { const m = $('#modal'); m.innerHTML = '<div class="box">' + html + '</div>'; m.style.display = 'block'; document.body.style.overflow = 'hidden'; }
-function closeModal() { const m = $('#modal'); m.style.display = 'none'; m.innerHTML = ''; document.body.style.overflow = ''; }
+function closeModal() { stopScan(); const m = $('#modal'); m.style.display = 'none'; m.innerHTML = ''; document.body.style.overflow = ''; }
 let toastT = null;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { el.style.display = 'none'; }, 3200); }
 function go(t) { tab = t; try { sessionStorage.setItem('tab', t); } catch (x) {} render(); window.scrollTo(0, 0); }
 function render() {
-  const v = { train: vTrain, prog: vProg, food: vFood, more: vMore }[tab];
+  const v = { train: vTrain, cal: vCal, prog: vProg, food: vFood, more: vMore }[tab];
   const y = window.scrollY;
   $('#app').innerHTML = v();
   window.scrollTo(0, y);
