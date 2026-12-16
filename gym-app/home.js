@@ -7,7 +7,7 @@ function greetWord() { const h = new Date().getHours(); return h >= 5 && h < 11 
 function ring(frac, color, val, unit, label, sub) {
   const r = 30, C = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac)), over = frac > 1.05;
   return '<div class="ringbox"><svg viewBox="0 0 76 76" width="84" height="84"><circle cx="38" cy="38" r="' + r + '" fill="none" stroke="#2c2024" stroke-width="7"/>' +
-    '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="' + (over ? 'var(--amber)' : color) + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 38 38)"/>' +
+    (f > 0 ? '<circle cx="38" cy="38" r="' + r + '" fill="none" stroke="' + (over ? 'var(--amber)' : color) + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + (C * f).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(-90 38 38)"/>' : '') +
     '<text x="38" y="39" text-anchor="middle" style="fill:#f5eeee;font-size:16px;font-weight:700;font-family:Georgia,serif">' + val + '</text><text x="38" y="52" text-anchor="middle" style="fill:#a09094;font-size:9px">' + unit + '</text></svg>' +
     '<div class="rl">' + label + '</div><div class="rs">' + sub + '</div></div>';
 }
@@ -48,7 +48,7 @@ function vHome() {
   const g = goalCalc();
   if (g) {
     h += '<div class="card goalc"><div class="row"><div class="sp"><div class="hl" style="color:var(--mute)">Цель</div><div style="font-family:Georgia,serif;font-size:22px">' + fmt(g.cur) + '% <span class="mute" style="font-size:14px">→ ' + g.goal + '% жира</span></div></div><div style="text-align:right"><div class="small-t mute">осталось сбросить</div><b style="font-size:18px">' + fmt(g.toLose) + ' кг</b></div></div>' +
-      '<div class="bar" style="margin-top:12px"><i class="ok" style="width:' + Math.round(g.prog * 100) + '%"></i></div><div class="small-t mute" style="margin-top:2px">' + Math.round(g.prog * 100) + '% пути · вес ' + fmt(g.curW) + ' кг, ориентир ' + fmt(g.targetW) + ' кг' + (g.isEst ? ' (жир по расчёту)' : '') + '</div></div>';
+      '<div class="bar" style="margin-top:12px"><i class="ok" style="width:' + Math.round(g.prog * 100) + '%"></i></div><div class="small-t mute" style="margin-top:2px">' + Math.round(g.prog * 100) + '% пути · вес ' + fmt(g.curW) + ' кг, ориентир ' + fmt(g.targetW) + ' кг' + (g.isEst ? ' (жир по расчёту)' : '') + '</div><div class="small-t" style="margin-top:6px;color:var(--gold)">' + forecastLine() + '</div></div>';
   }
   /* тренды */
   const ws = S.body.filter((b) => b.weight != null).sort((a, b) => a.d.localeCompare(b.d)).slice(-8).map((b) => b.weight), wr = weekRows(5).slice(0, 5).reverse().map((r) => r.ton);

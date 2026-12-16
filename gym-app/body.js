@@ -102,6 +102,7 @@ function vProgBody() {
         (g.isEst ? 'Процент жира между замерами InBody оценён по весу (если безжировая масса не менялась): сделай новый InBody для точных данных.' : '') + '</div></div>';
     }
     h += trendNote() + '</div>';
+    h += vForecast();
   }
   h += '<div class="card"><h2>Фото InBody</h2><p class="mute small-t" style="margin:0 0 10px">Сфотографируй лист целиком, ровно и при хорошем свете. Вес, жир, мышцы и остальное распознаются сами, ты проверишь и сохранишь.</p>' +
     '<input type="file" id="ibf" accept="image/*" style="display:none" onchange="onInbody(this.files[0]);this.value=\'\'"><button class="block" style="min-height:56px" onclick="$(\'#ibf\').click()">📷 Загрузить фото InBody</button></div>';
