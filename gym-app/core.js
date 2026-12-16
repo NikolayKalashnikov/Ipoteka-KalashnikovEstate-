@@ -31,7 +31,7 @@ function defaults() {
     profile: { name: 'Николай', height: 180, birth: '1983-12-15', goalFat: 15 },
     norms: { kcal: 2300, p: 160, f: 65, c: 270 },
     settings: { rest: 90 },
-    links: {}, notes: {}, eq: {}, sched: { mode: 'every', every: 2, days: [1, 3, 5] }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },
+    links: {}, notes: {}, eq: {}, sched: { mode: 'every', every: 2, days: [1, 3, 5] }, slots: Object.assign({ A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() }, Object.fromEntries(Object.keys(EXTRA).map((k) => [k, EXTRA[k].list.slice()]))), absPlan: [],
     custom: { exs: [] }, absLib: [],
     sessions: [], activeId: null, body: [], food: [],
   };
@@ -41,7 +41,7 @@ function load() {
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch (x) {}
   const def = defaults();
   if (!d) d = def;
-  const EQ_DEF = { hack: 'mach', ldbp: 'db', fly: 'db', face: 'cable', calf: 'mach', sldl: 'bb', slc: 'mach', pullup: 'bw', row: 'bb', prayer: 'cable', dblr: 'db', incurl: 'db', skull: 'bb', dips: 'bw', janicki: 'db', defpu: 'bw', llc: 'mach', superman: 'cable', ghr: 'bw' };
+  const EQ_DEF = { hack: 'mach', ldbp: 'db', fly: 'db', face: 'cable', calf: 'mach', sldl: 'bb', slc: 'mach', pullup: 'bw', row: 'bb', prayer: 'cable', dblr: 'db', incurl: 'db', skull: 'bb', dips: 'bw', janicki: 'db', defpu: 'bw', llc: 'mach', superman: 'cable', ghr: 'bw', sq: 'bb', lpress: 'mach', bss: 'db', lext: 'mach', hthrust: 'bb', bench: 'bb', cpress: 'mach', cross: 'cable', dbohp: 'db', ohp: 'bb', rdfly: 'db', latpd: 'cable', crow: 'cable', dbrow: 'db', pullov: 'cable', pushdn: 'cable', cgbp: 'bb', hcurl: 'db', bbcurl: 'bb' };
   if (d.dbx && !d.eq) { d.eq = {}; Object.keys(d.dbx).forEach((k) => { if (d.dbx[k]) d.eq[k] = 'db'; }); }
   for (const k of Object.keys(def)) if (d[k] == null) d[k] = def[k];
   if (!d.sched.mode) { d.sched.mode = 'every'; d.sched.every = 2; }

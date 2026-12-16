@@ -158,3 +158,14 @@ details.card summary{padding:2px 0}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
 .quick button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:68px;padding:10px 4px;font-size:12px;border-radius:16px;background-image:none;background:var(--card);border:1px solid var(--line);color:var(--text);font-weight:600}
 .quick button b{font-size:20px;color:var(--gold)}
+.cd.xonly{background:var(--card2);border:1px solid var(--gold);color:var(--gold)}
+.cd .xd{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.cd{position:relative}
+.xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.xbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;min-height:0;background:var(--card2);border:1px solid rgba(200,164,93,.4);color:var(--text);border-radius:14px}
+.xbtn b{font-size:14px}.xbtn span{font-size:11px;color:var(--mute);font-weight:500}
+#abt{position:fixed;inset:0;z-index:60;background:rgba(18,8,12,.97);display:flex;align-items:center;justify-content:center;padding:20px}
+.abin{width:100%;max-width:420px;text-align:center}
+.abn{font-size:18px;font-weight:700;color:var(--gold)}.abh{margin:6px 0 10px;color:var(--mute)}
+.abt{font-size:120px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:24px}
+.abin.hot .abt{color:#ff6b81}

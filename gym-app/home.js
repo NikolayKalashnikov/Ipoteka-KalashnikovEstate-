@@ -23,7 +23,7 @@ function sparkBars(vals, color) {
 }
 function vHome() {
   const t0 = today(), d = new Date(t0 + 'T12:00:00'), N = S.norms, name = (S.profile && S.profile.name) || 'Николай';
-  const todays = finished().filter((s) => s.date === t0), np = nextPlanned();
+  const todays = finished().filter((s) => s.date === t0 && isMain(s)), np = nextPlanned();
   /* hero */
   let hero;
   if (todays.length) {
@@ -31,7 +31,7 @@ function vHome() {
     hero = '<div class="hl">Сегодня</div><div class="ht">Тренировка ' + s.type + ' выполнена ✓</div><div class="hs">' + st.sets + ' подходов · ' + fint(st.ton) + ' кг · хорошая работа, теперь еда и сон</div>' +
       (np ? '<div class="hs" style="margin-top:8px;color:var(--gold)">Следующая: тренировка ' + np.type + ', ' + DOW[wdOf(np.d)] + ' ' + fdate(np.d) + '</div>' : '');
   } else if (np && np.d === t0) {
-    hero = '<div class="hl">Сегодня по плану</div><div class="ht">Тренировка ' + np.type + '</div><div class="hs">' + e(PROGRAM[np.type].focus) + ' · ' + S.slots[np.type].length + ' упражнений</div><button class="hbtn" onclick="startSession(\'' + np.type + '\')">Начать тренировку</button>';
+    hero = '<div class="hl">Сегодня по плану</div><div class="ht">Тренировка ' + np.type + '</div><div class="hs">' + e(progOf(np.type).focus) + ' · ' + S.slots[np.type].length + ' упражнений</div><button class="hbtn" onclick="startSession(\'' + np.type + '\')">Начать тренировку</button>';
   } else if (np) {
     hero = '<div class="hl">Сегодня</div><div class="ht">День восстановления</div><div class="hs">Мышцы растут в отдыхе: еда, сон, шаги.</div><div class="hs" style="margin-top:8px;color:var(--gold)">Следующая: тренировка ' + np.type + ', ' + DOW[wdOf(np.d)] + ' ' + fdate(np.d) + '</div><button class="hbtn ghosty" onclick="startSession(\'' + np.type + '\')">Всё равно начать ' + np.type + '</button>';
   } else hero = '<div class="hl">Сегодня</div><div class="ht">Выбери тренировку</div><div class="hs">A или B ниже. Расписание настраивается в «Календаре».</div>';
@@ -39,7 +39,7 @@ function vHome() {
   let h = '<div class="homehead"><div class="hg">' + greetWord() + ', ' + e(name) + '</div><div class="hd">' + DOW_FULL[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS_G[d.getMonth()] + '</div></div>';
   h += '<div class="hero">' + hero + (streak >= 2 ? '<div class="streak">🔥 ' + streak + ' дн. подряд ведёшь питание</div>' : '') + '</div>';
   /* кольца дня */
-  const T = dayTot(t0) || { kcal: 0, p: 0 }, wk = finished().filter((s) => s.date >= addDays(t0, -6)).length, sc = S.sched, expect = sc.mode === 'every' ? Math.max(1, Math.floor(7 / Math.max(1, sc.every || 2))) : Math.max(1, sc.days.length);
+  const T = dayTot(t0) || { kcal: 0, p: 0 }, wk = finished().filter((s) => s.date >= addDays(t0, -6) && isMain(s)).length, sc = S.sched, expect = sc.mode === 'every' ? Math.max(1, Math.floor(7 / Math.max(1, sc.every || 2))) : Math.max(1, sc.days.length);
   h += '<div class="card"><div class="rings">' +
     ring(T.kcal / N.kcal, '#d4566b', fint(T.kcal), 'ккал', 'Калории', T.kcal ? (N.kcal - T.kcal >= 0 ? 'ещё ' + fint(N.kcal - T.kcal) : 'выше на ' + fint(T.kcal - N.kcal)) : 'ничего не записано') +
     ring(T.p / N.p, '#c8a45d', fint(T.p), 'г', 'Белок', T.p >= N.p * 0.95 ? 'норма закрыта' : 'ещё ' + fint(Math.max(0, N.p - T.p)) + ' г') +
@@ -47,12 +47,12 @@ function vHome() {
   /* цель */
   const g = goalCalc();
   if (g) {
-    h += '<div class="card goalc"><div class="row"><div class="sp"><div class="hl" style="color:var(--mute)">Цель</div><div style="font-family:Georgia,serif;font-size:22px">' + fmt(g.cur) + '% <span class="mute" style="font-size:14px">→ ' + g.goal + '% жира</span></div></div><div style="text-align:right"><div class="small-t mute">осталось сбросить</div><b style="font-size:18px">' + fmt(g.toLose) + ' кг</b></div></div>' +
-      '<div class="bar" style="margin-top:12px"><i class="ok" style="width:' + Math.round(g.prog * 100) + '%"></i></div><div class="small-t mute" style="margin-top:2px">' + Math.round(g.prog * 100) + '% пути · вес ' + fmt(g.curW) + ' кг, ориентир ' + fmt(g.targetW) + ' кг' + (g.isEst ? ' (жир по расчёту)' : '') + '</div><div class="small-t" style="margin-top:6px;color:var(--gold)">' + forecastLine() + '</div></div>';
+    h += '<div class="card goalc"><div class="row"><div class="sp"><div class="hl" style="color:var(--mute)">Цель: мышцы вверх, жир вниз</div><div style="font-family:Georgia,serif;font-size:22px">' + fmt(g.cur) + '% <span class="mute" style="font-size:14px">→ ' + g.goal + '% жира</span></div></div><div style="text-align:right"><div class="small-t mute">жира сбросить</div><b style="font-size:18px">≈ ' + fmt(g.toLose) + ' кг</b></div></div>' +
+      '<div class="bar" style="margin-top:12px"><i class="ok" style="width:' + Math.round(g.prog * 100) + '%"></i></div><div class="small-t mute" style="margin-top:2px">' + Math.round(g.prog * 100) + '% пути' + (g.isEst ? ' · жир по расчёту, обнови InBody' : '') + '</div><div class="small-t" style="margin-top:6px;color:var(--gold)">' + forecastLine() + '</div></div>';
   }
   /* тренды */
-  const ws = S.body.filter((b) => b.weight != null).sort((a, b) => a.d.localeCompare(b.d)).slice(-8).map((b) => b.weight), wr = weekRows(5).slice(0, 5).reverse().map((r) => r.ton);
-  h += '<div class="grid2"><div class="card mini"><div class="small-t mute">Вес</div><div class="mv">' + (ws.length ? fmt(ws[ws.length - 1]) + ' кг' : '–') + '</div>' + spark(ws, '#c8a45d') + '</div>' +
+  const ws = S.body.filter((b) => b.fatPct != null).sort((a, b) => a.d.localeCompare(b.d)).slice(-8).map((b) => b.fatPct), wr = weekRows(5).slice(0, 5).reverse().map((r) => r.ton);
+  h += '<div class="grid2"><div class="card mini"><div class="small-t mute">Жир, % (замеры)</div><div class="mv">' + (ws.length ? fmt(ws[ws.length - 1]) + '%' : '–') + '</div>' + spark(ws, '#c8a45d') + '</div>' +
     '<div class="card mini"><div class="small-t mute">Тоннаж по неделям</div><div class="mv">' + (wr[wr.length - 1] ? fmt(wr[wr.length - 1] / 1000, 1) + ' т' : '–') + '</div>' + sparkBars(wr, '#d4566b') + '</div></div>';
   /* быстрые действия */
   h += '<div class="quick"><button onclick="foodSub=\'day\';go(\'food\')"><b>＋</b>Еда</button><button onclick="progSub=\'body\';go(\'prog\')"><b>⚖</b>Замер</button><button onclick="progSub=\'week\';go(\'prog\')"><b>📊</b>Неделя</button><button onclick="go(\'cal\')"><b>📅</b>План</button></div>';

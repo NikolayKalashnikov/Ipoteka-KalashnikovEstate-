@@ -39,7 +39,7 @@ function vWeek() {
   const st = wkStrength(cur), fd = wkFood(cur), fp = wkFood(prev);
   const bs = S.body.filter((b) => b.weight != null).sort((a, b) => a.d.localeCompare(b.d)), lb = bs[bs.length - 1], pb = bs.length > 1 ? bs[bs.length - 2] : null;
   /* оценка недели */
-  const okT = sc1.length >= Math.max(1, expect - 1), okP = fd.logged >= 4 && fd.pOk >= fd.logged * 0.6, okK = fd.logged >= 4 && fd.kOk >= fd.logged * 0.5, okS = st.up.length + st.fresh.length >= 1 && st.up.length + st.fresh.length >= st.stalled.length;
+  const okT = sc1.filter(isMain).length >= Math.max(1, expect - 1), okP = fd.logged >= 4 && fd.pOk >= fd.logged * 0.6, okK = fd.logged >= 4 && fd.kOk >= fd.logged * 0.5, okS = st.up.length + st.fresh.length >= 1 && st.up.length + st.fresh.length >= st.stalled.length;
   const score = [okT, okP, okK, okS].filter(Boolean).length;
   const verdict = score === 4 ? ['Отличная неделя', 'good'] : score === 3 ? ['Хорошая неделя', 'good'] : score === 2 ? ['Средняя неделя', ''] : ['Неделя просела', 'warn'];
   const bul = [];
@@ -68,7 +68,7 @@ function vWeek() {
   /* тело */
   if (lb) {
     const dw = pb ? lb.weight - pb.weight : null, df = pb && lb.fatPct != null && pb.fatPct != null ? lb.fatPct - pb.fatPct : null, age = daysBetween(lb.d, t0);
-    bul.push(['•', 'Последний замер ' + fdate(lb.d) + ': ' + fmt(lb.weight) + ' кг' + (lb.fatPct != null ? ', жир ' + fmt(lb.fatPct) + '%' : '') + (dw != null ? '. С предыдущего замера: ' + (dw > 0 ? '+' : '') + fmt(dw) + ' кг' + (df != null ? ', жир ' + (df > 0 ? '+' : '') + fmt(df) + '%' : '') : '') + (age > 14 ? '. Замер давно не делался: взвесься и обнови.' : '.')]);
+    bul.push(['•', 'Последний замер ' + fdate(lb.d) + ': ' + fmt(lb.weight) + ' кг' + (lb.fatPct != null ? ', жир ' + fmt(lb.fatPct) + '%' : '') + (lb.smm != null ? ', мышцы ' + fmt(lb.smm) + ' кг' : '') + (dw != null ? '. С предыдущего замера: ' + (dw > 0 ? '+' : '') + fmt(dw) + ' кг' + (df != null ? ', жир ' + (df > 0 ? '+' : '') + fmt(df) + '%' : '') : '') + (age > 14 ? '. Замер давно не делался: взвесься и обнови.' : '.')]);
   }
   const row = (a) => '<div class="item" style="padding:9px 0;align-items:flex-start"><div style="width:24px;font-size:17px;color:' + (a[0] === '✓' ? 'var(--green)' : a[0] === '⚠' ? 'var(--amber)' : 'var(--mute)') + '">' + a[0] + '</div><div class="sp">' + e(a[1]) + '</div></div>';
   let h = '<div class="card"><div class="small-t mute">' + fdate(cur[0]) + ' — ' + fdate(t0) + '</div><h2 style="margin:4px 0 8px">' + verdict[0] + '</h2>' +

@@ -14,7 +14,8 @@ const absUnit = (name) => /планк|удерж|стойк/i.test(name) ? 'sec'
 const active = () => S.sessions.find((s) => s.id === S.activeId) || null;
 const newSet = () => ({ w: null, r: null, done: false });
 const finished = () => S.sessions.filter((s) => s.finishedAt).sort((a, b) => (b.date + b.startedAt).localeCompare(a.date + a.startedAt, 'en', { numeric: true }));
-const nextType = () => { const l = finished()[0]; return l ? (l.type === 'A' ? 'B' : 'A') : 'A'; };
+const finMain = () => finished().filter(isMain);
+const nextType = () => { const l = finMain()[0]; return l ? (l.type === 'A' ? 'B' : 'A') : 'A'; };
 
 function exInfo(grp, blk) {
   if (grp === 'a') return { ru: blk.name, sub: 'Пресс', sets: 3, lo: null, hi: null, inc: 0, bw: true, abs: true, unit: blk.unit, link: '', muscles: '', tip: '', alts: [] };
@@ -87,8 +88,10 @@ const ph = (li, j) => { if (!li) return null; const a = li.last.sets; return a[j
 
 function startSession(type) {
   const exs = S.slots[type].map((id) => ({ ex: id, sets: Array.from({ length: getEx(id).sets }, newSet) }));
-  const l = finished()[0];
-  const abs = ((l && l.abs) || []).map((a) => ({ name: a.name, unit: a.unit, sets: Array.from({ length: Math.max(1, a.sets.length) }, newSet) }));
+  const l = finMain()[0];
+  let abs = [];
+  if (type === 'AB') abs = (S.absPlan || []).map((a) => ({ name: a.name, unit: a.unit, sets: [newSet(), newSet(), newSet()] }));
+  else if (isMain({ type })) abs = ((l && l.abs) || []).map((a) => ({ name: a.name, unit: a.unit, sets: Array.from({ length: Math.max(1, a.sets.length) }, newSet) }));
   const s = { id: uid(), date: today(), type, startedAt: Date.now(), finishedAt: null, exs, abs };
   S.sessions.push(s); S.activeId = s.id; save(); render(); window.scrollTo(0, 0);
 }
@@ -223,18 +226,21 @@ function openAbsAdd() {
   const s = active(); const have = new Set(s.abs.map((a) => a.name.toLowerCase()));
   const lib = ABS_PRESETS.concat(S.absLib).filter((n, k, a) => a.indexOf(n) === k && !have.has(n.toLowerCase()));
   openModal('<h3>Добавить на пресс</h3><div class="chips">' + lib.map((n) => '<button onclick="doAbs(\'' + e(n).replace(/'/g, '') + '\')">' + e(n) + '</button>').join('') + '</div>' +
-    '<label style="margin-top:10px">Своё упражнение</label><div class="row"><input id="abs_n" placeholder="Название" style="flex:1"><button onclick="doAbs()">Добавить</button></div><p class="mute small-t">Если в названии есть «планка» или «удержание», подходы считаются в секундах.</p>' +
+    '<label style="margin-top:10px">Своё упражнение</label><div class="row"><input id="abs_n" placeholder="Название" style="flex:1"><select id="abs_u" style="width:auto"><option value="reps">повторы</option><option value="sec">секунды</option></select><button onclick="doAbs()">Добавить</button></div><p class="mute small-t">Если в названии есть «планка» или «удержание», подходы считаются в секундах.</p>' +
     '<button class="line block" onclick="closeModal()">Закрыть</button>');
 }
 function doAbs(name) {
   name = (name || ($('#abs_n') && $('#abs_n').value) || '').trim(); if (!name) return;
   const s = active();
   if (s.abs.some((a) => a.name.toLowerCase() === name.toLowerCase())) { closeModal(); return; }
-  s.abs.push({ name, unit: absUnit(name), sets: [newSet(), newSet(), newSet()] });
+  const uSel = $('#abs_u') && $('#abs_u').value;
+  s.abs.push({ name, unit: ($('#abs_n') && $('#abs_n').value.trim() === name && uSel) ? uSel : absUnit(name), sets: [newSet(), newSet(), newSet()] });
   if (!ABS_PRESETS.includes(name) && !S.absLib.includes(name)) S.absLib.push(name);
-  save(); closeModal(); render();
+  syncAbsPlan(s); save(); closeModal(); render();
 }
-function removeAbs(i) { const s = active(); if (!confirm('Убрать «' + s.abs[i].name + '»?')) return; s.abs.splice(i, 1); save(); render(); }
+function syncAbsPlan(s) { if (s.type === 'AB') S.absPlan = s.abs.map((a) => ({ name: a.name, unit: a.unit })); }
+function removeAbs(i) { const s = active(); if (!confirm('Убрать «' + s.abs[i].name + '»' + (s.type === 'AB' ? ' из тренировки на пресс насовсем' : '') + '?')) return; s.abs.splice(i, 1); syncAbsPlan(s); save(); render(); }
+function toggleAbsUnit(i) { const s = active(), b = s.abs[i]; b.unit = b.unit === 'sec' ? 'reps' : 'sec'; syncAbsPlan(s); save(); render(); }
 
 /* ---------- видео ---------- */
 function videoBtn(id) {
@@ -251,11 +257,14 @@ function askLink(id) {
 /* ---------- таймер отдыха ---------- */
 let rest = { end: 0, int: null, ring: false };
 let actx = null;
-function beep(long) {
+function unlockAudio() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (x) {}
+}
+function beep(long, loud) {
   try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    unlockAudio();
     const o = actx.createOscillator(), g = actx.createGain();
-    o.frequency.value = long ? 880 : 600; g.gain.value = 0.08; o.connect(g); g.connect(actx.destination);
+    o.frequency.value = long ? 880 : 600; g.gain.value = loud ? 0.3 : 0.08; o.connect(g); g.connect(actx.destination);
     o.start(); o.stop(actx.currentTime + (long ? 0.45 : 0.08));
   } catch (x) {}
 }
@@ -313,6 +322,8 @@ function exCard(s, grp, i) {
     ? '<button class="icon" title="Убрать" onclick="removeAbs(' + i + ')">🗑</button>'
     : (info.alts.length ? '<button class="icon" title="Заменить" onclick="swapEx(' + i + ')">⇄</button>' : '') + videoBtn(blk.ex) + '<button class="icon" title="Убрать" onclick="removeEx(' + i + ')">🗑</button>';
   const tip = grp === 'x' && (info.tip || info.muscles) ? '<details><summary>Техника</summary><div class="tipbox"><b>' + e(info.muscles) + '</b><br>' + e(info.tip) + '</div></details>' : '';
+  const timerHtml = grp === 'a' && info.unit === 'sec'
+    ? '<div class="row" style="margin-top:8px;align-items:center"><span class="small-t mute">⏱ Таймер:</span><input id="ts_' + i + '" inputmode="text" placeholder="20 или 1:30" value="' + e(blk.tsec || '') + '" style="width:92px" onfocus="this.select()" oninput="setTsec(' + i + ',this.value)"><button class="small" onclick="absTimerStart(' + i + ')">▶ Старт</button></div><div class="small-t mute" style="margin-top:4px">Секунды (20), минуты:секунды (1:30) или минуты (2м). Последние 5 сек — пип каждую секунду, в конце длинный сигнал.</div>' : '';
   return '<div class="card ex"><div class="ex-h"><div class="ex-n ' + (allDone ? 'done' : '') + '">' + (allDone ? '✓' : i + 1) + '</div>' +
     '<div class="ex-t"><b>' + e(info.ru) + '</b><small>' + e(info.sub) + (range ? ' · ' + range : '') + '</small></div><div class="ex-tools">' + tools + '</div></div>' +
     lastHtml + noteHtml + tip +
@@ -323,18 +334,18 @@ function exCard(s, grp, i) {
     (li && targetFor(info, li.best || li.old) ? '<button class="ghost small" onclick="fillTarget(\'' + grp + '\',' + i + ')">Вес по цели</button>' : '') +
     '<button class="ghost small" style="' + (eqName(key) ? '' : 'border-color:var(--gold)') + '" onclick="openEq(\'' + grp + '\',' + i + ')">🛠 ' + (eqName(key) ? eqName(key) + (dbm(key) === 2 ? ' ×2' : '') : 'снаряд?') + '</button>' +
     '<button class="ghost small" onclick="editNote(\'' + grp + '\',' + i + ')">' + (S.notes[key] ? '✎ заметка' : '📝 заметка') + '</button><button class="ghost small" onclick="openProgIdx(\'' + grp + '\',' + i + ')">📈 график</button>' +
-    '<span class="ton" id="ton_' + grp + i + '"></span></div></div>';
+    (grp === 'a' ? '<button class="ghost small" onclick="toggleAbsUnit(' + i + ')">⇄ ' + (info.unit === 'sec' ? 'считать в повторах' : 'считать в секундах') + '</button>' : '') + '<span class="ton" id="ton_' + grp + i + '"></span></div>' + timerHtml + '</div>';
 }
 function vTrain() {
   const s = active();
   if (!s) return vTrainHome();
   const t = new Date(s.startedAt);
-  let h = '<div class="sbar"><h3>' + PROGRAM[s.type].title + ' <span class="mute small-t">· ' + fdate(s.date) + ', с ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</span></h3><button class="small" onclick="finishSession()">Завершить</button></div>';
-  h += '<div class="small-t mute" style="margin:6px 2px">' + e(PROGRAM[s.type].focus) + '. ✓ без ввода подставляет значения «прошлого раза» и запускает таймер отдыха.</div>';
+  let h = '<div class="sbar"><h3>' + progOf(s.type).title + ' <span class="mute small-t">· ' + fdate(s.date) + ', с ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + '</span></h3><button class="small" onclick="finishSession()">Завершить</button></div>';
+  h += '<div class="small-t mute" style="margin:6px 2px">' + e(progOf(s.type).focus) + '. ' + (s.type === 'AB' ? 'Упражнения можно добавлять и убирать, список сохраняется. Для секунд есть таймер с пипами.' : '✓ без ввода подставляет значения «прошлого раза» и запускает таймер отдыха.') + '</div>';
   s.exs.forEach((_, i) => { h += exCard(s, 'x', i); });
-  h += '<h2 style="margin:18px 4px 0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em">Пресс</h2>' + (s.abs.length ? '' : '<div class="card"><div class="empty" style="padding:4px 0">Добавь упражнения на пресс кнопкой ниже</div></div>');
+  if (s.type !== 'AB') h += '<h2 style="margin:18px 4px 0;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em">Пресс</h2>' + (s.abs.length ? '' : '<div class="card"><div class="empty" style="padding:4px 0">Добавь упражнения на пресс кнопкой ниже</div></div>');
   s.abs.forEach((_, i) => { h += exCard(s, 'a', i); });
-  h += '<div class="row" style="margin:6px 0"><button class="ghost sp" onclick="openAbsAdd()">+ Пресс</button><button class="ghost sp" onclick="openAdd()">+ Упражнение</button></div>';
+  h += '<div class="row" style="margin:6px 0"><button class="ghost sp" onclick="openAbsAdd()">+ Пресс</button>' + (s.type === 'AB' ? '' : '<button class="ghost sp" onclick="openAdd()">+ Упражнение</button>') + '</div>';
   h += '<button class="block" style="margin-top:8px;min-height:56px" onclick="finishSession()">Завершить тренировку</button>';
   h += '<button class="danger block" style="margin-top:10px" onclick="discardSession()">Удалить без сохранения</button>';
   return h;
@@ -350,8 +361,10 @@ function vTrainHome() {
   const fin = finished();
   let h = vHome() + '<div class="small-t mute" style="margin:10px 4px 6px">Или начни любую тренировку вручную:</div>';
   [nx, ot].forEach((t, k) => {
-    h += '<button class="pick ' + (k === 0 ? 'next' : 'other') + '" onclick="startSession(\'' + t + '\')"><b>' + PROGRAM[t].title + (k === 0 ? ' · начать' : '') + '</b><span>' + e(PROGRAM[t].focus) + ' · ' + S.slots[t].length + ' упражнений</span></button>';
+    h += '<button class="pick ' + (k === 0 ? 'next' : 'other') + '" onclick="startSession(\'' + t + '\')"><b>' + progOf(t).title + (k === 0 ? ' · начать' : '') + '</b><span>' + e(progOf(t).focus) + ' · ' + S.slots[t].length + ' упражнений</span></button>';
   });
+  h += '<div class="small-t mute" style="margin:12px 4px 6px">Отдельные тренировки (не сбивают чередование A/B). Список упражнений в каждой можно менять:</div><div class="xgrid">' +
+    XTYPES.map((t) => '<button class="xbtn" onclick="startSession(\'' + t + '\')"><b>' + EXTRA[t].title + '</b><span>' + (t === 'AB' ? ((S.absPlan || []).length || 0) : S.slots[t].length) + ' упр.</span></button>').join('') + '</div>';
   if (fin.length) {
     h += '<div class="card"><h2>История</h2>';
     fin.slice(0, 15).forEach((s) => {
@@ -378,4 +391,59 @@ function openSummary(s, prs) {
   else h += '<div class="note">Рекордов сегодня нет. Это нормально: главное, что ты стабильно приходишь.</div>';
   h += '<button class="block" style="margin-top:12px" onclick="closeModal()">Готово</button>';
   openModal(h);
+}
+
+/* ---------- таймер для упражнений на время (пресс) ---------- */
+const parseDur = (v) => {
+  v = String(v || '').trim().toLowerCase().replace(',', '.'); if (!v) return 0;
+  if (v.includes(':')) { const [m, s] = v.split(':'); return (parseInt(m, 10) || 0) * 60 + (parseInt(s, 10) || 0); }
+  if (/(м|m)$/.test(v)) return Math.round(parseFloat(v) * 60) || 0;
+  return Math.round(parseFloat(v)) || 0;
+};
+let tm = null, wake = null;
+function setTsec(i, v) { const s = active(); if (s && s.abs[i]) { s.abs[i].tsec = v; save(); } }
+async function wakeOn() { try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (x) { wake = null; } }
+function wakeOff() { try { if (wake) wake.release(); } catch (x) {} wake = null; }
+document.addEventListener('visibilitychange', () => { if (tm && document.visibilityState === 'visible') wakeOn(); });
+function absTimerStart(i) {
+  const s = active(); if (!s || tm) return;
+  const blk = s.abs[i];
+  let dur = parseDur(blk.tsec);
+  if (!dur) { const last = blk.sets.filter((x) => x.r > 0).pop(); dur = last ? last.r : 0; }
+  if (dur < 3) { toast('Впиши время, например 20 или 1:30'); const el = $('#ts_' + i); if (el) el.focus(); return; }
+  let j = blk.sets.findIndex((x) => !x.done && !x.wu);
+  if (j < 0) { blk.sets.push(newSet()); j = blk.sets.length - 1; }
+  unlockAudio(); wakeOn();
+  tm = { i, j, dur, prep: Date.now() + 5000, end: 0, last: null, int: setInterval(tickAbs, 100), name: blk.name };
+  tickAbs();
+}
+function tickAbs() {
+  if (!tm) return;
+  let el = $('#abt');
+  if (!el) { el = document.createElement('div'); el.id = 'abt'; document.body.appendChild(el); }
+  const now = Date.now();
+  if (now < tm.prep) {
+    const l = Math.ceil((tm.prep - now) / 1000);
+    el.innerHTML = '<div class="abin"><div class="abn">' + e(tm.name) + '</div><div class="abh">Приготовься</div><div class="abt">' + l + '</div><button class="line block" onclick="absTimerStop()">Отмена</button></div>';
+    return;
+  }
+  if (!tm.end) tm.end = now + tm.dur * 1000;
+  const left = Math.ceil((tm.end - now) / 1000);
+  if (left !== tm.last) {
+    tm.last = left;
+    if (left >= 1 && left <= 5) beep(false, true);
+    if (left <= 0) beep(true, true);
+  }
+  if (left <= 0) {
+    const s = active(), blk = s && s.abs[tm.i];
+    if (blk && blk.sets[tm.j]) { const st = blk.sets[tm.j]; st.r = tm.dur; st.w = 0; st.done = true; save(); }
+    const dd = tm.dur; absTimerStop(); toast('Подход записан: ' + dd + ' сек'); render(); return;
+  }
+  const mm = Math.floor(left / 60), ss = left % 60;
+  el.innerHTML = '<div class="abin ' + (left <= 5 ? 'hot' : '') + '"><div class="abn">' + e(tm.name) + '</div><div class="abh">Подход ' + (tm.j + 1) + ' · ' + tm.dur + ' сек</div><div class="abt">' + (mm ? mm + ':' + pad(ss) : ss) + '</div><button class="line block" onclick="absTimerStop()">Стоп</button></div>';
+}
+function absTimerStop() {
+  if (tm) clearInterval(tm.int);
+  tm = null; wakeOff();
+  const el = $('#abt'); if (el) el.remove();
 }

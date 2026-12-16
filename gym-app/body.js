@@ -55,7 +55,7 @@ function trendNote() {
   if (t.pct <= -0.8) return '<div class="note bad">' + txt + ' Слишком быстро: растёт риск потерять мышцы. Добавь 100–150 ккал в день.</div>';
   if (t.pct <= -0.1) return '<div class="note good">' + txt + ' Нормальный темп для жиросжигания с сохранением мышц.</div>';
   if (t.pct < 0.1) return '<div class="note">' + txt + ' Вес стоит. Для рекомпозиции это нормально, смотри на талию и рабочие веса. Если 3+ недели без изменений талии, убавь 100–150 ккал.</div>';
-  return '<div class="note bad">' + txt + ' Вес растёт. Если цель сжечь жир, убавь 100–150 ккал и проверь талию.</div>';
+  return '<div class="note">' + txt + ' Вес растёт. При наборе мышц это нормально, если % жира и талия не растут: сверяйся с InBody и обхватом талии.</div>';
 }
 function deltaHtml(k, cur, prev) {
   if (prev == null || cur == null) return '';
@@ -98,7 +98,7 @@ function vProgBody() {
       '<div class="stat"><div class="v">' + fmt(sm && sm.v) + '</div><div class="l">мышцы, кг' + deltaHtml('smm', sm && sm.v, prevOf(ss)) + '</div></div></div>';
     if (g) {
       h += '<div style="margin-top:14px"><div class="row"><b>Цель: ' + g.goal + '% жира</b><span class="sp"></span><span class="mute small-t">' + (g.isEst ? 'оценка ' : '') + fmt(g.cur) + '% сейчас</span></div><div class="bar"><i class="' + (g.prog >= 1 ? 'ok' : '') + '" style="width:' + Math.round(g.prog * 100) + '%"></i></div>' +
-        '<div class="small-t mute">При сохранении мышц цель достигается примерно при весе <b style="color:#fff">' + fmt(g.targetW) + ' кг</b>' + (g.toLose > 0.05 ? ', осталось сбросить ≈ <b style="color:#fff">' + fmt(g.toLose) + ' кг</b> жира' : ', цель достигнута 🎉') + '. ' +
+        '<div class="small-t mute">Если мышцы не растут, цель достигается при весе <b style="color:#fff">' + fmt(g.targetW) + ' кг</b>' + (g.toLose > 0.05 ? ', жира сбросить ≈ <b style="color:#fff">' + fmt(g.toLose) + ' кг</b> (с ростом мышц вес цели выше)' : ', цель достигнута 🎉') + '. ' +
         (g.isEst ? 'Процент жира между замерами InBody оценён по весу (если безжировая масса не менялась): сделай новый InBody для точных данных.' : '') + '</div></div>';
     }
     h += trendNote() + '</div>';
