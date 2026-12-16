@@ -28,7 +28,7 @@ const sgn = (n, d = 1) => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n), 
 function defaults() {
   return {
     v: 1, seeded: false, lastBackup: null,
-    profile: { height: 180, birth: '1983-12-15', goalFat: 15 },
+    profile: { name: 'Николай', height: 180, birth: '1983-12-15', goalFat: 15 },
     norms: { kcal: 2300, p: 160, f: 65, c: 270 },
     settings: { rest: 90 },
     links: {}, notes: {}, eq: {}, sched: { mode: 'every', every: 2, days: [1, 3, 5] }, slots: { A: PROGRAM.A.list.slice(), B: PROGRAM.B.list.slice() },

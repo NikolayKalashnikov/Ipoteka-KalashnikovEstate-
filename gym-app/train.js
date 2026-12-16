@@ -346,10 +346,9 @@ function sessStats(s) {
   return { ton, sets };
 }
 function vTrainHome() {
-  const nx = nextType(), ot = nx === 'A' ? 'B' : 'A', nxp = nextPlanned();
+  const nx = nextType(), ot = nx === 'A' ? 'B' : 'A';
   const fin = finished();
-  const wk = fin.filter((s) => s.date >= addDays(today(), -6)).length;
-  let h = '<div class="note" style="margin-top:6px">По очереди: <b>тренировка ' + nx + '</b>' + (nxp && nxp.d !== today() ? ', по расписанию ' + DOW[wdOf(nxp.d)] + ' ' + fdate(nxp.d) : '') + '. За 7 дней: ' + wk + ' ' + (wk === 1 ? 'тренировка' : wk >= 2 && wk <= 4 ? 'тренировки' : 'тренировок') + '.</div>';
+  let h = vHome() + '<div class="small-t mute" style="margin:10px 4px 6px">Или начни любую тренировку вручную:</div>';
   [nx, ot].forEach((t, k) => {
     h += '<button class="pick ' + (k === 0 ? 'next' : 'other') + '" onclick="startSession(\'' + t + '\')"><b>' + PROGRAM[t].title + (k === 0 ? ' · начать' : '') + '</b><span>' + e(PROGRAM[t].focus) + ' · ' + S.slots[t].length + ' упражнений</span></button>';
   });
