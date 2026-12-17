@@ -169,3 +169,4 @@ details.card summary{padding:2px 0}
 .abn{font-size:18px;font-weight:700;color:var(--gold)}.abh{margin:6px 0 10px;color:var(--mute)}
 .abt{font-size:120px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:24px}
 .abin.hot .abt{color:#ff6b81}
+.chips.cats{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-bottom:6px}.chips.cats button{flex:none;white-space:nowrap}

@@ -57,6 +57,7 @@ function vFoodDay() {
     '<div style="margin-top:10px"><b>' + mealTitle(m) + '</b> <span class="mute small-t">' + (m <= 5 ? '(' + (m === 5 ? 'добрать всё, что осталось за день' : 'остаток дня делится на приёмы ' + m + '–5') : 'на всякий случай, остаток после 1–5') + ')</span></div>' +
     '<div class="small-t" style="margin-top:6px">Ориентир на приём: <b>' + fleft(pos(tgt)) + '</b></div>' +
     '<div class="small-t">Набрано в приёме: ' + (by(m).length ? fline(mt) : 'пока ничего') + '</div>' +
+    (!by(m).length && S.food.some((f) => f.d < d && (f.m || 0) === m) ? '<button class="line small" style="margin-top:6px" onclick="copyMeal()">↻ Повторить этот приём из прошлого дня</button>' : '') +
     '<div class="small-t" style="margin-top:4px;color:' + (lf.kcal >= -50 ? 'var(--gold)' : 'var(--amber)') + '">' + (lf.kcal >= -50 ? 'Ещё в этот приём: ' + fleft(pos(lf)) : 'Выше ориентира на ' + fint(-lf.kcal) + ' ккал, следующие приёмы пересчитаются') + '</div>' +
     '<div class="small-t mute" style="margin-top:4px">Останется на день после приёма ' + m + ': ' + (after.kcal >= 0 ? fleft(pos(after)) : '<span style="color:var(--amber)">калории выше нормы на ' + fint(-after.kcal) + '</span>') + '</div></div>';
   /* чем закрыть остаток */
@@ -107,19 +108,40 @@ const fdUnit = (x) => x.u === 'шт' ? 'шт' : 'г';
 function fdCalc(x, a) { const m = x.u === 'шт' ? a : a / 100; return { p: x.p * m, f: x.f * m, c: x.c * m, kcal: fdK(x) * m }; }
 function foodBaseCard() {
   const x = S.foods.find((y) => y.id === foodSel);
-  let h = '<div class="card"><h2>Из моей базы</h2><input id="fq" placeholder="Поиск продукта" oninput="foodFilter()"><div class="chips" id="fchips">' +
-    S.foods.map((y) => '<button data-n="' + e(y.n.toLowerCase()) + '" class="' + (y.id === foodSel ? 'on' : '') + '" onclick="pickFood(\'' + y.id + '\')">' + e(y.n) + '</button>').join('') + '</div>';
+  const fav = favFoods(), cats = FCATS.filter((c) => c[0] === 'all' || (c[0] === 'fav' ? fav.size : S.foods.some((y) => y.cat === c[0])) || (c[0] === 'dish'));
+  if (!cats.some((c) => c[0] === foodCat)) foodCat = 'all';
+  let h = '<div class="card"><h2>Из моей базы</h2><div class="chips cats" style="margin-top:0">' + cats.map((c) => '<button class="' + (c[0] === foodCat ? 'on' : '') + '" onclick="setFoodCat(\'' + c[0] + '\')">' + c[1] + '</button>').join('') + '</div>' +
+    '<input id="fq" placeholder="Поиск по всей базе" oninput="foodFilter()"><div class="chips" id="fchips">' +
+    S.foods.map((y) => '<button data-n="' + e(y.n.toLowerCase()) + '" data-c="' + (y.cat || 'other') + '" data-f="' + (fav.has(y.id) ? 1 : 0) + '" class="' + (y.id === foodSel ? 'on' : '') + '" onclick="pickFood(\'' + y.id + '\')">' + e(y.n) + '</button>').join('') + '</div>';
   if (x) {
     h += '<div style="margin-top:8px"><b>' + e(x.n) + '</b><div class="small-t mute">на ' + (x.u === 'шт' ? '1 шт' : '100 г') + ': ' + fdK(x) + ' ккал · Б ' + fmt(x.p) + ' · Ж ' + fmt(x.f) + ' · У ' + fmt(x.c) + '</div>' +
       (x.chk ? '<div class="small-t" style="color:var(--amber)">⚠ цифры примерные, сверь с упаковкой и поправь (✎)</div>' : '') +
       '<label>Сколько, ' + fdUnit(x) + '</label><input id="fa" inputmode="decimal" value="' + x.q + '" oninput="fdPrev()">' +
       '<div id="fprev" class="small-t" style="margin:8px 0;color:var(--gold)"></div>' +
-      '<div class="row"><button class="sp" onclick="addFromBase()">Добавить</button><button class="ghost" onclick="openFoodEdit(\'' + x.id + '\')">✎</button></div></div>';
+      '<div class="row"><button class="sp" onclick="addFromBase()">Добавить</button><button class="ghost" onclick="' + (x.rec ? 'openDish(\'' + x.id + '\')' : 'openFoodEdit(\'' + x.id + '\')') + '">' + (x.rec ? '✎ Состав' : '✎') + '</button></div></div>';
   }
-  h += '<div class="row" style="margin-top:10px"><button class="line sp" onclick="openScan()">📷 Штрихкод</button><button class="line sp" onclick="openFoodEdit()">＋ Новый продукт</button></div></div>';
+  h += '<div class="row" style="margin-top:10px"><button class="line sp" onclick="openScan()">📷 Штрихкод</button><button class="line sp" onclick="openFoodEdit()">＋ Новый продукт</button></div><button class="block" style="margin-top:8px" onclick="openDish()">🥗 Собрать салат / блюдо</button></div>';
   return h;
 }
-function foodFilter() { const q = $('#fq').value.trim().toLowerCase(); document.querySelectorAll('#fchips button').forEach((b) => { b.style.display = !q || b.dataset.n.includes(q) ? '' : 'none'; }); }
+function favFoods() {
+  const lim = addDays(today(), -30), cnt = {};
+  S.food.forEach((f) => { if (f.fid && f.d >= lim) cnt[f.fid] = (cnt[f.fid] || 0) + 1; });
+  return new Set(Object.keys(cnt).filter((k) => S.foods.some((y) => y.id === k)).sort((a, b) => cnt[b] - cnt[a]).slice(0, 10));
+}
+function setFoodCat(c) { foodCat = c; const q = $('#fq') ? $('#fq').value : ''; render(); if ($('#fq')) { $('#fq').value = q; foodFilter(); } }
+function foodFilter() {
+  const q = $('#fq').value.trim().toLowerCase();
+  document.querySelectorAll('#fchips button').forEach((b) => {
+    const inCat = foodCat === 'all' || (foodCat === 'fav' ? b.dataset.f === '1' : b.dataset.c === foodCat);
+    b.style.display = (q ? b.dataset.n.includes(q) : inCat) ? '' : 'none';
+  });
+}
+function copyMeal() {
+  const d = foodDate(), src = [...new Set(S.food.filter((f) => f.d < d && (f.m || 0) === foodMeal).map((f) => f.d))].sort().pop();
+  if (!src) return;
+  S.food.filter((f) => f.d === src && (f.m || 0) === foodMeal).forEach((f) => { S.food.push(Object.assign({}, f, { id: uid(), d })); });
+  save(); render(); toast('Скопировано из ' + fdate(src));
+}
 function pickFood(id) { foodSel = id; const q = $('#fq') ? $('#fq').value : ''; render(); if (q && $('#fq')) { $('#fq').value = q; foodFilter(); } fdPrev(); const a = $('#fa'); if (a) a.scrollIntoView({ block: 'center' }); }
 function fdPrev() {
   const x = S.foods.find((y) => y.id === foodSel); if (!x || !$('#fa')) return;
@@ -135,7 +157,7 @@ function openFoodEdit(id, pre) {
   const x = S.foods.find((y) => y.id === id) || Object.assign({ n: '', u: 'g', p: '', f: '', c: '', q: 100 }, pre || {});
   const V = (v) => (v == null ? '' : v);
   openModal('<h3>' + (id ? 'Продукт' : 'Новый продукт') + '</h3>' + (pre && pre.found ? '<div class="note good">Нашёл по штрихкоду в открытой базе. Сверь цифры с упаковкой (на 100 г).</div>' : pre && pre.bc ? '<div class="note">' + (pre.offline ? 'Нет связи с базой штрихкодов.' : 'Такого штрихкода нет в открытой базе.') + ' Введи цифры с упаковки на 100 г. В следующий раз сканер найдёт продукт сам.</div>' : '') + '<label>Название</label><input id="fe_n" value="' + e(x.n) + '">' +
-    '<label>Цифры указаны</label><select id="fe_u"><option value="g"' + (x.u === 'g' ? ' selected' : '') + '>на 100 г</option><option value="шт"' + (x.u === 'шт' ? ' selected' : '') + '>на 1 штуку</option></select>' +
+    '<label>Категория</label><select id="fe_cat">' + FCATS.filter((c) => c[0] !== 'fav' && c[0] !== 'all').map((c) => '<option value="' + c[0] + '"' + ((x.cat || guessCat(x.n)) === c[0] ? ' selected' : '') + '>' + c[1] + '</option>').join('') + '</select><label>Цифры указаны</label><select id="fe_u"><option value="g"' + (x.u === 'g' ? ' selected' : '') + '>на 100 г</option><option value="шт"' + (x.u === 'шт' ? ' selected' : '') + '>на 1 штуку</option></select>' +
     '<div class="grid3" style="margin-top:8px"><div><label>Белки, г</label><input id="fe_p" inputmode="decimal" value="' + V(x.p) + '"></div><div><label>Жиры, г</label><input id="fe_f" inputmode="decimal" value="' + V(x.f) + '"></div><div><label>Углеводы, г</label><input id="fe_c" inputmode="decimal" value="' + V(x.c) + '"></div></div>' +
     '<label>Порция по умолчанию (г или шт)</label><input id="fe_q" inputmode="decimal" value="' + x.q + '"><label>Штрихкод (необязательно)</label><input id="fe_bc" inputmode="numeric" value="' + e(x.bc || '') + '">' +
     '<button class="block" style="margin-top:12px" onclick="saveFoodEdit(\'' + (id || '') + '\')">Сохранить</button>' +
@@ -144,7 +166,7 @@ function openFoodEdit(id, pre) {
 }
 function saveFoodEdit(id) {
   const n = $('#fe_n').value.trim(); if (!n) return alert('Введи название');
-  const o = { n, u: $('#fe_u').value, p: num($('#fe_p').value) || 0, f: num($('#fe_f').value) || 0, c: num($('#fe_c').value) || 0, q: num($('#fe_q').value) || 100, bc: ($('#fe_bc').value || '').replace(/\D/g, '') || undefined };
+  const o = { n, u: $('#fe_u').value, p: num($('#fe_p').value) || 0, f: num($('#fe_f').value) || 0, c: num($('#fe_c').value) || 0, q: num($('#fe_q').value) || 100, cat: $('#fe_cat').value, bc: ($('#fe_bc').value || '').replace(/\D/g, '') || undefined };
   if (id) { const x = S.foods.find((y) => y.id === id); Object.assign(x, o); delete x.chk; } else { o.id = uid(); S.foods.push(o); foodSel = o.id; }
   save(); closeModal(); render(); fdPrev();
 }

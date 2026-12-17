@@ -2,7 +2,7 @@
 /* ====================== Мой прогресс · DDX ====================== */
 const KEY = 'gym_v1';
 const TABS = [['train', '🏋️', 'Тренировка'], ['prog', '📈', 'Прогресс'], ['cal', '📅', 'Календарь'], ['food', '🍽️', 'Питание'], ['more', '⚙️', 'Ещё']];
-let calMonth = '', foodMeal = 1, tab = 'train', openSess = {}, foodDay = '', foodSel = null, measSel = 'weight', deferredInstall = null;
+let calMonth = '', foodMeal = 1, tab = 'train', openSess = {}, foodDay = '', foodSel = null, foodCat = 'fav', measSel = 'weight', deferredInstall = null;
 let progSub = 'week', strSel = '', strMetric = 'w', foodSub = 'day', foodRange = 7, progSel = [], progPhotos = [];
 try { tab = sessionStorage.getItem('tab') || 'train'; } catch (x) {}
 
@@ -52,6 +52,8 @@ function load() {
   d.slots = Object.assign({}, def.slots, d.slots);
   d.custom = Object.assign({ exs: [] }, d.custom);
   if (!Array.isArray(d.foods)) d.foods = FOODS_SEED.map((x, i) => Object.assign({ id: 'fd' + i }, x));
+  if (!d.foodsV2) { FOODS_V2.forEach((s) => { if (!d.foods.some((x) => x.n.toLowerCase() === s.n.toLowerCase())) d.foods.push(Object.assign({ id: uid() }, s)); }); d.foodsV2 = true; }
+  d.foods.forEach((x) => { if (!x.cat) x.cat = guessCat(x.n); });
   if (!d.seeded) {
     // Базовый замер из отчёта InBody от 23.10.2026
     if (!d.body.some((b) => b.d === '2026-10-23'))
