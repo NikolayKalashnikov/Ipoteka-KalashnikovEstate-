@@ -16,6 +16,7 @@ function fillIdeas(R) {
     if (need[m] < th[m]) return;
     const list = [];
     (S.foods || []).forEach((x) => {
+      if (['drink', 'sweet', 'other', 'dish'].includes(x.cat || 'other') && !x.rec) return;
       const kU = fdK(x) / (x.u === 'шт' ? 1 : 100), mU = x[m] / (x.u === 'шт' ? 1 : 100);
       if (!(kU > 0) || !(mU > 0) || (mU * fac[m]) / kU < minShare[m]) return;
       let amt = need[m] / mU; const cap = Math.max(0, (R.kcal + 50) / kU); amt = Math.min(amt, cap, (x.q || 100) * 1.5);
@@ -53,7 +54,7 @@ function vFoodDay() {
   const tgt = m <= 5 ? { kcal: rb.kcal / (6 - m), p: rb.p / (6 - m), f: rb.f / (6 - m), c: rb.c / (6 - m) } : rb;
   const lf = fsub(tgt, mt), after = fsub(Nn, fsum(items.filter((f) => (f.m || 0) <= m)));
   const pos = (t) => ({ kcal: Math.max(0, t.kcal), p: Math.max(0, t.p), f: Math.max(0, t.f), c: Math.max(0, t.c) });
-  h += '<div class="card"><h2>Приёмы пищи</h2><div class="chips" style="margin-top:0">' + [1, 2, 3, 4, 5, 6].map((n) => { const t = fsum(by(n)); return '<button class="' + (n === m ? 'on' : '') + '" onclick="setMeal(' + n + ')" style="min-width:48px"><b>' + n + '</b><br><span class="small-t">' + (by(n).length ? fint(t.kcal) : '–') + '</span></button>'; }).join('') + '</div>' +
+  h += '<div class="card"><h2>Приёмы пищи</h2><div class="chips meals" style="margin-top:0">' + [1, 2, 3, 4, 5, 6].map((n) => { const t = fsum(by(n)); return '<button class="' + (n === m ? 'on' : '') + '" onclick="setMeal(' + n + ')" style="min-width:48px"><b>' + n + '</b><br><span class="small-t">' + (by(n).length ? fint(t.kcal) : '–') + '</span></button>'; }).join('') + '</div>' +
     '<div style="margin-top:10px"><b>' + mealTitle(m) + '</b> <span class="mute small-t">' + (m <= 5 ? '(' + (m === 5 ? 'добрать всё, что осталось за день' : 'остаток дня делится на приёмы ' + m + '–5') : 'на всякий случай, остаток после 1–5') + ')</span></div>' +
     '<div class="small-t" style="margin-top:6px">Ориентир на приём: <b>' + fleft(pos(tgt)) + '</b></div>' +
     '<div class="small-t">Набрано в приёме: ' + (by(m).length ? fline(mt) : 'пока ничего') + '</div>' +

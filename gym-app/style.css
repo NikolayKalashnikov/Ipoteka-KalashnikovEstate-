@@ -170,3 +170,9 @@ details.card summary{padding:2px 0}
 .abt{font-size:120px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin-bottom:24px}
 .abin.hot .abt{color:#ff6b81}
 .chips.cats{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;margin-bottom:6px}.chips.cats button{flex:none;white-space:nowrap}
+/* единая ширина кнопок: ряды растягиваются на всю ширину карточки */
+.chips button{flex:1 1 auto;text-align:center}
+.chips.cats button{flex:none}
+.chips.meals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.chips.meals button{min-width:0!important;padding:8px 0}
+.xgrid .xbtn:first-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;border-color:var(--gold)}

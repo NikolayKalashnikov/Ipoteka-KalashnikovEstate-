@@ -1,5 +1,5 @@
 /* Service worker: оболочка кэшируется сразу, модуль распознавания (vendor/) кэшируется при первом использовании. */
-const VERSION = 'gym-v20';
+const VERSION = 'gym-v21';
 const VENDOR = 'gym-vendor'; /* тяжёлые файлы (распознавание, сканер) живут между версиями и не качаются заново */
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'inbody.js', 'core.js', 'train.js', 'body.js', 'food.js', 'dish.js', 'calendar.js', 'progress.js', 'week.js', 'forecast.js', 'home.js', 'more.js', 'ui.js', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
