@@ -15,19 +15,23 @@ function dishRow(r) {
   }
   const x = S.foods.find((y) => y.id === r.fid); if (!x) return null;
   const a = num(r.g) || 0, c = fdCalc(x, a);
-  return { p: c.p, f: c.f, c: c.c, kcal: c.kcal, w: x.u === 'шт' ? 0 : a, pc: x.u === 'шт' };
+  return { p: c.p, f: c.f, c: c.c, kcal: c.kcal, w: x.u === 'шт' ? a * (x.wpc || 0) : a, pc: x.u === 'шт' && !x.wpc };
 }
 function dishTotals() {
   const t = { kcal: 0, p: 0, f: 0, c: 0, w: 0, pc: false };
   dish.rows.forEach((r) => { const v = dishRow(r); if (!v) return; t.kcal += v.kcal; t.p += v.p; t.f += v.f; t.c += v.c; t.w += v.w; if (v.pc) t.pc = true; });
   return t;
 }
-function dishPortions() { return Math.max(0.25, num(dish.portions) || 1); }
+function dishPortions() {
+  const ate = num(dish.ate) || 0;
+  if (ate > 0) { const t = dishTotals(); if (t.w > 0 && !t.pc) return Math.max(0.05, t.w / ate); }
+  return Math.max(0.25, num(dish.portions) || 1);
+}
 function dishSum() {
   const t = dishTotals(), n = dishPortions(), el = $('#dsum'); if (!el) return t;
   const per = { kcal: t.kcal / n, p: t.p / n, f: t.f / n, c: t.c / n };
   el.innerHTML = '<div><b>Всего:</b> ' + fline(t) + (t.w ? ' · вес ' + fint(t.w) + ' г' : '') + '</div>' +
-    (n !== 1 ? '<div style="margin-top:4px;color:var(--gold)"><b>1 порция из ' + fmt(n, 2).replace(/,00$/, '').replace(/(,\d)0$/, '$1') + ':</b> ' + fline(per) + '</div>' : '') +
+    ((n !== 1 || num(dish.ate) > 0) ? '<div style="margin-top:4px;color:var(--gold)"><b>' + (num(dish.ate) > 0 && t.w > 0 && !t.pc ? 'Твоя порция (' + fint(num(dish.ate)) + ' г, ' + fint(100 / n) + '% блюда)' : '1 порция из ' + fmt(n, 2).replace(/,00$/, '').replace(/(,\d)0$/, '$1')) + ':</b> ' + fline(per) + '</div>' : '') +
     (t.w && !t.pc ? '<div class="mute small-t" style="margin-top:4px">На 100 г блюда: ' + fint(t.kcal / t.w * 100) + ' ккал · Б ' + fmt(t.p / t.w * 100, 1) + ' · Ж ' + fmt(t.f / t.w * 100, 1) + ' · У ' + fmt(t.c / t.w * 100, 1) + '</div>' : '');
   return t;
 }
@@ -47,7 +51,7 @@ function dishDraw() {
     '<label>Название</label><input id="dn" placeholder="Например: салат с тунцом" value="' + e(dish.name) + '" oninput="dish.name=this.value">' +
     '<label style="margin-top:8px">Ингредиенты <span class="mute">(вес в граммах, для штук — количество)</span></label>' + rows +
     (dish.rows.length < DISH_MAX ? '<button class="line small" style="margin-top:6px" onclick="dishAddRow()">＋ ингредиент (' + dish.rows.length + ' из ' + DISH_MAX + ')</button>' : '') +
-    '<label style="margin-top:10px">На сколько порций делишь</label><input inputmode="decimal" value="' + e(String(dish.portions).replace('.', ',')) + '" style="width:90px" oninput="dish.portions=this.value;dishSum()">' +
+    '<div class="grid2" style="margin-top:10px"><div><label>Порций в блюде</label><input inputmode="decimal" value="' + e(String(dish.portions).replace('.', ',')) + '" oninput="dish.portions=this.value;dishSum()"></div><div><label>или: сколько съел, г</label><input inputmode="decimal" placeholder="напр. 150" value="' + e(dish.ate || '') + '" oninput="dish.ate=this.value;dishSum()"></div></div><div class="small-t mute">Не знаешь порции: впиши, сколько примерно съел в граммах, доля посчитается от общего веса.</div>' +
     '<div id="dsum" class="card" style="margin:10px 0 6px;padding:10px"></div>' +
     '<button class="block" onclick="dishSave(true)">Сохранить в «Мои блюда» и добавить 1 порцию в приём ' + foodMeal + '</button>' +
     '<button class="line block" style="margin-top:8px" onclick="dishSave(false)">Только добавить в приём ' + foodMeal + ' (без сохранения)</button>' +

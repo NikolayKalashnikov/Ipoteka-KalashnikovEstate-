@@ -53,7 +53,7 @@ function load() {
   d.custom = Object.assign({ exs: [] }, d.custom);
   if (!Array.isArray(d.foods)) d.foods = FOODS_SEED.map((x, i) => Object.assign({ id: 'fd' + i }, x));
   if (!d.foodsV2) { FOODS_V2.forEach((s) => { if (!d.foods.some((x) => x.n.toLowerCase() === s.n.toLowerCase())) d.foods.push(Object.assign({ id: uid() }, s)); }); d.foodsV2 = true; }
-  d.foods.forEach((x) => { if (!x.cat) x.cat = guessCat(x.n); });
+  d.foods.forEach((x) => { if (!x.cat) x.cat = guessCat(x.n); if (x.u === 'шт' && !x.wpc && /яйц/i.test(x.n)) x.wpc = 55; });
   if (!d.seeded) {
     // Базовый замер из отчёта InBody от 23.10.2026
     if (!d.body.some((b) => b.d === '2026-10-23'))
