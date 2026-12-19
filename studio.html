@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f0e8">
+<meta name="theme-color" content="#17120f">
 <title>Студия KalashnikovEstate</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@400;500;600;700;800&family=Cinzel:wght@400;500;600;700&family=Italiana&family=Bodoni+Moda:wght@600;700&family=Marcellus&family=Raleway:wght@600;800&family=Unbounded:wght@500;700&family=Caveat:wght@700&display=swap">
 <style>
-:root{--bg:#f5f0e8;--s1:#fffdf9;--s2:#f0e8dc;--line:#ddd1c1;--ink:#2a1d1f;--mute:#7b6c66;--wine:#6b1a2e;--wine2:#8a2742;--gold:#9a7424;--ok:#2f8f5f;--tx:#3a2a2c;--r:14px;--bar:62px}
+:root{--bg:#17120f;--s1:#211a1c;--s2:#2b2326;--line:#3b3236;--ink:#f4ede3;--mute:#a89b94;--wine:#6b1a2e;--wine2:#8a2742;--gold:#d2ae62;--ok:#5dbb8a;--r:14px;--bar:62px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:500 15px/1.35 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -21,7 +21,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .b.p{background:var(--wine);border-color:var(--wine2);color:#fff}
 .b.g{background:var(--gold);border-color:var(--gold);color:#2a1d10}
 .b.s{min-height:36px;padding:0 12px;font-size:14px}
-.b.d{color:#b3203f}
+.b.d{color:#ff9aa8}
 .b[disabled]{opacity:.45;pointer-events:none}
 #stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:0 12px}
 #pvw{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;flex:none;border-radius:16px;overflow:hidden;background:#000;touch-action:none;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -33,9 +33,9 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 #fs .x,#fs .pl{position:absolute;z-index:2;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center}
 #fs .x{top:calc(14px + env(safe-area-inset-top,0px));right:14px}#fs .pl{bottom:calc(22px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%)}
 #trash.hot{background:#c0183e;transform:translateX(-50%) scale(1.07)}
-#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#cfc4bb}
-#empty b{color:#fff;font:700 20px Montserrat,Inter,sans-serif}
-#toast{position:absolute;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));top:6px;z-index:8;color:#fff;background:rgba(42,29,31,.95);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;display:none}
+#empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:var(--mute)}
+#empty b{color:var(--ink);font:700 20px Montserrat,Inter,sans-serif}
+#toast{position:absolute;left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));top:6px;z-index:8;background:rgba(20,14,16,.94);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;display:none}
 #tl{flex:none;padding:2px 12px 0}
 #tr{display:flex;align-items:center;gap:8px}
 #tm{font:600 13px Inter;color:var(--mute);min-width:84px;text-align:center;font-variant-numeric:tabular-nums}
@@ -49,7 +49,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 #strip::-webkit-scrollbar{display:none}
 .blk{position:relative;flex:none;height:50px;border-radius:10px;border:2px solid var(--line);background:#2b2326 center/cover;overflow:hidden;display:flex;align-items:flex-end}
 .blk.on{border-color:var(--gold)}
-.blk span{color:#fff;width:100%;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:11px;font-weight:700;padding:10px 5px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk span{width:100%;background:linear-gradient(transparent,rgba(0,0,0,.75));font-size:11px;font-weight:700;padding:10px 5px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ph{position:absolute;top:4px;bottom:4px;width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;z-index:3;display:none}
 #sheet{flex:none;max-height:34dvh;overflow:auto;background:var(--s1);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:12px 14px 14px;display:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #sheet.on{display:block}
@@ -70,14 +70,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .hint{font-size:13px;color:var(--mute);margin:0 0 10px}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
 .sw button{width:38px;height:38px;border-radius:50%;border:2px solid var(--line)}
-.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--gold)}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--gold)}
 #bar{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #bar::-webkit-scrollbar{display:none}
 #bar{gap:2px}
 #bar button{flex:none;min-width:72px;min-height:62px;padding:6px 8px;border-radius:14px;background:transparent;border:0;font-weight:600;font-size:12.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--tx,#f3ece1);line-height:1.1;text-align:center}
 #bar button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#bar button[aria-pressed=true]{background:rgba(154,116,36,.14);color:var(--gold)}
-#bar{box-shadow:0 -4px 16px rgba(60,40,30,.06)}#sheet{box-shadow:0 -6px 22px rgba(60,40,30,.10)}#pvw{box-shadow:0 8px 30px rgba(60,40,30,.28)}
+#bar button[aria-pressed=true]{background:rgba(201,165,92,.14);color:var(--gold)}
 #bar .plus{background:var(--gold);color:#2a1d10;border-radius:14px}
 #bar .plus svg{stroke-width:2.4}
 #hub{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:max(22px,env(safe-area-inset-top)) 16px 30px;display:none}
@@ -91,7 +90,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 #hub .c:hover,#hub .c:focus-visible{border-color:var(--gold);outline:none}
 #hub .c b{font:700 22px Montserrat,Inter,sans-serif}
 #hub .c span{color:var(--mute);font-size:14px}
-#prog{position:fixed;inset:0;z-index:60;background:rgba(42,29,31,.55);display:none;align-items:center;justify-content:center;padding:20px}
+#prog{position:fixed;inset:0;z-index:60;background:rgba(10,7,8,.88);display:none;align-items:center;justify-content:center;padding:20px}
 #prog.on{display:flex}
 #prog .bx{width:min(420px,100%);background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:center}
 #prog .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:14px 0}
@@ -1785,7 +1784,7 @@ var TCOL=['#ffffff','#f3ebdd','#e3c98a','#d2ae62','#8a2742','#5a1022','#2b2a2e',
 var hasF=false;try{hasF='filter' in document.createElement('canvas').getContext('2d')}catch(e){}
 var P;
 var DIMS={'916':[1080,1920],'45':[1080,1350],'11':[1080,1080],'169':[1920,1080]};
-function newP(mode){return{mode:mode||'video',fmt:'916',clips:[],texts:[],ovs:[],subs:[],music:null,mv:.5,ov:1,frame:{on:true,style:'wine',bot:true,con:'+7 913 001 90 41 · Telegram @NAKalashnikov'},wm:{mode:mode==='photo'?'glass':'none',y:50,size:100,op:50,pl:false},label:{t:'',x:50,y:22,size:100,look:'g'},shade:{t:0,b:0,h:30},draw:[],icons:[],lay:null,card:{on:false,title:'',lines:'',x:50,y:62,w:88,look:'wine'},qr:{on:false,url:'https://t.me/NAKalashnikov',cap:'Мой канал в Telegram',x:84,y:64,size:100},sub:{y:72,size:1,look:'gl',hl:true},sel:null,cur:0,safe:false,playing:false}}
+function newP(mode){return{mode:mode||'video',fmt:'916',clips:[],texts:[],ovs:[],subs:[],music:null,mv:.5,ov:1,frame:{on:true,style:'glass',look:'lux',bot:true,con:'+7 913 001 90 41 · Telegram @NAKalashnikov'},wm:{mode:mode==='photo'?'glass':'none',y:50,size:100,op:50,pl:false},label:{t:'',x:50,y:22,size:100,look:'g'},shade:{t:0,b:0,h:30},draw:[],icons:[],lay:null,card:{on:false,title:'',lines:'',x:50,y:62,w:88,look:'wine'},qr:{on:false,url:'https://t.me/NAKalashnikov',cap:'Мой канал в Telegram',x:84,y:64,size:100},sub:{y:72,size:1,look:'gl',hl:true},sel:null,cur:0,safe:false,playing:false}}
 /* ---------- время ---------- */
 function L(c){return c.kind==='v'?Math.max(.1,(c.b-c.a)/c.speed):c.dur}
 function starts(){var a=[],s=0;P.clips.forEach(function(c){a.push(s);s+=L(c)});return a}
@@ -1825,8 +1824,31 @@ function fontsOK(){try{return document.fonts.check('700 20px Montserrat')&&docum
 function blitStatic(ctx,W,H,name,key,fn){var id=name+W,s=SC[id];key=key+'|'+W+'x'+H+'|'+fontsOK();
   if(!s||s.key!==key){if(!s)s=SC[id]={c:document.createElement('canvas')};s.c.width=W;s.c.height=H;fn(s.c.getContext('2d'));s.key=key}
   ctx.drawImage(s.c,0,0)}
+function cA(c,a){c=String(c||'#000000');if(c.charAt(0)==='#'&&c.length>=7)return hexA(c,a);var m=c.match(/rgba?\(([^)]+)\)/);if(m){var q=m[1].split(',');return 'rgba('+q[0]+','+q[1]+','+q[2]+','+(a*(q[3]==null?1:parseFloat(q[3])))+')'}return c}
+function hair(ctx,x1,x2,y,th,col){var g=ctx.createLinearGradient(x1,0,x2,0);g.addColorStop(0,cA(col,0));g.addColorStop(.5,col);g.addColorStop(1,cA(col,0));ctx.fillStyle=g;ctx.fillRect(x1,y-th/2,x2-x1,th)}
+function diamond(ctx,x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.fill()}
+function corners(ctx,x,y,w,h,L,th,col){ctx.fillStyle=col;[[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(function(c){ctx.fillRect(c[2]>0?c[0]:c[0]-L,c[1]-(c[3]<0?th:0)+(c[3]<0?th:0)-th/2*0,L,th);ctx.fillRect(c[2]>0?c[0]-th/2*0:c[0]-th,c[3]>0?c[1]:c[1]-L,th,L)})}
+function drawBarsLux(ctx,W,H,k,f,s,lux){
+  var bg=f.bgc||s.bg,gold=f.lnc||s.ln,nc=f.nc||s.tx,tc=f.tgc||s.tg,h=160*k;if(gold==='#d2ae62')gold='#dcb86a';
+  function fill(y0,hh,up){ctx.fillStyle=bg;ctx.fillRect(0,y0,W,hh);if(lux){var g=ctx.createLinearGradient(0,y0,0,y0+hh);g.addColorStop(up?1:0,'rgba(255,255,255,.08)');g.addColorStop(up?0:1,'rgba(0,0,0,.22)');ctx.fillStyle=g;ctx.fillRect(0,y0,W,hh)}}
+  if(f.on){
+    fill(0,h,false);
+    var nf=38*k,ls=nf*.30,a='KALASHNIKOV',b='ESTATE';ctx.textBaseline='alphabetic';ctx.fillStyle=nc;
+    ctx.font='600 '+nf+'px Montserrat,Inter,sans-serif';var wa=txW(ctx,a,ls);ctx.font='300 '+nf+'px Montserrat,Inter,sans-serif';var wb=txW(ctx,b,ls),gp=nf*.55,x0=(W-(wa+gp+wb))/2,yb=h*.44;
+    ctx.font='600 '+nf+'px Montserrat,Inter,sans-serif';tput(ctx,a,x0,yb,ls,'l','f');
+    ctx.font='300 '+nf+'px Montserrat,Inter,sans-serif';tput(ctx,b,x0+wa+gp,yb,ls,'l','f');
+    var oy=h*.60,cx=W/2;hair(ctx,cx-190*k,cx-16*k,oy,1.6*k,gold);hair(ctx,cx+16*k,cx+190*k,oy,1.6*k,gold);diamond(ctx,cx,oy,5*k,gold);
+    var tf=16*k;ctx.font='600 '+tf+'px Montserrat,Inter,sans-serif';ctx.fillStyle=tc;spaced(ctx,'СОМЕЛЬЕ НЕДВИЖИМОСТИ',cx,h*.60+30*k,tf*.5,'center');
+    ctx.fillStyle=gold;ctx.fillRect(0,h,W,3*k);hair(ctx,W*.1,W*.9,h-10*k,1.4*k,cA(gold,.55));
+    if(lux)corners(ctx,22*k,22*k,W-44*k,h-44*k,26*k,1.8*k,cA(gold,.75))}
+  if(botOn()){var bh=botH(k),y0=H-bh,st=TS(f,'c',{f:'ms',fw:500,ls:14,caps:true,c:tc}),txt=tcase(st,f.con),al=f.cal||'c',mg=40*k,fs=24*k*st.sz;
+    fill(y0,bh,true);ctx.fillStyle=gold;ctx.fillRect(0,y0-3*k,W,3*k);hair(ctx,W*.1,W*.9,y0+10*k,1.4*k,cA(gold,.55));
+    do{ctx.font=tfont(st,fs);if(txW(ctx,txt,st.ls*fs)<=W-80*k)break;fs-=1}while(fs>10);
+    ctx.fillStyle=st.c;ctx.textBaseline='alphabetic';tput(ctx,txt,al==='l'?mg:al==='r'?W-mg:W/2,y0+bh/2+fs*.38+4*k,st.ls*fs,al,'f');
+    if(lux)corners(ctx,22*k,y0+22*k,W-44*k,bh-44*k,18*k,1.8*k,cA(gold,.75))}}
 function drawBars(ctx,W,H,k){
   var f=P.frame;if(!f.on&&!botOn())return;var s=BS[f.style]||BS.wine,h=160*k;ctx.save();var bg=f.bgc||s.bg;
+  if(f.look==='boutique'||f.look==='lux'){drawBarsLux(ctx,W,H,k,f,s,f.look==='lux');ctx.restore();return}
   if(f.on){
   ctx.fillStyle=bg;ctx.fillRect(0,0,W,h);var gl=ctx.createLinearGradient(0,0,W,0);gl.addColorStop(0,'#b8923f');gl.addColorStop(.5,'#f0dba0');gl.addColorStop(1,'#b8923f');ctx.fillStyle=f.lnc||(s.ln.charAt(0)==='#'&&s.ln==='#d2ae62'?gl:s.ln);ctx.fillRect(0,h,W,3*k);
   var qh=70*k,qy=(h-qh)/2-1*k,qw=drawQuote(ctx,46*k,qy,qh,s.qt),nx=46*k+qw+18*k;
@@ -2290,9 +2312,9 @@ var TOOLS={
   sh.appendChild(row(btn('Выключить звук видео','',function(){p.ov=0;buildPanel()}),btn('Музыка фоном','',function(){p.mv=.25;S.setMus();buildPanel()})));
   sh.appendChild(el('p',{'class':'hint'},'Громкость отдельного клипа настраивается в «Клип».'))},
  frame:function(sh){var p=P(),f=p.frame;sh.appendChild(head('Рамка'));
-  sh.appendChild(seg('Формат кадра',[['916','Reels · Stories · Shorts'],['45','Пост 4:5'],['11','Квадрат 1:1'],['169','YouTube 16:9']],function(){return p.fmt},function(v){setFmt(v);buildPanel()}));
-  sh.appendChild(el('p',{'class':'hint'},({'916':'1080×1920 (9:16): Reels и Stories Instagram, YouTube Shorts, клипы ВКонтакте, сторис Telegram и MAX. Размер 1601×2846 не нужен: соцсети всё равно сожмут до 1080.','45':'1080×1350 (4:5): пост Instagram, пост ВКонтакте, Telegram и MAX.','11':'1080×1080 (1:1): квадратный пост ВКонтакте, Telegram, MAX.','169':'1920×1080 (16:9): YouTube, видео ВКонтакте, Telegram.'})[p.fmt]));
+  sh.appendChild(seg('Формат кадра',[['916','9:16'],['45','4:5'],['11','1:1'],['169','16:9']],function(){return p.fmt},function(v){setFmt(v);buildPanel()}));
   sh.appendChild(seg('Шапка с логотипом',[[true,'Показать'],[false,'Скрыть']],function(){return f.on},function(v){f.on=v}));
+  sh.appendChild(seg('Оформление',[['classic','Классика'],['boutique','Бутик'],['lux','Люкс']],function(){return f.look||'classic'},function(v){f.look=v;buildPanel()}));
   sh.appendChild(seg('Стиль',[['wine','Бордо'],['graph','Графит'],['light','Светлая'],['glass','Стекло']],function(){return f.style},function(v){f.style=v;delete f.bgc;delete f.nc;delete f.tgc;delete f.lnc;buildPanel()}));
   sh.appendChild(acc('Шапка и полоса: свои цвета',function(b){b.appendChild(colF('Цвет фона шапки и полосы',f,'bgc',null));b.appendChild(colF('Название',f,'nc',null));b.appendChild(colF('Подзаголовок и контакты',f,'tgc',null));b.appendChild(colF('Линия',f,'lnc',null))}));
   sh.appendChild(seg('Нижняя полоса с контактами',[[true,'Показать'],[false,'Скрыть']],function(){return !!f.bot},function(v){f.bot=v;buildPanel()}));
