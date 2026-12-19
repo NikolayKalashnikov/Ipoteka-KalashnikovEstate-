@@ -146,6 +146,7 @@ body.drawing #pvw{cursor:crosshair;touch-action:none}
 <div id="prog"><div class="bx"><b id="pT">Собираю видео</b><div class="bar"><i id="pB"></i></div><div class="hint" id="pM"></div><button class="b" id="pX">Остановить</button></div></div>
 <input type="file" id="fMedia" accept="video/*,image/*" multiple hidden>
 <input type="file" id="fOv" accept="image/*" multiple hidden>
+<input type="file" id="fCover" accept="image/*" hidden>
 <input type="file" id="fMus" accept="audio/*" hidden>
 <div id="fs"><canvas id="fsc"></canvas><button type="button" class="x" id="fsX" aria-label="Закрыть">✕</button><button type="button" class="pl" id="fsP" aria-label="Играть">▶</button></div>
 <input type="file" id="fZone" accept="image/*,video/*" hidden>
@@ -2053,12 +2054,24 @@ function drawSubs(ctx,W,H,k,t){
       ctx.fillStyle=idx===hi?'#e8c77f':'#ffffff';ctx.fillText(w,x,y);ctx.shadowColor='transparent';x+=ww+sp})});
   ctx.restore()}
 var HIT=[];
+function wrapLines(ctx,txt,maxW,ls){var out=[];String(txt).split('\n').forEach(function(par){var ws=par.split(' ').filter(Boolean),cur='';ws.forEach(function(w){var t=cur?cur+' '+w:w;if(cur&&txW(ctx,t,ls)>maxW){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur)});return out}
+function drawCover(ctx,W,H,k,c){var ti=String(c.ct||'').trim(),sb=String(c.cs||'').trim();if(c.cdim!==0){var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(0,0,0,.35)');g.addColorStop(.35,'rgba(0,0,0,0)');g.addColorStop(.55,'rgba(0,0,0,.25)');g.addColorStop(1,'rgba(0,0,0,.72)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+  if(!ti&&!sb)return;var cr=contentRect(W,H,k),cy=cr.y+cr.h*((c.cy==null?64:c.cy)/100),gold='#dcb86a',sz=(c.csz==null?100:c.csz)/100;ctx.save();ctx.textBaseline='alphabetic';
+  var fs=118*k*sz,ls=fs*.06,maxW=W*.84,lines=[];
+  for(;;){ctx.font='500 '+fs+'px Cinzel,"Cormorant Garamond",Georgia,serif';ls=fs*.06;lines=wrapLines(ctx,ti.toUpperCase(),maxW,ls);if(lines.length<=3&&lines.every(function(x){return txW(ctx,x,ls)<=maxW})||fs<30*k)break;fs-=4*k}
+  var lh=fs*1.18,sf=Math.max(18*k,fs*.27),th=lines.length*lh,blockH=th+(sb?(sf*2.4+fs*.5):0),y0=cy-blockH/2+fs*.9;
+  ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=fs*.3;ctx.shadowOffsetY=fs*.05;ctx.fillStyle=c.ctc||'#ffffff';
+  lines.forEach(function(x,i){tput(ctx,x,W/2,y0+i*lh,ls,'c','f')});ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  if(sb){var ly=y0+(lines.length-1)*lh+fs*.42,w2=Math.min(W*.5,Math.max(180*k,txW(ctx,lines[lines.length-1]||'',ls)*.5));hair(ctx,W/2-w2/2-14*k,W/2-14*k,ly,2*k,gold);hair(ctx,W/2+14*k,W/2+w2/2+14*k,ly,2*k,gold);diamond(ctx,W/2,ly,6*k,gold);
+    ctx.font='600 '+sf+'px Montserrat,Inter,sans-serif';ctx.fillStyle=c.csc||'#f0dba0';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=sf*.6;var sl=wrapLines(ctx,sb.toUpperCase(),W*.8,sf*.28);sl.forEach(function(x,i){tput(ctx,x,W/2,ly+sf*1.9+i*sf*1.5,sf*.28,'c','f')})}
+  ctx.restore()}
 function render(ctx,W,H,t,ui){
   var k=Math.min(W,H)/W0;ctx.save();ctx.clearRect(0,0,W,H);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   var l=loc(t);if(l){drawMedia(ctx,W,H,l.c,k);if(l.i>0&&l.c.tr&&l.c.tr!=='none'&&l.lt<.45){var a=1-l.lt/.45;ctx.fillStyle=l.c.tr==='flash'?'rgba(255,255,255,'+(a*.95)+')':'rgba(0,0,0,'+(a*.95)+')';ctx.fillRect(0,0,W,H)}}
   var hit=[];
   var lh_=drawLayout(ctx,W,H,k,ui);lh_.forEach(function(h){hit.push(h)});
   drawShade(ctx,W,H,k);
+  if(l&&l.c.cover)drawCover(ctx,W,H,k,l.c);
   if(P.wm&&P.wm.mode!=='none')blitStatic(ctx,W,H,'wm',JSON.stringify(P.wm),function(x){drawWm(x,W,H,k)});
   P.ovs.forEach(function(o){if(vis(o,t)){var b=drawOv(ctx,W,H,k,o);if(b)hit.push({k:'ov',id:o.id,b:b})}});
   if(P.frame.on||botOn())blitStatic(ctx,W,H,'bars',JSON.stringify(P.frame),function(x){drawBars(x,W,H,k)});
@@ -2163,7 +2176,7 @@ function buildStrip(){
   var st=$('strip'),ph=$('ph');[].slice.call(st.querySelectorAll('.blk')).forEach(function(b){b.remove()});
   var p=P();p.clips.forEach(function(c,i){var b=el('div',{'class':'blk'+(p.sel&&p.sel.k==='clip'&&p.sel.id===c.id?' on':''),'data-i':i,role:'button','aria-label':'Кадр '+(i+1)});
     b.style.width=clamp(S.L(c)*64,74,520)+'px';if(c.th){try{b.style.backgroundImage='url('+(c.thu||(c.thu=c.th.toDataURL('image/jpeg',.7)))+')'}catch(e){}}else if(c.kind==='s')b.style.background='linear-gradient(135deg,#3a0f1b,#17120f)';
-    b.appendChild(el('span',null,(p.mode==='photo'?'Кадр '+(i+1):(i+1)+' · '+(c.kind==='v'?'Видео':c.kind==='i'?'Фото':'Слайд'))+' · '+S.L(c).toFixed(1)+' с'));
+    b.appendChild(el('span',null,(p.mode==='photo'?'Кадр '+(i+1):c.cover?'Обложка':(i+1)+' · '+(c.kind==='v'?'Видео':c.kind==='i'?'Фото':'Слайд'))+' · '+S.L(c).toFixed(1)+' с'));
     b.addEventListener('click',function(){p.sel={k:'clip',id:c.id};S.seek(S.starts()[i]+.01);buildStrip();if(tool==='clip'||tool==='nums'||tool==='filt')buildPanel();S.draw()});st.appendChild(b)});
   $('tl').style.display=p.clips.length?'':'none'}
 function setScrubMax(){var t=S.T();$('scrub').max=Math.max(.01,t);$('scrub').step=0.01;$('scrub').disabled=!t;$('bPlay').disabled=!t}
@@ -2213,6 +2226,7 @@ var TOOLS={
  clip:function(sh){var p=P(),c=curClip(),ix=c?p.clips.indexOf(c):-1;sh.appendChild(head(p.mode==='photo'?'Кадр':'Клип'));
   if(!c){sh.appendChild(el('p',{'class':'hint'},'Нажмите «＋ Добавить» и выберите видео или фото.'));return}
   sh.appendChild(el('p',{'class':'hint'},(p.mode==='photo'?'Кадр ':'Клип ')+(ix+1)+' из '+p.clips.length+' · '+S.L(c).toFixed(1)+' с'));
+  if(p.mode==='video')sh.appendChild(coverUI());
   var r1=row(c.kind==='v'?btn('Разделить','p',function(){splitAt()}):null,btn('Копия','',function(){dupClip()}),btn('◀ Раньше','',function(){moveClip(-1)}),btn('Позже ▶','',function(){moveClip(1)}),btn('Удалить','d',function(){delClip()}));sh.appendChild(r1);
   if(c.kind==='v'){sh.appendChild(rng('Начало клипа (обрезка)',function(){return c.a},function(v){c.a=Math.min(v,c.b-.2);fixCur()},0,c.src,.05,function(v){return v.toFixed(2)+' с'}));
     sh.appendChild(rng('Конец клипа (обрезка)',function(){return c.b},function(v){c.b=Math.max(v,c.a+.2);fixCur()},0,c.src,.05,function(v){return v.toFixed(2)+' с'}));
@@ -2427,11 +2441,47 @@ function buildPanel(){var sh=$('sheet');sh.innerHTML='';if(!tool){sh.classList.r
 /* ===== правки клипов ===== */
 function fixCur(){var t=S.T();if(P().cur>t)P().cur=t;setScrubMax();S.sync(P().cur,false);buildStripLazy()}
 var bsT=0;function buildStripLazy(){clearTimeout(bsT);bsT=setTimeout(buildStrip,120)}
+
+/* ---------- обложка ---------- */
+var COV={sec:1};
+function coverClip(){var p=P();return p.clips[0]&&p.clips[0].cover?p.clips[0]:null}
+function shiftTimes(p,d){if(!d)return;[p.texts,p.icons||[],p.ovs].forEach(function(a){a.forEach(function(o){if(o.t0===0&&o.t1<0)return;o.t0=Math.max(0,o.t0+d);if(o.t1>=0)o.t1=Math.max(o.t0+.2,o.t1+d)})});
+  p.subs.forEach(function(x){x.t0=Math.max(0,x.t0+d);x.t1=Math.max(x.t0+.2,x.t1+d);if(x.wt)x.wt=x.wt.map(function(w){return Math.max(0,w+d)})})}
+function setCover(src,name){var p=P();if(p.lay){toast('Обложка работает без сетки макета. Уберите макет.',4000);return false}
+  var old=coverClip(),c=baseClip('i',name||'Обложка');c.img=src;c.th=shrink(src,src.width,src.height,360);c.cover=true;c.dur=old?old.dur:1.2;
+  if(old){c.ct=old.ct;c.cs=old.cs;c.cy=old.cy;c.csz=old.csz;c.cdim=old.cdim;c.ctc=old.ctc;c.csc=old.csc;c.id=old.id;p.clips[0]=c}else{p.clips.unshift(c);shiftTimes(p,c.dur)}
+  p.sel={k:'clip',id:c.id};S.seek(.05);afterEdit(true);return true}
+function setCoverDur(v){var p=P(),c=coverClip();if(!c)return;var d=v-c.dur;c.dur=v;shiftTimes(p,d);buildStrip();setScrubMax();S.draw()}
+function delCover(){var p=P(),c=coverClip();if(!c)return;p.clips.shift();shiftTimes(p,-c.dur);var n=p.clips[0];p.sel=n?{k:'clip',id:n.id}:null;if(S.T()<p.cur)p.cur=S.T();S.seek(.05);afterEdit(true);toast('Обложка убрана',1800)}
+async function coverFromFrame(){var p=P(),cv=coverClip(),off=cv?S.L(cv):0,tt=off+COV.sec,st=S.starts(),idx=-1;
+  p.clips.forEach(function(c,i){if(c.cover)return;if(idx<0&&tt<st[i]+S.L(c)-1e-6)idx=i});if(idx<0)idx=p.clips.length-1;var c=p.clips[idx];if(!c||c.cover){toast('Сначала добавьте видео или фото.');return}
+  toast('Беру кадр…',4000);var cn=document.createElement('canvas');
+  if(c.kind==='v'){var lt=clamp(tt-st[idx],0,S.L(c)),src=clamp(c.a+lt*c.speed,0,Math.max(0,c.el.duration-.05));
+    if(Math.abs(c.el.currentTime-src)>.02){c.el.currentTime=src;try{await waitEvt(c.el,'seeked',3000)}catch(e){}}
+    var v=c.el;if(!v.videoWidth){toast('Не получилось взять кадр.');return}cn.width=v.videoWidth;cn.height=v.videoHeight;cn.getContext('2d').drawImage(v,0,0,cn.width,cn.height)}
+  else if(c.kind==='i'){cn.width=c.img.width;cn.height=c.img.height;cn.getContext('2d').drawImage(c.img,0,0)}
+  else{toast('Для слайда кадр взять нельзя.');return}
+  if(setCover(cn,'Обложка · кадр '+COV.sec.toFixed(1)+' с'))toast('Обложка готова. Добавьте подпись ниже.',3500)}
+$('fCover').addEventListener('change',async function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var im=await loadImage(f);if(!im){toast('Не удалось открыть фото. Если это HEIC, выберите JPG или PNG.',6000);return}if(setCover(im,'Обложка · фото'))toast('Обложка готова. Добавьте подпись ниже.',3500)});
+function coverUI(){var p=P(),cv=coverClip(),w=el('div',{'class':'f'});w.appendChild(head('Обложка'));
+  if(p.lay){w.appendChild(el('p',{'class':'hint'},'Обложка работает без сетки макета.'));return w}
+  w.appendChild(el('p',{'class':'hint'},'Первый кадр ролика: в Instagram он виден в ленте и профиле. Либо ваше фото, либо кадр из ролика на нужной секунде, с подписью.'));
+  var vd=Math.max(1,S.T()-(cv?S.L(cv):0));COV.sec=Math.min(COV.sec,vd);
+  w.appendChild(rng('Секунда кадра из ролика',function(){return COV.sec},function(v){COV.sec=v},0,Math.round(vd*10)/10,.1,function(v){return v.toFixed(1)+' с'}));
+  w.appendChild(row(btn(cv?'Заменить кадром':'Обложка из кадра','p',coverFromFrame),btn(cv?'Заменить фото':'Обложка из фото','',function(){$('fCover').click()})));
+  if(cv){w.appendChild(rng('Сколько показывать',function(){return cv.dur},setCoverDur,.5,3,.1,function(v){return v.toFixed(1)+' с'}));
+    w.appendChild(field('Заголовок обложки','area',function(){return cv.ct||''},function(v){cv.ct=v},'Например: ЖК «Фридом Сити»'));
+    w.appendChild(field('Подпись под заголовком','text',function(){return cv.cs||''},function(v){cv.cs=v},'от 6,2 млн · сдача 2027'));
+    w.appendChild(rng('Размер заголовка',function(){return cv.csz==null?100:cv.csz},function(v){cv.csz=v},50,160,1,function(v){return v+' %'}));
+    w.appendChild(rng('Положение по высоте',function(){return cv.cy==null?64:cv.cy},function(v){cv.cy=v},15,90,1,function(v){return v+' %'}));
+    w.appendChild(seg('Затемнение для читаемости',[[1,'Да'],[0,'Нет']],function(){return cv.cdim===0?0:1},function(v){cv.cdim=+v}));
+    w.appendChild(row(btn('Скачать PNG обложки','p',function(){exportPng(0)}),btn('Убрать обложку','d',delCover)))}
+  return w}
 function splitAt(){var p=P(),l=S.loc(p.cur);if(!l||l.c.kind!=='v'||l.lt<.2||S.L(l.c)-l.lt<.2){toast('Поставьте ползунок внутри клипа, не у самого края.');return}
   var c=l.c,srcT=c.a+l.lt*c.speed,n=Object.assign({},c);n.id=S.uid();n.a=srcT;n.tr='none';n.g='';n.cap='';c.b=srcT;p.clips.splice(p.clips.indexOf(c)+1,0,n);p.sel={k:'clip',id:n.id};afterEdit();toast('Клип разделён')}
-function dupClip(){var p=P(),c=curClip();if(!c)return;var n=Object.assign({},c);n.id=S.uid();p.clips.splice(p.clips.indexOf(c)+1,0,n);p.sel={k:'clip',id:n.id};afterEdit();toast('Копия добавлена')}
-function moveClip(d){var p=P(),c=curClip();if(!c)return;var i=p.clips.indexOf(c),j=i+d;if(j<0||j>=p.clips.length)return;p.clips.splice(i,1);p.clips.splice(j,0,c);S.seek(S.starts()[j]+.01);afterEdit()}
-function delClip(){var p=P(),c=curClip();if(!c)return;var i=p.clips.indexOf(c);p.clips.splice(i,1);if(c.kind==='v'&&!p.clips.some(function(x){return x.el===c.el})){try{c.el.pause()}catch(e){}}
+function dupClip(){var p=P(),c=curClip();if(!c)return;if(c.cover){toast('Обложку копировать нельзя.');return}var n=Object.assign({},c);n.id=S.uid();p.clips.splice(p.clips.indexOf(c)+1,0,n);p.sel={k:'clip',id:n.id};afterEdit();toast('Копия добавлена')}
+function moveClip(d){var p=P(),c=curClip();if(!c)return;if(c.cover){toast('Обложка всегда первая.');return}var i=p.clips.indexOf(c),j=i+d;if(j<0||j>=p.clips.length)return;if(j===0&&p.clips[0].cover)return;p.clips.splice(i,1);p.clips.splice(j,0,c);S.seek(S.starts()[j]+.01);afterEdit()}
+function delClip(){var p=P(),c=curClip();if(!c)return;if(c.cover){delCover();return}var i=p.clips.indexOf(c);p.clips.splice(i,1);if(c.kind==='v'&&!p.clips.some(function(x){return x.el===c.el})){try{c.el.pause()}catch(e){}}
   var n=p.clips[Math.min(i,p.clips.length-1)];p.sel=n?{k:'clip',id:n.id}:null;if(S.T()<p.cur)p.cur=S.T();S.seek(n?S.starts()[p.clips.indexOf(n)]+.01:0);afterEdit();toast('Клип удалён',1800)}
 var DR={k:'pen',c:'#d2ae62',w:10};
 function addIcon(x){var p=P();p.icons=p.icons||[];var o=Object.assign({id:S.uid(),x:50,y:40,s:16,c:'#d2ae62',op:100,t0:0,t1:-1},x);p.icons.push(o);p.sel={k:'icon',id:o.id};openTool('icons');S.draw()}
