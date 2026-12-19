@@ -1863,6 +1863,15 @@ function drawBars(ctx,W,H,k){
     ctx.fillStyle=st.c;ctx.textBaseline='alphabetic';tput(ctx,txt,al==='l'?mg:al==='r'?W-mg:W/2,H-bh/2+fs*.35,st.ls*fs,al,'f')}
   ctx.restore()}
 function drawWm(ctx,W,H,k){var w=P.wm;if(!w||w.mode==='none')return;var o=(w.op==null?50:w.op)/100,txt=String(w.wt==null?'KalashnikovEstate':w.wt),wf=100,sc=(w.size||100)/100,rx=0,rw=W,ry=0,rh=H;ctx.save();
+  if((P.frame.look==='lux'||P.frame.look==='boutique')&&w.wf==null&&w.sf==null){
+    var lt=tcase({caps:true},w.wt==null?'KALASHNIKOV ESTATE':w.wt),sb=w.ws==null?'СОМЕЛЬЕ НЕДВИЖИМОСТИ':String(w.ws).toUpperCase();
+    if(lt){var fs=60*k;ctx.font='500 '+fs+'px Montserrat,Inter,sans-serif';var lw=txW(ctx,lt,fs*.3);fs=Math.floor(fs*Math.min(1,W*.62*sc/Math.max(1,lw)));ctx.font='500 '+fs+'px Montserrat,Inter,sans-serif';
+      var ls2=fs*.3,cy=(H-fs*3)*w.y/100+fs*1.5,al=.42+.5*o,gd='#dcb86a';
+      ctx.textBaseline='alphabetic';ctx.shadowColor='rgba(0,0,0,'+(.55*o+.2)+')';ctx.shadowBlur=fs*.35;ctx.shadowOffsetY=fs*.06;
+      ctx.fillStyle=hexA(w.c||'#ffffff',al);var tw2=tput(ctx,lt,W/2,cy,ls2,'c','f');ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      var ly=cy+fs*.62;hair(ctx,W/2-tw2*.3,W/2-fs*.4,ly,Math.max(1.2,fs*.035),cA(gd,al));hair(ctx,W/2+fs*.4,W/2+tw2*.3,ly,Math.max(1.2,fs*.035),cA(gd,al));diamond(ctx,W/2,ly,fs*.1,cA(gd,al));
+      if(sb){var sf2=Math.max(8*k,fs*.36);ctx.font='600 '+sf2+'px Montserrat,Inter,sans-serif';ctx.fillStyle=hexA(w.c||'#ffffff',al*.85);ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=sf2*.5;spaced(ctx,sb,W/2,ly+fs*.62,sf2*.5,'center')}}
+    ctx.restore();return}
   var st=TS(w,'w',{f:'cl',fw:700,c:'#ffffff'}),ws=TS(w,'s',{f:'in',fw:600,ls:25,caps:true,c:'#ffffff'}),wc=st.c;txt=tcase(st,txt);if(!txt){ctx.restore();return}
   ctx.font=tfont(st,wf);wf=Math.floor(wf*Math.min(rw*.8,1400*k)*sc/Math.max(1,txW(ctx,txt,st.ls*wf))*(w.wsz==null?1:w.wsz/100));
   ctx.font=tfont(st,wf);var tw=txW(ctx,txt,st.ls*wf),bw=tw+wf*.9,bh=wf*1.7,bx=rx+(rw-bw)/2,by=ry+(rh-bh)*w.y/100,r=bh*.18;
