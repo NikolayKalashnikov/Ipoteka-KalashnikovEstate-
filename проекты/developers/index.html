@@ -63,6 +63,9 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red)}
 .kv a{color:#fff;font-weight:600}
 .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#fff}
 .badge.st-soon{color:#111}
+.warn{background:#2a2412;border:1px solid #5b4a14;border-left:4px solid var(--soon);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.warn b{display:block;color:var(--soon);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.src{font-size:13px;color:var(--muted)}.src a{color:var(--muted)}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:6;border-radius:999px;padding:14px 20px}
 .actions{display:flex;gap:10px;margin:6px 0 14px}
@@ -97,7 +100,11 @@ var KEY='ke_developers_v1';
 var STATUS={build:{n:'Строится',c:'st-build'},soon:{n:'Скоро сдаётся',c:'st-soon'},done:{n:'Сдан',c:'st-done'}};
 var ORDER=['build','soon','done'];
 var db=load();
-var nav={sec:db.sections[0].id,dev:null,cx:null,q:''};
+var nav={sec:db.sections[0].id,dev:null,cx:null,q:'',st:''};
+function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
+function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
+function dateKey(s){s=String(s||'');var m=s.match(/([1-4])\s*кв\.?\s*(20\d\d)/i);if(m)return +m[2]*10+ +m[1];m=s.match(/20\d\d/);return m?+m[0]*10+5:null}
+function cmpDate(a,b,desc){var x=dateKey(a),y=dateKey(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return desc?y-x:x-y}
 
 function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -140,7 +147,9 @@ function viewList(){
     if(!q)return true;
     return d.name.toLowerCase().indexOf(q)>-1||d.complexes.some(function(c){return c.name.toLowerCase().indexOf(q)>-1});
   }).sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
-  var h=tabs+'<input class="search" id="q" placeholder="Поиск по застройщику или ЖК" value="'+esc(nav.q)+'">';
+  var h=tabs+'<input class="search" id="q" placeholder="Поиск по застройщику или ЖК" value="'+esc(nav.q)+'">'+
+    '<div class="tabs" style="padding-top:0">'+[['','Все'],['build','Строится'],['soon','Скоро сдаётся'],['done','Сдан']].map(function(s){return '<button class="tab'+((nav.st||'')===s[0]?' on':'')+'" data-act="st" data-id="'+s[0]+'">'+s[1]+'</button>'}).join('')+'</div>';
+  if(nav.st)return h+flatView(q);
   if(!list.length)h+='<div class="empty">'+(nav.q?'Ничего не найдено':'Пока пусто.<br>Нажми «+ Застройщик», чтобы добавить первого.')+'</div>';
   list.forEach(function(d){
     h+='<div class="item" data-act="dev" data-id="'+d.id+'"><div class="t"><div class="n">'+esc(d.name)+'</div>'+
@@ -148,20 +157,38 @@ function viewList(){
   });
   return h;
 }
+function flatView(q){
+  var rows=[];
+  db.developers.forEach(function(d){
+    if(d.section!==nav.sec)return;
+    d.complexes.forEach(function(c){
+      if(c.status!==nav.st)return;
+      if(q&&(c.name+' '+d.name).toLowerCase().indexOf(q)<0)return;
+      rows.push({d:d,c:c});
+    });
+  });
+  rows.sort(function(a,b){return cmpDate(a.c.date,b.c.date,nav.st==='done')||a.c.name.localeCompare(b.c.name,'ru')});
+  if(!rows.length)return '<div class="empty">Нет объектов с таким статусом</div>';
+  return '<div class="group">'+rows.length+' объектов'+(nav.st==='done'?', сначала недавно сданные':', по сроку сдачи')+'</div>'+rows.map(function(r){
+    return '<div class="item" data-act="cxd" data-dev="'+r.d.id+'" data-id="'+r.c.id+'"><span class="dot '+STATUS[r.c.status].c+'"></span><div class="t"><div class="n">'+esc(r.c.name)+(r.c.check?' ⚠':'')+'</div><div class="s">'+
+      [esc(r.d.name),r.c.date?esc(r.c.date):'',r.c.price_from?esc(r.c.price_from):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
+  }).join('');
+}
 function viewDeveloper(d){
   var h='<div class="actions"><button class="btn" data-act="addcx">+ Добавить объект</button><button class="btn ghost" data-act="move">Город: '+esc((sec(d.section)||{name:'—'}).name)+' ⇄</button></div>';
   var info='';
+  if(safeUrl(d.site))info+=kv('Сайт','<a href="'+esc(d.site)+'" target="_blank" rel="noopener">'+esc(hostOf(d.site))+'</a>');
   if(d.manager||d.phone)info+=kv('Менеджер по партнёрам',esc(d.manager||'—'))+(d.phone?kv('Телефон','<a href="'+telHref(d.phone)+'">'+esc(d.phone)+'</a>'):'');
   if(info)h+='<div class="box">'+info+'</div>';
   if(d.desc)h+='<div class="box"><h3>О застройщике</h3><p>'+esc(d.desc)+'</p></div>';
   if(!d.complexes.length)return h+'<div class="empty">Объектов пока нет.<br>Нажми «+ Добавить объект».</div>';
   ORDER.forEach(function(k){
-    var items=d.complexes.filter(function(c){return c.status===k});
+    var items=d.complexes.filter(function(c){return c.status===k}).sort(function(a,b){return cmpDate(a.date,b.date,k==='done')||a.name.localeCompare(b.name,'ru')});
     if(!items.length)return;
     h+='<div class="group"><span class="dot '+STATUS[k].c+'"></span>'+STATUS[k].n+' · '+items.length+'</div>';
     items.forEach(function(c){
-      h+='<div class="item" data-act="cx" data-id="'+c.id+'"><span class="dot '+STATUS[k].c+'"></span><div class="t"><div class="n">'+esc(c.name)+'</div>'+
-        '<div class="s">'+[c.date?'Сдача: '+esc(c.date):'',c.address?esc(c.address):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
+      h+='<div class="item" data-act="cx" data-id="'+c.id+'"><span class="dot '+STATUS[k].c+'"></span><div class="t"><div class="n">'+esc(c.name)+(c.check?' ⚠':'')+'</div>'+
+        '<div class="s">'+[c.date?'Сдача: '+esc(c.date):'',c.price_from?esc(c.price_from):'',c.address?esc(c.address):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
     });
   });
   return h;
@@ -170,10 +197,15 @@ function kv(a,b){return '<div class="kv"><span>'+a+'</span><span>'+b+'</span></d
 function viewComplex(d,c){
   var s=STATUS[c.status]||STATUS.build;
   var h='<div style="margin:14px 0"><span class="badge '+s.c+'">'+s.n+'</span></div>';
+  if(c.check)h+='<div class="warn"><b>К проверке</b>'+esc(c.check)+'</div>';
   var info='';
   if(c.date)info+=kv('Срок сдачи',esc(c.date));
   if(c.address)info+=kv('Район / адрес',esc(c.address));
   if(c.cls)info+=kv('Класс',esc(c.cls));
+  if(c.price_from)info+=kv('Цена от',esc(c.price_from));
+  if(c.finish)info+=kv('Отделка',esc(c.finish));
+  if(safeUrl(c.site))info+=kv('Сайт','<a href="'+esc(c.site)+'" target="_blank" rel="noopener">'+esc(hostOf(c.site))+'</a>');
+  info+=kv('Карта','<a href="https://yandex.ru/maps/?text='+encodeURIComponent([(sec(d.section)||{}).name,c.name,c.address].filter(Boolean).join(' '))+'" target="_blank" rel="noopener">Открыть</a>');
   if(c.manager)info+=kv('Менеджер по партнёрам',esc(c.manager));
   if(c.phone)info+=kv('Телефон','<a href="'+telHref(c.phone)+'">'+esc(c.phone)+'</a>');
   if(info)h+='<div class="box">'+info+'</div>';
@@ -182,7 +214,8 @@ function viewComplex(d,c){
   if(pr.length)h+='<div class="box"><h3>Плюсы</h3><ul class="pm pros">'+pr.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
   if(cn.length)h+='<div class="box"><h3>Минусы</h3><ul class="pm cons">'+cn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
   if(c.notes)h+='<div class="box"><h3>Заметки</h3><p>'+esc(c.notes)+'</p></div>';
-  if(!info&&!c.desc&&!pr.length&&!cn.length&&!c.notes)h+='<div class="empty">Карточка пустая. Нажми «Изменить», чтобы заполнить.</div>';
+  if(c.source||c.checked)h+='<div class="src">Данные: '+(safeUrl(c.source)?'<a href="'+esc(c.source)+'" target="_blank" rel="noopener">'+esc(hostOf(c.source))+'</a>':'внесены вручную')+(c.checked?', проверено '+esc(c.checked):'')+'</div>';
+  if(!c.desc&&!pr.length&&!cn.length&&!c.notes&&!c.check)h+='<div class="empty">Карточка пустая. Нажми «Изменить», чтобы заполнить.</div>';
   h+='<div class="actions"><button class="btn ghost" data-act="editcx">Изменить</button></div>';
   return h;
 }
@@ -217,6 +250,7 @@ function devFields(){return[
   {k:'name',l:'Название застройщика',req:1,p:'Например, Брусника'},
   {k:'manager',l:'Менеджер по работе с партнёрами',p:'Имя'},
   {k:'phone',l:'Телефон',t:'tel',p:'+7 ...'},
+  {k:'site',l:'Сайт застройщика',t:'url',p:'https://...'},
   {k:'section',l:'Город / раздел',t:'select',o:db.sections.map(function(s){return[s.id,s.name]})},
   {k:'desc',l:'Описание',t:'area',p:'Репутация, условия для агентов, комиссия, особенности'}
 ]}
@@ -226,12 +260,18 @@ function cxFields(){return[
   {k:'date',l:'Срок сдачи',p:'Например, 4 кв. 2027 или Сдан в 2022'},
   {k:'address',l:'Район / адрес'},
   {k:'cls',l:'Класс',p:'Эконом / комфорт / бизнес / премиум'},
+  {k:'price_from',l:'Цена от',p:'от 6 млн ₽ или от 120 тыс. ₽/м²'},
+  {k:'finish',l:'Отделка',p:'Черновая / предчистовая / чистовая'},
+  {k:'site',l:'Ссылка на сайт',t:'url',p:'https://...'},
   {k:'manager',l:'Менеджер по работе с партнёрами'},
   {k:'phone',l:'Телефон менеджера',t:'tel',p:'+7 ...'},
   {k:'desc',l:'Описание',t:'area'},
   {k:'pros',l:'Плюсы',t:'area',h:'Каждый пункт с новой строки'},
   {k:'cons',l:'Минусы',t:'area',h:'Каждый пункт с новой строки'},
-  {k:'notes',l:'Заметки',t:'area'}
+  {k:'notes',l:'Заметки',t:'area'},
+  {k:'check',l:'К проверке',t:'area',h:'Что нужно уточнить. Когда проверил, просто очисти поле.'},
+  {k:'source',l:'Источник данных',t:'url',p:'https://...'},
+  {k:'checked',l:'Проверено (дата)',p:'20.12.2026'}
 ]}
 
 /* ---------- events ---------- */
@@ -242,8 +282,10 @@ document.addEventListener('click',function(e){
   else if(a==='addsec'){
     form('Новый раздел',[{k:'name',l:'Название',req:1,p:'Например, Краснодар'}],{},function(o){var s={id:uid(),name:o.name};db.sections.push(s);nav.sec=s.id});
   }
-  else if(a==='dev'){nav.dev=id;nav.cx=null;render()}
+  else if(a==='dev'){nav.dev=id;nav.cx=null;nav.flat=false;render()}
   else if(a==='cx'){nav.cx=id;render()}
+  else if(a==='cxd'){nav.dev=el.getAttribute('data-dev');nav.cx=id;nav.flat=true;render()}
+  else if(a==='st'){nav.st=id;render()}
   else if(a==='editcx'){editCx()}
   else if(a==='addcx'){$('fab').onclick()}
   else if(a==='move'){
@@ -255,7 +297,7 @@ function editCx(){
   var d=dev(nav.dev),c=d.complexes.find(function(x){return x.id===nav.cx});
   form('Жилой комплекс',cxFields(),c,function(o){Object.assign(c,o)},function(){d.complexes=d.complexes.filter(function(x){return x.id!==c.id});nav.cx=null});
 }
-$('back').onclick=function(){if(nav.cx)nav.cx=null;else nav.dev=null;render()};
+$('back').onclick=function(){if(nav.cx){nav.cx=null;if(nav.flat){nav.dev=null;nav.flat=false}}else nav.dev=null;render()};
 $('edit').onclick=function(){
   var d=dev(nav.dev);
   if(nav.cx){editCx();return}
