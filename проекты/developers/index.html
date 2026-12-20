@@ -1,1 +1,305 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Застройщики • KalashnikovEstate</title>
+<style>
+:root{
+  --bg:#111;--card:#1b1b1b;--card2:#232323;--line:#2e2e2e;--text:#f1f1f1;--muted:#9a9a9a;
+  --red:#d62839;--build:#9b1c31;--soon:#e0b72e;--done:#2e9e5b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px 90px}
+header{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.hrow{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
+.brand{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700}
+h1{font-size:20px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.ib{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;line-height:1}
+.ib:active{background:#2c2c2c}
+.btn{background:var(--red);border:0;color:#fff;border-radius:12px;padding:12px 16px;font-weight:600}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.btn.danger{background:transparent;border:1px solid var(--build);color:#ff6b7a}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--muted)}
+.tab.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red)}
+.search{margin:12px 0}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.item:active{background:var(--card2)}
+.item .t{flex:1;min-width:0}
+.item .n{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.item .s{color:var(--muted);font-size:13px;margin-top:2px}
+.arrow{color:var(--muted);font-size:20px}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.st-build{background:var(--build)}.st-soon{background:var(--soon)}.st-done{background:var(--done)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--text)}
+.chip i{width:8px;height:8px;border-radius:50%;display:block}
+.group{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.box p{margin:0;white-space:pre-wrap}
+.pm{list-style:none;margin:0;padding:0}
+.pm li{padding:4px 0 4px 24px;position:relative}
+.pm li::before{position:absolute;left:0;font-weight:700}
+.pros li::before{content:"+";color:var(--done)}
+.cons li::before{content:"−";color:#ff6b7a}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.kv:last-child{border:0}.kv span:first-child{color:var(--muted)}
+.kv a{color:#fff;font-weight:600}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;color:#fff}
+.badge.st-soon{color:#111}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:6;border-radius:999px;padding:14px 20px}
+.actions{display:flex;gap:10px;margin:6px 0 14px}
+.actions .btn{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--card);border-radius:20px 20px 0 0;border:1px solid var(--line);width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{margin:0 0 14px;font-size:18px}
+.f{margin-bottom:12px}.f label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.sheet .row{display:flex;gap:10px;margin-top:16px}.sheet .row .btn{flex:1}
+.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;display:none}
+</style>
+</head>
+<body>
+<header><div class="hrow">
+  <button class="ib" id="back" style="display:none">‹</button>
+  <div style="flex:1;min-width:0"><div class="brand">KalashnikovEstate</div><h1 id="title">Застройщики</h1></div>
+  <button class="ib" id="edit" style="display:none">Изменить</button>
+  <button class="ib" id="menu">⋯</button>
+</div></header>
+<div class="wrap" id="app"></div>
+<button class="btn fab" id="fab">+ Добавить</button>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept="application/json" style="display:none">
 
+<script>
+(function(){
+var KEY='ke_developers_v1';
+var STATUS={build:{n:'Строится',c:'st-build'},soon:{n:'Скоро сдаётся',c:'st-soon'},done:{n:'Сдан',c:'st-done'}};
+var ORDER=['build','soon','done'];
+var db=load();
+var nav={sec:db.sections[0].id,dev:null,cx:null,q:''};
+
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function load(){
+  try{var d=JSON.parse(localStorage.getItem(KEY));if(d&&d.sections&&d.developers)return d}catch(e){}
+  return{sections:[{id:'nsk',name:'Новосибирск'},{id:'msk',name:'Москва'},{id:'zagorod',name:'Загородная'}],developers:[]};
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Не удалось сохранить в браузере — сделай экспорт')}}
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){el.style.display='none'},2500)}
+function sec(id){return db.sections.find(function(s){return s.id===id})}
+function dev(id){return db.developers.find(function(d){return d.id===id})}
+function lines(s){return String(s||'').split('\n').map(function(x){return x.trim()}).filter(Boolean)}
+function telHref(p){return 'tel:'+String(p).replace(/[^\d+]/g,'')}
+
+/* ---------- render ---------- */
+var $=function(id){return document.getElementById(id)};
+function render(){
+  var app=$('app'),title=$('title'),back=$('back'),edit=$('edit'),fab=$('fab');
+  var d=nav.dev?dev(nav.dev):null;
+  var cx=d&&nav.cx?d.complexes.find(function(c){return c.id===nav.cx}):null;
+  if(nav.dev&&!d){nav.dev=null;nav.cx=null}
+  if(nav.cx&&!cx)nav.cx=null;
+  back.style.display=d?'':'none';
+  edit.style.display=d?'':'none';
+  if(cx){title.textContent=cx.name;fab.style.display='none';app.innerHTML=viewComplex(d,cx)}
+  else if(d){title.textContent=d.name;fab.style.display='';fab.textContent='+ Жилой комплекс';app.innerHTML=viewDeveloper(d)}
+  else{title.textContent='Застройщики';fab.style.display='';fab.textContent='+ Застройщик';app.innerHTML=viewList()}
+  window.scrollTo(0,0);
+}
+function counts(d){
+  var c={build:0,soon:0,done:0};d.complexes.forEach(function(x){c[x.status]=(c[x.status]||0)+1});
+  return ORDER.filter(function(k){return c[k]}).map(function(k){return '<span class="chip"><i class="'+STATUS[k].c+'"></i>'+STATUS[k].n+': '+c[k]+'</span>'}).join('');
+}
+function viewList(){
+  var tabs='<div class="tabs">'+db.sections.map(function(s){return '<button class="tab'+(s.id===nav.sec?' on':'')+'" data-act="sec" data-id="'+s.id+'">'+esc(s.name)+'</button>'}).join('')+
+    '<button class="tab" data-act="addsec">+ раздел</button></div>';
+  var q=nav.q.toLowerCase();
+  var list=db.developers.filter(function(d){
+    if(d.section!==nav.sec)return false;
+    if(!q)return true;
+    return d.name.toLowerCase().indexOf(q)>-1||d.complexes.some(function(c){return c.name.toLowerCase().indexOf(q)>-1});
+  }).sort(function(a,b){return a.name.localeCompare(b.name,'ru')});
+  var h=tabs+'<input class="search" id="q" placeholder="Поиск по застройщику или ЖК" value="'+esc(nav.q)+'">';
+  if(!list.length)h+='<div class="empty">'+(nav.q?'Ничего не найдено':'Пока пусто.<br>Нажми «+ Застройщик», чтобы добавить первого.')+'</div>';
+  list.forEach(function(d){
+    h+='<div class="item" data-act="dev" data-id="'+d.id+'"><div class="t"><div class="n">'+esc(d.name)+'</div>'+
+      '<div class="chips">'+(d.complexes.length?counts(d):'<span class="s">ЖК пока нет</span>')+'</div></div><div class="arrow">›</div></div>';
+  });
+  return h;
+}
+function viewDeveloper(d){
+  var h='';
+  var info='';
+  if(d.manager||d.phone)info+=kv('Менеджер по партнёрам',esc(d.manager||'—'))+(d.phone?kv('Телефон','<a href="'+telHref(d.phone)+'">'+esc(d.phone)+'</a>'):'');
+  if(info)h+='<div class="box">'+info+'</div>';
+  if(d.desc)h+='<div class="box"><h3>О застройщике</h3><p>'+esc(d.desc)+'</p></div>';
+  if(!d.complexes.length)return h+'<div class="empty">Жилых комплексов пока нет.<br>Нажми «+ Жилой комплекс».</div>';
+  ORDER.forEach(function(k){
+    var items=d.complexes.filter(function(c){return c.status===k});
+    if(!items.length)return;
+    h+='<div class="group"><span class="dot '+STATUS[k].c+'"></span>'+STATUS[k].n+' · '+items.length+'</div>';
+    items.forEach(function(c){
+      h+='<div class="item" data-act="cx" data-id="'+c.id+'"><span class="dot '+STATUS[k].c+'"></span><div class="t"><div class="n">'+esc(c.name)+'</div>'+
+        '<div class="s">'+[c.date?'Сдача: '+esc(c.date):'',c.address?esc(c.address):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
+    });
+  });
+  return h;
+}
+function kv(a,b){return '<div class="kv"><span>'+a+'</span><span>'+b+'</span></div>'}
+function viewComplex(d,c){
+  var s=STATUS[c.status]||STATUS.build;
+  var h='<div style="margin:14px 0"><span class="badge '+s.c+'">'+s.n+'</span></div>';
+  var info='';
+  if(c.date)info+=kv('Срок сдачи',esc(c.date));
+  if(c.address)info+=kv('Район / адрес',esc(c.address));
+  if(c.cls)info+=kv('Класс',esc(c.cls));
+  if(c.manager)info+=kv('Менеджер по партнёрам',esc(c.manager));
+  if(c.phone)info+=kv('Телефон','<a href="'+telHref(c.phone)+'">'+esc(c.phone)+'</a>');
+  if(info)h+='<div class="box">'+info+'</div>';
+  if(c.desc)h+='<div class="box"><h3>Описание</h3><p>'+esc(c.desc)+'</p></div>';
+  var pr=lines(c.pros),cn=lines(c.cons);
+  if(pr.length)h+='<div class="box"><h3>Плюсы</h3><ul class="pm pros">'+pr.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  if(cn.length)h+='<div class="box"><h3>Минусы</h3><ul class="pm cons">'+cn.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>';
+  if(c.notes)h+='<div class="box"><h3>Заметки</h3><p>'+esc(c.notes)+'</p></div>';
+  if(!info&&!c.desc&&!pr.length&&!cn.length&&!c.notes)h+='<div class="empty">Карточка пустая. Нажми «Изменить», чтобы заполнить.</div>';
+  h+='<div class="actions"><button class="btn ghost" data-act="editcx">Изменить</button></div>';
+  return h;
+}
+
+/* ---------- form modal ---------- */
+function form(title,fields,vals,onSave,onDelete){
+  var h='<h2>'+esc(title)+'</h2>';
+  fields.forEach(function(f){
+    var v=vals[f.k]==null?'':vals[f.k];
+    h+='<div class="f"><label>'+esc(f.l)+'</label>';
+    if(f.t==='area')h+='<textarea data-k="'+f.k+'" placeholder="'+esc(f.p||'')+'">'+esc(v)+'</textarea>';
+    else if(f.t==='select')h+='<select data-k="'+f.k+'">'+f.o.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select>';
+    else h+='<input data-k="'+f.k+'" type="'+(f.t||'text')+'" value="'+esc(v)+'" placeholder="'+esc(f.p||'')+'">';
+    if(f.h)h+='<div class="hint">'+esc(f.h)+'</div>';
+    h+='</div>';
+  });
+  h+='<div class="row"><button class="btn ghost" id="fc">Отмена</button><button class="btn" id="fs">Сохранить</button></div>';
+  if(onDelete)h+='<div class="row"><button class="btn danger" id="fd">Удалить</button></div>';
+  $('sheet').innerHTML=h;$('modal').classList.add('open');
+  $('fc').onclick=closeModal;
+  $('fs').onclick=function(){
+    var out={};[].forEach.call($('sheet').querySelectorAll('[data-k]'),function(el){out[el.getAttribute('data-k')]=el.value.trim()});
+    if(fields[0].req&&!out[fields[0].k]){toast('Заполни название');return}
+    onSave(out);closeModal();save();render();
+  };
+  if(onDelete)$('fd').onclick=function(){if(confirm('Удалить? Это нельзя отменить.')){onDelete();closeModal();save();render()}};
+}
+function closeModal(){$('modal').classList.remove('open')}
+$('modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+
+function devFields(){return[
+  {k:'name',l:'Название застройщика',req:1,p:'Например, Брусника'},
+  {k:'manager',l:'Менеджер по работе с партнёрами',p:'Имя'},
+  {k:'phone',l:'Телефон',t:'tel',p:'+7 ...'},
+  {k:'desc',l:'Описание',t:'area',p:'Репутация, условия для агентов, комиссия, особенности'}
+]}
+function cxFields(){return[
+  {k:'name',l:'Название ЖК',req:1},
+  {k:'status',l:'Статус',t:'select',o:ORDER.map(function(k){return[k,STATUS[k].n]})},
+  {k:'date',l:'Срок сдачи',p:'Например, 4 кв. 2027 или Сдан в 2022'},
+  {k:'address',l:'Район / адрес'},
+  {k:'cls',l:'Класс',p:'Эконом / комфорт / бизнес / премиум'},
+  {k:'manager',l:'Менеджер по работе с партнёрами'},
+  {k:'phone',l:'Телефон менеджера',t:'tel',p:'+7 ...'},
+  {k:'desc',l:'Описание',t:'area'},
+  {k:'pros',l:'Плюсы',t:'area',h:'Каждый пункт с новой строки'},
+  {k:'cons',l:'Минусы',t:'area',h:'Каждый пункт с новой строки'},
+  {k:'notes',l:'Заметки',t:'area'}
+]}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.getAttribute('data-act'),id=el.getAttribute('data-id');
+  if(a==='sec'){nav.sec=id;nav.q='';render()}
+  else if(a==='addsec'){
+    form('Новый раздел',[{k:'name',l:'Название',req:1,p:'Например, Краснодар'}],{},function(o){var s={id:uid(),name:o.name};db.sections.push(s);nav.sec=s.id});
+  }
+  else if(a==='dev'){nav.dev=id;nav.cx=null;render()}
+  else if(a==='cx'){nav.cx=id;render()}
+  else if(a==='editcx'){editCx()}
+});
+function editCx(){
+  var d=dev(nav.dev),c=d.complexes.find(function(x){return x.id===nav.cx});
+  form('Жилой комплекс',cxFields(),c,function(o){Object.assign(c,o)},function(){d.complexes=d.complexes.filter(function(x){return x.id!==c.id});nav.cx=null});
+}
+$('back').onclick=function(){if(nav.cx)nav.cx=null;else nav.dev=null;render()};
+$('edit').onclick=function(){
+  var d=dev(nav.dev);
+  if(nav.cx){editCx();return}
+  var f=devFields();
+  f.push({k:'section',l:'Раздел',t:'select',o:db.sections.map(function(s){return[s.id,s.name]})});
+  form('Застройщик',f,d,function(o){Object.assign(d,o)},function(){db.developers=db.developers.filter(function(x){return x.id!==d.id});nav.dev=null});
+};
+$('fab').onclick=function(){
+  if(nav.dev){
+    var d=dev(nav.dev);
+    form('Новый жилой комплекс',cxFields(),{status:'build'},function(o){o.id=uid();d.complexes.push(o);nav.cx=o.id});
+  }else{
+    form('Новый застройщик',devFields(),{},function(o){o.id=uid();o.section=nav.sec;o.complexes=[];db.developers.push(o);nav.dev=o.id;nav.cx=null});
+  }
+};
+document.addEventListener('input',function(e){
+  if(e.target.id==='q'){nav.q=e.target.value;var pos=e.target.selectionStart;render();var q=$('q');q.focus();q.setSelectionRange(pos,pos)}
+});
+
+/* ---------- menu: export / import / sections ---------- */
+$('menu').onclick=function(){
+  $('sheet').innerHTML='<h2>Данные</h2>'+
+    '<div class="f"><button class="btn" id="mx" style="width:100%">Экспорт (скачать резервную копию)</button></div>'+
+    '<div class="f"><button class="btn ghost" id="mi" style="width:100%">Импорт из файла</button><div class="hint">Импорт заменит текущие данные в этом браузере.</div></div>'+
+    '<div class="f"><button class="btn ghost" id="mr" style="width:100%">Переименовать / удалить текущий раздел</button></div>'+
+    '<div class="row"><button class="btn ghost" id="mc">Закрыть</button></div>';
+  $('modal').classList.add('open');
+  $('mc').onclick=closeModal;
+  $('mx').onclick=function(){
+    var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='developers-'+new Date().toISOString().slice(0,10)+'.json';a.click();closeModal();toast('Файл скачан');
+  };
+  $('mi').onclick=function(){$('file').click()};
+  $('mr').onclick=function(){
+    var s=sec(nav.sec);
+    form('Раздел',[{k:'name',l:'Название',req:1}],s,function(o){s.name=o.name},function(){
+      if(db.developers.some(function(d){return d.section===s.id})){alert('В разделе есть застройщики. Сначала перенеси или удали их.');return}
+      if(db.sections.length<2){alert('Нужен хотя бы один раздел');return}
+      db.sections=db.sections.filter(function(x){return x.id!==s.id});nav.sec=db.sections[0].id;
+    });
+  };
+};
+$('file').onchange=function(){
+  var f=this.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{var d=JSON.parse(r.result);if(!d.sections||!d.developers)throw 0;
+      if(!confirm('Заменить текущие данные данными из файла?'))return;
+      db=d;nav={sec:db.sections[0].id,dev:null,cx:null,q:''};save();closeModal();render();toast('Импортировано');
+    }catch(e){alert('Файл не похож на резервную копию приложения')}
+  };
+  r.readAsText(f);this.value='';
+};
+
+render();
+})();
+</script>
+</body>
+</html>
