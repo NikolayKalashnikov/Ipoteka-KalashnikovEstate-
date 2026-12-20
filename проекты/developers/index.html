@@ -18,12 +18,12 @@
   --red:#d62839;--build:#9b1c31;--soon:#e0b72e;--done:#2e9e5b;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif}
 .wrap{max-width:760px;margin:0 auto;padding:0 14px 90px}
 header{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
 .hrow{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .brand{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:700}
-h1{font-size:20px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+h1{font-size:17px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 button{font:inherit;color:inherit;cursor:pointer}
 .ib{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;line-height:1}
 .ib:active{background:#2c2c2c}
@@ -32,24 +32,26 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn.danger{background:transparent;border:1px solid var(--build);color:#ff6b7a}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--muted)}
+.tab{flex:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:13px;color:var(--muted)}
 .tab.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
 input,textarea,select{width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font:inherit}
 textarea{min-height:90px;resize:vertical}
+input,textarea,select{font-size:16px}
+.btn{font-size:14px;padding:11px 14px}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--red)}
 .search{margin:12px 0}
-.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:7px;cursor:pointer}
 .item:active{background:var(--card2)}
 .item .t{flex:1;min-width:0}
-.item .n{font-weight:600;overflow:hidden;text-overflow:ellipsis}
-.item .s{color:var(--muted);font-size:13px;margin-top:2px}
+.item .n{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis}
+.item .s{color:var(--muted);font-size:12px;margin-top:2px}
 .arrow{color:var(--muted);font-size:20px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .st-build{background:var(--build)}.st-soon{background:var(--soon)}.st-done{background:var(--done)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--text)}
 .chip i{width:8px;height:8px;border-radius:50%;display:block}
-.group{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.group{margin:16px 0 7px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:8px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .box h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .box p{margin:0;white-space:pre-wrap}
@@ -103,6 +105,15 @@ var db=load();
 var nav={sec:db.sections[0].id,dev:null,cx:null,q:'',st:''};
 function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
 function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}}
+var TIERS=['Стандарт','Комфорт','Комфорт +','Бизнес','Премиум / DeLuxe'];
+function classify(t){t=String(t||'').toLowerCase();
+  if(/премиум|premium|deluxe|делюкс|элит/.test(t))return 'Премиум / DeLuxe';
+  if(/бизнес|business/.test(t))return 'Бизнес';
+  if(/комфорт\s*(\+|плюс)/.test(t))return 'Комфорт +';
+  if(/комфорт|comfort/.test(t))return 'Комфорт';
+  if(/стандарт|эконом/.test(t))return 'Стандарт';
+  return ''}
+function tierOf(c){return c.tier!==undefined?c.tier:classify(c.cls)}
 function dateKey(s){s=String(s||'');var m=s.match(/([1-4])\s*кв\.?\s*(20\d\d)/i);if(m)return +m[2]*10+ +m[1];m=s.match(/20\d\d/);return m?+m[0]*10+5:null}
 function cmpDate(a,b,desc){var x=dateKey(a),y=dateKey(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return desc?y-x:x-y}
 
@@ -171,7 +182,7 @@ function flatView(q){
   if(!rows.length)return '<div class="empty">Нет объектов с таким статусом</div>';
   return '<div class="group">'+rows.length+' объектов'+(nav.st==='done'?', сначала недавно сданные':', по сроку сдачи')+'</div>'+rows.map(function(r){
     return '<div class="item" data-act="cxd" data-dev="'+r.d.id+'" data-id="'+r.c.id+'"><span class="dot '+STATUS[r.c.status].c+'"></span><div class="t"><div class="n">'+esc(r.c.name)+(r.c.check?' ⚠':'')+'</div><div class="s">'+
-      [esc(r.d.name),r.c.date?esc(r.c.date):'',r.c.price_from?esc(r.c.price_from):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
+      [esc(r.d.name),tierOf(r.c)?esc(tierOf(r.c)):'',r.c.date?esc(r.c.date):'',r.c.price_from?esc(r.c.price_from):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
   }).join('');
 }
 function viewDeveloper(d){
@@ -182,13 +193,14 @@ function viewDeveloper(d){
   if(info)h+='<div class="box">'+info+'</div>';
   if(d.desc)h+='<div class="box"><h3>О застройщике</h3><p>'+esc(d.desc)+'</p></div>';
   if(!d.complexes.length)return h+'<div class="empty">Объектов пока нет.<br>Нажми «+ Добавить объект».</div>';
-  ORDER.forEach(function(k){
-    var items=d.complexes.filter(function(c){return c.status===k}).sort(function(a,b){return cmpDate(a.date,b.date,k==='done')||a.name.localeCompare(b.name,'ru')});
+  TIERS.concat(['']).forEach(function(t){
+    var items=d.complexes.filter(function(c){return tierOf(c)===t}).sort(function(a,b){return ORDER.indexOf(a.status)-ORDER.indexOf(b.status)||cmpDate(a.date,b.date,a.status==='done')||a.name.localeCompare(b.name,'ru')});
     if(!items.length)return;
-    h+='<div class="group"><span class="dot '+STATUS[k].c+'"></span>'+STATUS[k].n+' · '+items.length+'</div>';
+    h+='<div class="group">'+esc(t||'Класс не указан')+' · '+items.length+'</div>';
     items.forEach(function(c){
+      var k=STATUS[c.status]?c.status:'build';
       h+='<div class="item" data-act="cx" data-id="'+c.id+'"><span class="dot '+STATUS[k].c+'"></span><div class="t"><div class="n">'+esc(c.name)+(c.check?' ⚠':'')+'</div>'+
-        '<div class="s">'+[c.date?'Сдача: '+esc(c.date):'',c.price_from?esc(c.price_from):'',c.address?esc(c.address):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
+        '<div class="s">'+[STATUS[k].n,c.date?esc(c.date):'',c.price_from?esc(c.price_from):'',c.address?esc(c.address):''].filter(Boolean).join(' · ')+'</div></div><div class="arrow">›</div></div>';
     });
   });
   return h;
@@ -201,7 +213,7 @@ function viewComplex(d,c){
   var info='';
   if(c.date)info+=kv('Срок сдачи',esc(c.date));
   if(c.address)info+=kv('Район / адрес',esc(c.address));
-  if(c.cls)info+=kv('Класс',esc(c.cls));
+  if(tierOf(c)||c.cls)info+=kv('Класс',esc(tierOf(c)||c.cls)+(tierOf(c)&&c.cls&&c.cls!==tierOf(c)?' ('+esc(c.cls)+')':''));
   if(c.price_from)info+=kv('Цена от',esc(c.price_from));
   if(c.finish)info+=kv('Отделка',esc(c.finish));
   if(safeUrl(c.site))info+=kv('Сайт','<a href="'+esc(c.site)+'" target="_blank" rel="noopener">'+esc(hostOf(c.site))+'</a>');
@@ -259,7 +271,8 @@ function cxFields(){return[
   {k:'status',l:'Статус',t:'select',o:ORDER.map(function(k){return[k,STATUS[k].n]})},
   {k:'date',l:'Срок сдачи',p:'Например, 4 кв. 2027 или Сдан в 2022'},
   {k:'address',l:'Район / адрес'},
-  {k:'cls',l:'Класс',p:'Эконом / комфорт / бизнес / премиум'},
+  {k:'tier',l:'Класс',t:'select',o:[['','— не указан —']].concat(TIERS.map(function(t){return[t,t]}))},
+  {k:'cls',l:'Уточнение по классу',p:'Например: со слов застройщика'},
   {k:'price_from',l:'Цена от',p:'от 6 млн ₽ или от 120 тыс. ₽/м²'},
   {k:'finish',l:'Отделка',p:'Черновая / предчистовая / чистовая'},
   {k:'site',l:'Ссылка на сайт',t:'url',p:'https://...'},
