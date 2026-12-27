@@ -1,7 +1,7 @@
 :root{--bg:#0f0b0c;--card:#1a1315;--card2:#251a1e;--line:#35262b;--text:#f5eeee;--mute:#a09094;--red:#8f1f35;--red2:#6d1527;--acc:#d4566b;--gold:#c8a45d;--green:#4cb782;--amber:#d9a441;--nav:64px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:radial-gradient(900px 420px at 50% -160px,#2f111a 0%,rgba(15,11,12,0) 70%) no-repeat,var(--bg);background-attachment:fixed;color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
+body{margin:0;background:radial-gradient(900px 420px at 50% -160px,#2f111a 0%,rgba(15,11,12,0) 70%) no-repeat,var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:calc(var(--nav) + 24px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
 header.top{padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid rgba(200,164,93,.22);margin-bottom:4px}
 header.top h1{font-size:24px;margin:0;font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:.01em}
 .brand{font-size:10.5px;letter-spacing:.32em;color:var(--gold);font-weight:600;margin-bottom:2px}
@@ -176,3 +176,7 @@ details.card summary{padding:2px 0}
 .chips.meals{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .chips.meals button{min-width:0!important;padding:8px 0}
 .xgrid .xbtn:first-child{grid-column:1/-1;flex-direction:row;justify-content:center;gap:10px;border-color:var(--gold)}
+
+/* iOS: фиксированные панели не должны «уезжать» после клавиатуры */
+html{overscroll-behavior-y:none}
+nav,#rest{transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}

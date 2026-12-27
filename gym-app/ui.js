@@ -18,3 +18,6 @@ function render() {
 window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); deferredInstall = ev; if (tab === 'more') render(); });
 if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 render();
+
+/* iOS: после закрытия клавиатуры возвращаем вид на место, иначе нижнее меню и таймер могут «повиснуть» посреди экрана */
+document.addEventListener('focusout', () => { setTimeout(() => { if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { try { window.scrollTo(window.scrollX, window.scrollY); } catch (x) {} } }, 120); });
