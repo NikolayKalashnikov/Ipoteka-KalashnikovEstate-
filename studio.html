@@ -1826,7 +1826,21 @@ function spaced(ctx,t,x,y,sp,align){var w=0,i;for(i=0;i<t.length;i++)w+=ctx.meas
 function drawQuote(ctx,x,top,hh,col){if(!QP){ctx.fillStyle=col;ctx.font='700 '+Math.round(hh*2.4)+'px Georgia,serif';ctx.textBaseline='alphabetic';ctx.fillText('“',x,top+hh*.95);return hh*1.15}var k=hh/QB[3];ctx.save();ctx.translate(x-QB[0]*k,top-QB[1]*k);ctx.scale(k,k);ctx.fillStyle=col;ctx.fill(QP);ctx.restore();return QB[2]*k}
 function cover(ctx,src,sw,sh,W,H,z){var s=Math.max(W/sw,H/sh)*(z||1),dw=sw*s,dh=sh*s;ctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh)}
 function srcOf(c){if(c.kind==='v'){if(c.xf)return{s:c.xf,w:c.xf.width,h:c.xf.height};var v=c.el;return v.readyState>=2&&v.videoWidth?{s:v,w:v.videoWidth,h:v.videoHeight}:(c.th?{s:c.th,w:c.th.width,h:c.th.height}:null)}return c.img?{s:c.img,w:c.img.width,h:c.img.height}:null}
-function drawMedia(ctx,W,H,c,k){
+var FXC=null;
+function fxMat(fx){var M=[1,0,0,0,1,0,0,0,1],O=[0,0,0],re=/(\w[\w-]*)\(([^)]*)\)/g,m;
+  function mul(A,B){var R=[],i,j,q;for(i=0;i<3;i++)for(j=0;j<3;j++){R[i*3+j]=0;for(q=0;q<3;q++)R[i*3+j]+=A[i*3+q]*B[q*3+j]}return R}
+  function ap(A,off){var nO=[0,0,0],i;for(i=0;i<3;i++)nO[i]=A[i*3]*O[0]+A[i*3+1]*O[1]+A[i*3+2]*O[2]+(off?off[i]:0);M=mul(A,M);O=nO}
+  while((m=re.exec(fx))){var n=m[1],v=parseFloat(m[2]),a=v;
+    if(n==='brightness')ap([a,0,0,0,a,0,0,0,a]);
+    else if(n==='contrast'){var o=(.5-.5*a)*255;ap([a,0,0,0,a,0,0,0,a],[o,o,o])}
+    else if(n==='saturate'){ap([.213+.787*a,.715-.715*a,.072-.072*a,.213-.213*a,.715+.285*a,.072-.072*a,.213-.213*a,.715-.715*a,.072+.928*a])}
+    else if(n==='grayscale'){var g=1-Math.min(1,a);ap([.2126+.7874*g,.7152-.7152*g,.0722-.0722*g,.2126-.2126*g,.7152+.2848*g,.0722-.0722*g,.2126-.2126*g,.7152-.7152*g,.0722+.9278*g])}
+    else if(n==='sepia'){var q=1-Math.min(1,a);ap([.393+.607*q,.769-.769*q,.189-.189*q,.349-.349*q,.686+.314*q,.168-.168*q,.272-.272*q,.534-.534*q,.131+.869*q])}
+    else if(n==='hue-rotate'){var r=a*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);ap([.213+cs*.787-sn*.213,.715-cs*.715-sn*.715,.072-cs*.072+sn*.928,.213-cs*.213+sn*.143,.715+cs*.285+sn*.140,.072-cs*.072-sn*.283,.213-cs*.213-sn*.787,.715-cs*.715+sn*.715,.072+cs*.928+sn*.072])}}
+  return {M:M,O:O}}
+function fxApply(d,f){var M=f.M,O=f.O,i,r,g,b;for(i=0;i<d.length;i+=4){r=d[i];g=d[i+1];b=d[i+2];d[i]=M[0]*r+M[1]*g+M[2]*b+O[0];d[i+1]=M[3]*r+M[4]*g+M[5]*b+O[1];d[i+2]=M[6]*r+M[7]*g+M[8]*b+O[2]}}
+function drawMedia(ctx,W,H,c,k,nf){
+  if(!hasF&&!nf&&c.kind!=='s'){var fx0=FILT[c.f]&&FILT[c.f][1]||'';if(fx0&&W>1&&H>1){try{var Wi=Math.ceil(W),Hi=Math.ceil(H);if(!FXC)FXC=document.createElement('canvas');if(FXC.width!==Wi||FXC.height!==Hi){FXC.width=Wi;FXC.height=Hi}var tx=FXC.getContext('2d',{willReadFrequently:true});tx.setTransform(1,0,0,1,0,0);tx.globalAlpha=1;tx.globalCompositeOperation='source-over';tx.clearRect(0,0,Wi,Hi);drawMedia(tx,W,H,c,k,true);var id=tx.getImageData(0,0,Wi,Hi);fxApply(id.data,fxMat(fx0));tx.putImageData(id,0,0);ctx.drawImage(FXC,0,0);return}catch(e){}}}
   if(c.kind==='s'){var g=ctx.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,'#3a0f1b');g.addColorStop(1,'#17120f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);return}
   var o=srcOf(c);if(!o){return}
   var fx=FILT[c.f]&&FILT[c.f][1]||'';ctx.save();
@@ -1940,16 +1954,16 @@ function drawLayout(ctx,W,H,k,ui){var L=P.lay;if(!L)return[];var cr=contentRect(
     hits.push({k:'zone',id:i,b:{x:x,y:y,w:w,h:h}})});
   ctx.restore();return hits}
 function drawCard(ctx,W,H,k,o){if(!o.on)return null;var lines=String(o.lines||'').split('\n').map(function(s){return s.trim()}).filter(Boolean),ti=String(o.title||'').trim();if(!lines.length&&!ti)return null;
-  var L={wine:['rgba(90,16,34,.94)','#f3ebdd','#d2ae62'],graph:['rgba(38,36,42,.94)','#f3ebdd','#d2ae62'],cream:['rgba(243,235,221,.95)','#2b2a2e','#6b1a2e'],glass:['rgba(30,22,25,.55)','#ffffff','#e3c084']}[o.look]||['rgba(90,16,34,.94)','#f3ebdd','#d2ae62'];
+  var L={wine:['rgba(90,16,34,.94)','#f3ebdd','#d2ae62'],graph:['rgba(38,36,42,.94)','#f3ebdd','#d2ae62'],cream:['rgba(243,235,221,.95)','#2b2a2e','#6b1a2e'],glass:['rgba(30,22,25,.55)','#ffffff','#e3c084'],lux:['rgba(28,7,15,.97)','#f3ebdd','#f0d79a']}[o.look]||['rgba(90,16,34,.94)','#f3ebdd','#d2ae62'];
   var T=TS(o,'t',{f:'ms',fw:800,c:L[2]}),B=TS(o,'l',{f:'in',fw:500,c:L[1]}),al=o.al||'l',bu=o.bu!==false&&al==='l';
   var w=W*o.w/100,pd=34*k*(o.pad==null?100:o.pad)/100,fs=34*k*B.sz,ts=40*k*T.sz,lh=fs*1.5*(o.lh==null?100:o.lh)/100,cx=o.x/100*W,cy=o.y/100*H,ind=bu?fs*1.1:0;ctx.save();var wr=[];ctx.font=tfont(B,fs);
   lines.forEach(function(l){var a=[],t0=tcase(B,l),pw=w-pd*2-ind,cur='';t0.split(/\s+/).forEach(function(wd){var t=cur?cur+' '+wd:wd;if(cur&&txW(ctx,t,B.ls*fs)>pw){a.push(cur);cur=wd}else cur=t});a.push(cur);wr.push(a)});
   var n=0;wr.forEach(function(a){n+=a.length});var tl=[];if(ti){ctx.font=tfont(T,ts);var tt=tcase(T,ti),cur2='';tt.split(/\s+/).forEach(function(wd){var t=cur2?cur2+' '+wd:wd;if(cur2&&txW(ctx,t,T.ls*ts)>w-pd*2){tl.push(cur2);cur2=wd}else cur2=t});tl.push(cur2)}
   var h=pd*2+tl.length*ts*1.2+(tl.length&&n?fs*.5:0)+n*lh+(lines.length-1)*fs*.35,x=cx-w/2,y=cy-h/2,rad=(o.rad==null?28:o.rad)*k;
-  var fl=o.bg?hexA(o.bg,1):L[0];ctx.save();ctx.globalAlpha=(o.op==null?100:o.op)/100;shOn(ctx,k,o,.35,24,8);ctx.fillStyle=fl;rr(ctx,x,y,w,h,rad);ctx.fill();ctx.shadowColor='transparent';if(o.look==='glass'&&!o.bg){ctx.lineWidth=2*k;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.stroke()}ctx.restore();
+  var fl=o.bg?hexA(o.bg,1):L[0];if(o.look==='lux'&&!o.bg){var lg=ctx.createLinearGradient(x,y,x+w*.35,y+h);lg.addColorStop(0,'#3d0f1f');lg.addColorStop(.55,'#230812');lg.addColorStop(1,'#150509');fl=lg}ctx.save();ctx.globalAlpha=(o.op==null?100:o.op)/100;shOn(ctx,k,o,.35,24,8);ctx.fillStyle=fl;rr(ctx,x,y,w,h,rad);ctx.fill();ctx.shadowColor='transparent';if(o.look==='glass'&&!o.bg){ctx.lineWidth=2*k;ctx.strokeStyle='rgba(255,255,255,.4)';ctx.stroke()}if(o.fr||(o.look==='lux'&&o.fr!==false)){ctx.lineWidth=Math.max(1,1.6*k);ctx.strokeStyle=hexA(T.c,.5);rr(ctx,x+k,y+k,w-2*k,h-2*k,Math.max(0,rad-k));ctx.stroke();ctx.strokeStyle=hexA(T.c,.28);var ins=12*k;rr(ctx,x+ins,y+ins,w-2*ins,h-2*ins,Math.max(0,rad-ins*.8));ctx.stroke()}ctx.restore();
   function ax(wd){return al==='c'?cx-wd/2:al==='r'?x+w-pd-wd:x+pd}
   var yy=y+pd;ctx.textBaseline='alphabetic';ctx.fillStyle=T.c;ctx.font=tfont(T,ts);tl.forEach(function(l){yy+=ts*.95;tput(ctx,l,al==='c'?cx:al==='r'?x+w-pd:x+pd,yy,T.ls*ts,al==='c'?'c':al==='r'?'r':'l','f');yy+=ts*.25});if(tl.length&&n)yy+=fs*.5;
-  ctx.font=tfont(B,fs);wr.forEach(function(a,li){a.forEach(function(l,j){yy+=fs*1.05;if(j===0&&bu){ctx.fillStyle=o.bc||T.c;ctx.beginPath();ctx.arc(x+pd+fs*.28,yy-fs*.32,fs*.2,0,7);ctx.fill()}ctx.fillStyle=B.c;tput(ctx,l,al==='c'?cx:al==='r'?x+w-pd:x+pd+ind,yy,B.ls*fs,al==='c'?'c':al==='r'?'r':'l','f');yy+=lh-fs*1.05});yy+=fs*.35});
+  ctx.font=tfont(B,fs);wr.forEach(function(a,li){a.forEach(function(l,j){yy+=fs*1.05;if(j===0&&bu){ctx.fillStyle=o.bc||T.c;ctx.beginPath();ctx.arc(x+pd+fs*.28,yy-fs*.32,fs*.2,0,7);ctx.fill()}ctx.fillStyle=B.c;tput(ctx,l,al==='c'?cx:al==='r'?x+w-pd:x+pd+ind,yy,B.ls*fs,al==='c'?'c':al==='r'?'r':'l','f');yy+=lh-fs*1.05});yy+=fs*.35;if(o.sp&&li<wr.length-1){ctx.fillStyle=hexA(o.bc||T.c,.38);ctx.fillRect(x+pd,yy-fs*.2,w-pd*2,Math.max(1,1.6*k))}});
   ctx.restore();return{x:x,y:y,w:w,h:h}}
 function drawLabel(ctx,W,H,k,o){var t0=String(o.t||'').trim();if(!t0)return null;var L={g:['#c9a55c','#2a1d10'],w:['#7a1f35','#f6efe4'],l:['#f6efe4','#7a1f35']}[o.look]||['#c9a55c','#2a1d10'];
   var st=TS(o,'t',{f:'ms',fw:800,c:L[1]}),t=tcase(st,t0),fs=40*k*o.size/100*st.sz;ctx.save();ctx.font=tfont(st,fs);ctx.textBaseline='alphabetic';var tw=txW(ctx,t,st.ls*fs),px=fs*.7*(o.pad==null?100:o.pad)/100,ph=fs*1.9*(o.ph==null?100:o.ph)/100,cx=o.x/100*W,cy=o.y/100*H,x=cx-tw/2-px,y=cy-ph/2,rad=ph/2*(o.rad==null?100:o.rad)/100;
@@ -2036,7 +2050,7 @@ function drawQuoteTxt(ctx,o,k,sz,bx0,tx0,top,w,al_){var q=o.qm;if(!q||!q.on)retu
 function drawText(ctx,W,H,k,o,t){
   WR=null;var f=FONTS[o.f]||FONTS.cl,sz=o.size*k,maxW=W*(o.bw?o.bw/100:.86);ctx.save();
   var al=(o.op==null?100:o.op)/100,adx=0,ady=0,asc=1;
-  if(P.mode==='video'&&t!=null){var dur=Math.max(.15,o.ad||.6),eo=function(x){return 1-Math.pow(1-x,3)};
+  if(P.mode==='video'&&t!=null&&(P.playing||EXP)){var dur=Math.max(.15,o.ad||.6),eo=function(x){return 1-Math.pow(1-x,3)};
     if(o.ai==='words'||o.ai==='type'){WR={mode:o.ai,x:Math.max(0,Math.min(1,(t-o.t0)/Math.max(.3,o.ad==null?1.2:o.ad))),N:1,i:0}}
     else if(o.ai&&o.ai!=='none'){var x=Math.max(0,Math.min(1,(t-o.t0)/dur)),e=eo(x);al*=e;if(o.ai==='rise')ady=(1-e)*70*k;else if(o.ai==='drop')ady=-(1-e)*70*k;else if(o.ai==='slide')adx=-(1-e)*W*.3;else if(o.ai==='pop'){var c1=1.7,b=1+(c1+1)*Math.pow(x-1,3)+c1*Math.pow(x-1,2);asc=.5+.5*b}}
     if(o.ao==='fade'&&o.t1>=0)al*=Math.max(0,Math.min(1,(o.t1-t)/dur))}
@@ -2176,13 +2190,89 @@ function insSync(t,play){(P.ins||[]).forEach(function(o){var m=o.m;if(!m||m.kind
   else{if(!e.paused)e.pause();if(Math.abs(e.currentTime-src)>.03)try{e.currentTime=src}catch(x){}}})}
 
 /* ---------- карточки, стоп-кадр ---------- */
-var POPST={glass:{n:'Стекло',bg:'rgba(28,20,24,.6)',tx:'#ffffff',nm:'#ffffff',rl:'#e3c084',ln:'rgba(227,192,132,.8)',bl:1},white:{n:'Белая',bg:'rgba(255,255,255,.95)',tx:'#2b2a2e',nm:'#26242a',rl:'#6b1a2e',ln:'#d2ae62'},wine:{n:'Бордо',bg:'rgba(90,16,34,.96)',tx:'#f3ebdd',nm:'#ffffff',rl:'#e3c084',ln:'#d2ae62'},graph:{n:'Графит',bg:'rgba(38,36,42,.96)',tx:'#f3ebdd',nm:'#ffffff',rl:'#d2ae62',ln:'#6b1a2e'},cream:{n:'Сливочная',bg:'rgba(243,235,221,.97)',tx:'#2b2a2e',nm:'#5a1022',rl:'#8a6a2a',ln:'#d2ae62'}};
+/* ---------- расчёт ипотеки: цифры из Excel → люксовая карточка ---------- */
+var CALC=(function(){
+var KEYS={'Программа':'prog','Платёж':'pay','Подпись платежа':'paylab','Сумма кредита':'loan','Сумма процентов':'int','Стоимость объекта':'cost','Взнос':'pv','Подпись взноса':'pvlab','Срок':'term','Ставка':'rate','Подпись ставки':'ratelab','Блок 4: заголовок':'hdr','Блок 4: слева':'lv','Блок 4: справа':'rv','Подпись слева':'ll','Подпись справа':'rl','Подпись внизу':'sign','Пояснение':'cap','Условия':'cond','Остаток подпись':'ballab','Остаток':'bal'};
+function num(v){var s=String(v).replace(/\s| /g,'').replace(',','.');var n=parseFloat(s);return isFinite(n)?n:0}
+function sp(n){return Math.round(n).toLocaleString('ru-RU').replace(/ | /g,' ')}
+function rub(n){return sp(n)+' ₽'}
+function pct(x,d){return (x*100).toFixed(d).replace('.',',')+'%'}
+function pmt(L,r,n){var i=r/12;if(L<=0||n<=0)return 0;if(i===0)return L/n;return L*i/(1-Math.pow(1+i,-n))}
+function isNum(v){return /^-?\d+([.,]\d+)?$/.test(String(v))}
+function ruFmt(a,d){return a.replace(/\B(?=(\d{3})+(?!\d))/g,' ')+(d?','+d:'')}
+function norm(t){t=String(t).replace(/ | /g,' ');t=t.replace(/(\d{1,3}(?:,\d{3})+)(?:\.(\d+))?/g,function(m,a,d){return ruFmt(a.replace(/,/g,''),d||'')});t=t.replace(/(\d{1,3}),(\d{3})(?![\d,])/g,function(m,a,b){return ruFmt(a+b,'')});t=t.replace(/(^|[^\d.])(\d+)\.(\d{1,3})(?![\d.])/g,function(m,p,a,b){return p+a+','+b});return t}
+function addR(v){v=String(v);return /₽|%|—/.test(v)?v:v+' ₽'}
+function fixRub(v){return isNum(v)?rub(num(v)):v}
+function fixPct(v,d){if(isNum(v)&&num(v)<1)return pct(num(v),d);return v}
+function parse(raw){var m={},c=0;String(raw||'').split(/\r?\n/).forEach(function(line){var cells=line.split('\t').map(function(x){return x.replace(/ | /g,' ').replace(/^"|"$/g,'').trim()});var k=cells[0];if(KEYS[k]){var v=cells.slice(1).filter(function(x){return x!==''})[0];if(v!==undefined){m[KEYS[k]]=v;c++}}});return {m:m,c:c,ok:c>=12&&!!m.pay}}
+var DM={prog:'izh',cost:'12 000 000',pv:'2 412 000',kids:1,term:'30',rate:'6',key:'14',lim1:'9 000 000',r2:'21',sign:'Калашников Николай  ·  +7 913 001 90 41'};
+function manual(q){q=Object.assign({},DM,q||{});var p=q.prog,cost=num(q.cost),pv=num(q.pv),term=Math.max(1,num(q.term)),r=num(q.rate)/100,key=num(q.key)/100,n=Math.round(term*12),L=Math.max(cost-pv,0),R={p:p,cost:cost,pv:pv,term:term,r:r,L:L,n:n},M={};
+  if(p==='it'){var lim=num(q.lim1),r2=num(q.r2)/100,L1=Math.min(L,lim),L2=Math.max(L-lim,0);R.lim=lim;R.r2=r2;R.L1=L1;R.L2=L2;R.pay1=pmt(L1,r,n);R.pay2=L2>0?pmt(L2,r2,n):0;R.pay=R.pay1+R.pay2;R.total=R.pay*n;R.after=false}
+  else{R.pay=pmt(L,r,n);R.after=n>180;if(R.after){var i=r/12,g=Math.pow(1+i,180);R.bal=i===0?L-R.pay*180:L*g-R.pay*(g-1)/i;R.ra=Math.min(r+.04,key+(p==='izh'?.035:.03));R.pay2=pmt(R.bal,R.ra,n-180);R.total=R.pay*180+R.pay2*(n-180);R.key=key}else R.total=R.pay*n}
+  R.interest=R.total-L;
+  M.prog={fam:'Семейная ипотека · регионы',msk:'Семейная ипотека · Москва, СПб, МО, ЛО',izh:'Семейная ипотека · ИЖС',it:'ИТ-ипотека'}[p];
+  M.pay=sp(R.pay)+' ₽';M.paylab=(p==='it'||R.term<=15)?'в месяц  ·  весь срок кредита':'в месяц  ·  первые 15 лет';M.loan=rub(R.L);M.int=rub(R.interest);M.cost=rub(R.cost);M.pv=rub(R.pv);
+  M.pvlab='Первоначальный взнос  ·  '+(R.cost>0?(R.pv/R.cost*100).toFixed(1).replace('.',','):'0')+' %';
+  var t=Math.round(R.term),a=t%10,b=t%100;M.term=sp(R.term)+' '+((b>10&&b<15)?'лет':a===1?'год':(a>1&&a<5)?'года':'лет');M.rate=pct(R.r,2);M.ratelab=p==='it'?'Ставка · льготная часть':'Ставка, % годовых';
+  if(p==='it'){var split=R.L2>0;M.hdr=split?'КРЕДИТ ИЗ ДВУХ ЧАСТЕЙ':'ВЕСЬ КРЕДИТ ПО ЛЬГОТНОЙ СТАВКЕ';M.lv=pct(R.r,1);M.rv=split?pct(R.r2,1):'—';M.ll='Льготная часть, '+(R.L1/1e6).toFixed(1).replace('.',',')+' млн';M.rl=split?'Рыночная часть, '+(R.L2/1e6).toFixed(1).replace('.',',')+' млн':'Рыночной части нет';M.cap=split?'Платёж: '+sp(R.pay1)+' ₽ льготная + '+sp(R.pay2)+' ₽ рыночная. Рыночная ставка — оценка.':'Сумма кредита в пределах '+Math.round(R.lim/1e6)+' млн ₽: ставка не меняется весь срок.'}
+  else if(R.after){M.hdr='ПОСЛЕ 15 ЛЕТ  ·  ЛЬГОТА ЗАКАНЧИВАЕТСЯ';M.lv=pct(R.ra,1);M.rv=sp(R.pay2)+' ₽';M.ll='Ставка после 15 лет';M.rl='Платёж после 15 лет';M.ballab='Остаток долга через 15 лет';M.bal=sp(R.bal)+' ₽';M.cap='Новая ставка: по договору +4 п.п., но не выше ключевой ('+Math.round(R.key*100)+'%) +'+(p==='izh'?'3,5':'3')+' п.п. Оценка.'}
+  else{M.hdr='ПОСЛЕ 15 ЛЕТ';M.lv='—';M.rv='—';M.ll='Ставка после 15 лет';M.rl='Платёж после 15 лет';M.cap='Ставка не меняется: весь срок кредита в пределах льготного периода.'}
+  var k=+q.kids||1,kt=k>=5?'5+ детей':k+(k===1?' ребёнок':' ребёнка'),lm=(p==='msk'?[12,15,18,18,18]:[6,8,10,10,10])[Math.min(k,5)-1];
+  M.cond=p==='izh'?'6% для любой семьи':p==='it'?'до '+Math.round(R.lim/1e6)+' млн по '+pct(R.r,0):kt+' · '+pct(R.r,0)+' · до '+lm+' млн ₽';
+  if(R.after&&p!=='it'&&R.pay2>R.pay)M.delta='+'+sp(R.pay2-R.pay)+' ₽ после 15 лет';
+  M.sign=q.sign;return M}
+function fromPaste(m,q){m=Object.assign({},m);Object.keys(m).forEach(function(k){m[k]=norm(m[k])});
+  m.pay=addR(isNum(m.pay)?sp(num(m.pay)):m.pay);m.paylab=String(m.paylab||'').replace(/^₽\s*/,'');m.loan=fixRub(m.loan);m.int=fixRub(m.int);m.cost=fixRub(m.cost);m.pv=fixRub(m.pv);m.rate=fixPct(m.rate,2);m.lv=fixPct(m.lv,1);
+  m.rv=isNum(m.rv)?(num(m.rv)<1?pct(num(m.rv),1):addR(sp(num(m.rv)))):addR(m.rv);m.bal=m.bal?addR(m.bal):'';m.ballab=m.bal?(m.ballab||'Остаток долга через 15 лет'):'';
+  if(/ЗАКАНЧ/.test(m.hdr||'')&&isNum(String(m.rv).replace(/[\s₽]/g,''))&&num(m.rv)>num(m.pay))m.delta='+'+sp(num(m.rv)-num(m.pay))+' ₽ после 15 лет';
+  m.sign=m.sign||(q&&q.sign)||DM.sign;return m}
+var CACHE={};
+function model(o){var sg=(o.mode||'paste')+'|'+(o.raw||'')+'|'+JSON.stringify(o.m||{}),c=CACHE[o.id];if(c&&c.sg===sg)return c.M;var M,pr=(o.mode||'paste')==='paste'?parse(o.raw):null;
+  if(pr&&pr.ok)M=fromPaste(pr.m,o.m);else M=manual(o.m);CACHE[o.id]={sg:sg,M:M,st:pr};return M}
+function status(o){var pr=parse(o.raw);return pr}
+return {model:model,status:status,DM:DM}})();
+function drawCalc(ctx,W,H,k,o,al,sc,dx,dy,st){
+  var M=CALC.model(o);if(!M)return;var B=o.bl||{},u=k*(o.sz==null?100:o.sz)/100,w=W*clamp(o.w==null?90:o.w,50,98)/100,pad=40*u,iw=w-pad*2,gap=26*u;
+  var fN=(FONTS[o.nf]||FONTS.ms)[1],fT=(FONTS[o.f]||FONTS['in'])[1];
+  var AC={glass:'#f0d79a',white:'#6b1a2e',wine:'#f0d79a',graph:'#e3c084',cream:'#6b1a2e',lux:'#f0d79a'}[o.st]||'#f0d79a',TX=st.nm,SOFT=hexA(st.tx,.7),HL=hexA(AC,.32);
+  function fit(s,wt,fam,size,maxW){ctx.font=wt+' '+size+'px '+fam;var q=ctx.measureText(s).width;if(q>maxW&&q>0)size=Math.floor(size*maxW/q);return size}
+  function T(s,x,y,size,col,wt,fam,al_){ctx.font=wt+' '+size+'px '+fam;ctx.fillStyle=col;ctx.textAlign=al_||'left';ctx.fillText(s,x,y)}
+  var blocks=[];
+  if(B.hd!==false){blocks.push({h:30*u+(M.prog?36*u:0),f:function(y){var tt=String(o.title==null?'РАСЧЁТ ИПОТЕКИ':o.title).toUpperCase();ctx.font='700 '+(24*u)+'px '+fT;ctx.fillStyle=AC;ctx.textAlign='left';tput(ctx,tt,pad,y+22*u,5.4*u,'l','f');
+      ctx.save();ctx.translate(pad+iw-9*u,y+13*u);ctx.rotate(Math.PI/4);ctx.fillStyle=AC;ctx.fillRect(-6*u,-6*u,12*u,12*u);ctx.restore();
+      if(M.prog){var fs=fit(M.prog,500,fT,28*u,iw);T(M.prog,pad,y+30*u+30*u,fs,SOFT,500,fT)}}})}
+  if(B.pay!==false){var pz=fit(M.pay,800,fN,124*u,iw);blocks.push({h:pz*1.02+22*u+36*u,f:function(y){T(M.pay,pad,y+pz*.86,pz,AC,800,fN);var ly=y+pz*1.02+34*u,lfs=fit(M.paylab,500,fT,28*u,M.delta?iw*.52:iw);T(M.paylab,pad,ly,lfs,SOFT,500,fT);
+      if(M.delta){ctx.font='700 '+(25*u)+'px '+fT;var dw=ctx.measureText(M.delta).width+36*u,dh=44*u;if(dw>iw*.5){dw=iw*.5}var fs2=fit(M.delta,700,fT,25*u,dw-36*u);ctx.save();ctx.strokeStyle=hexA(AC,.6);ctx.lineWidth=Math.max(1.4,1.6*u);ctx.fillStyle=hexA(AC,.12);rr(ctx,pad+iw-dw,ly-dh*.72,dw,dh,dh/2);ctx.fill();ctx.stroke();ctx.restore();T(M.delta,pad+iw-dw/2,ly+2*u,fs2,AC,700,fT,'center')}}})}
+  if(B.loan!==false){var rows=[['Сумма кредита',M.loan,0],['Сумма процентов',M.int,0],['Условия',M.cond||'',1]].filter(function(r){return r[1]}),rh=66*u;blocks.push({h:rows.length*rh,f:function(y){rows.forEach(function(r,i){var ry=y+i*rh;ctx.fillStyle=HL;ctx.fillRect(pad,ry,iw,Math.max(1,1.6*u));T(r[0],pad,ry+rh*.64,30*u,SOFT,500,fT);var vs=fit(r[1],800,fT,36*u,iw*.62);T(r[1],pad+iw,ry+rh*.64,vs,r[2]?AC:TX,800,fT,'right')})}})}
+  function two(a1,l1,a2,l2,c2){var cw=(iw-34*u)/2,s1=Math.min(fit(a1,800,fN,68*u,cw),fit(a2,800,fN,68*u,cw)),s2=fit(l1,500,fT,27*u,cw);s2=Math.min(s2,fit(l2,500,fT,27*u,cw));return {h:s1*1.05+30*u+16*u,f:function(y){T(a1,pad,y+s1*.9,s1,TX,800,fN);T(l1,pad,y+s1*1.05+22*u,s2,SOFT,500,fT);var x2=pad+cw+34*u;ctx.fillStyle=HL;ctx.fillRect(pad+cw+16*u,y+4*u,Math.max(1,1.6*u),s1*1.05+30*u);T(a2,x2,y+s1*.9,s1,c2||TX,800,fN);T(l2,x2,y+s1*1.05+22*u,s2,SOFT,500,fT)}}}
+  if(B.obj!==false&&M.cost)blocks.push(two(M.cost,'Стоимость объекта',M.pv,M.pvlab||'Первоначальный взнос'));
+  if(B.term!==false&&M.term)blocks.push(two(M.term,'Срок кредита',M.rate,M.ratelab||'Ставка, % годовых',AC));
+  if(B.after!==false&&M.hdr){var ip=26*u,cw2=(iw-2*ip-30*u)/2,vz=Math.min(fit(M.lv,800,fN,64*u,cw2),fit(M.rv,800,fN,64*u,cw2)),capF=24*u;ctx.font='italic 500 '+capF+'px '+fT;var capL=M.cap?pwrap(ctx,M.cap,iw-2*ip):[],hs=fit(M.hdr,700,fT,24*u,iw-2*ip),lz=Math.min(fit(M.ll,500,fT,26*u,cw2),fit(M.rl,500,fT,26*u,cw2));
+    var ph=ip*2+34*u+vz*1.05+40*u+(M.bal?58*u:0)+(capL.length?capL.length*capF*1.4+14*u:0);
+    blocks.push({h:ph,panel:1,f:function(y){ctx.save();ctx.fillStyle=hexA(AC,.09);ctx.strokeStyle=hexA(AC,.34);ctx.lineWidth=Math.max(1.4,1.6*u);rr(ctx,pad,y,iw,ph,20*u);ctx.fill();ctx.stroke();ctx.restore();var x0=pad+ip,yy=y+ip;ctx.font='700 '+hs+'px '+fT;ctx.fillStyle=AC;ctx.textAlign='left';tput(ctx,M.hdr,x0,yy+hs*.9,hs*.14,'l','f');yy+=34*u;
+      T(M.lv,x0,yy+vz*.9,vz,TX,800,fN);T(M.rv,x0+cw2+30*u,yy+vz*.9,vz,TX,800,fN);ctx.fillStyle=HL;ctx.fillRect(x0+cw2+14*u,yy+4*u,Math.max(1,1.6*u),vz*1.05+30*u);T(M.ll,x0,yy+vz*1.05+24*u,lz,SOFT,500,fT);T(M.rl,x0+cw2+30*u,yy+vz*1.05+24*u,lz,SOFT,500,fT);yy+=vz*1.05+40*u;
+      if(M.bal){ctx.fillStyle=HL;ctx.fillRect(x0,yy,iw-2*ip,Math.max(1,1.6*u));var bz=fit(M.bal,800,fT,44*u,(iw-2*ip)*.5);T(M.ballab,x0,yy+40*u,fit(M.ballab,500,fT,27*u,(iw-2*ip)*.5),SOFT,500,fT);T(M.bal,x0+iw-2*ip,yy+42*u,bz,AC,800,fT,'right');yy+=58*u}
+      if(capL.length){ctx.font='italic 500 '+capF+'px '+fT;ctx.fillStyle=SOFT;ctx.textAlign='left';yy+=8*u;capL.forEach(function(s){yy+=capF*1.4;ctx.fillText(s,x0,yy-capF*.28)})}}})}
+  if(B.sign===true&&M.sign)blocks.push({h:34*u,f:function(y){T(M.sign,pad+iw/2,y+26*u,fit(M.sign,700,fT,30*u,iw),TX,700,fT,'center')}});
+  if(!blocks.length)return;
+  var h=pad*2,i;blocks.forEach(function(b){h+=b.h});h+=gap*(blocks.length-1);
+  var fs3=Math.min(1,H*.94/h),rad=(o.rd==null?34:o.rd)*k,cx=W*(o.x==null?50:o.x)/100,cy=H*(o.y==null?50:o.y)/100,hh=h*fs3,ww=w*fs3,x0=clamp(cx-ww/2,8*k,W-ww-8*k),y0=clamp(cy-hh/2,8*k,H-hh-8*k);
+  ctx.save();ctx.globalAlpha=al;ctx.translate(x0+ww/2+dx,y0+hh/2+dy);ctx.scale(sc*fs3,sc*fs3);ctx.translate(-w/2,-h/2);
+  if(st.bl&&hasF){var bw=Math.max(2,Math.round(w)),bh=Math.max(2,Math.round(h)),tc=vTmp(bw,bh),xx=tc.getContext('2d');xx.setTransform(1,0,0,1,0,0);xx.clearRect(0,0,bw,bh);xx.filter='blur('+(22*k)+'px)';try{var gx=ctx.getTransform(),sx=gx.e,sy=gx.f;xx.drawImage(ctx.canvas,Math.max(0,sx),Math.max(0,sy),Math.min(W-Math.max(0,sx),w*gx.a),Math.min(H-Math.max(0,sy),h*gx.d),0,0,bw,bh)}catch(er){}xx.filter='none';ctx.save();rr(ctx,0,0,w,h,rad);ctx.clip();ctx.drawImage(tc,0,0,bw,bh);ctx.restore()}
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=40*k;ctx.shadowOffsetY=12*k;
+  if(o.st==='lux'){var g=ctx.createLinearGradient(0,0,w*.35,h);g.addColorStop(0,'#3d0f1f');g.addColorStop(.55,'#230812');g.addColorStop(1,'#150509');ctx.fillStyle=g}else ctx.fillStyle=st.bg;rr(ctx,0,0,w,h,rad);ctx.fill();ctx.restore();
+  ctx.lineWidth=Math.max(1.5,2*k);ctx.strokeStyle=hexA(AC,.55);rr(ctx,k,k,w-2*k,h-2*k,Math.max(0,rad-k));ctx.stroke();
+  if(o.fr!==false){ctx.lineWidth=Math.max(1,1.4*k);ctx.strokeStyle=hexA(AC,.3);var ins=14*u;rr(ctx,ins,ins,w-2*ins,h-2*ins,Math.max(0,rad-ins*.8));ctx.stroke()}
+  var y=pad;ctx.textBaseline='alphabetic';blocks.forEach(function(b,ix){b.f(y);y+=b.h;if(ix<blocks.length-1){var nx=blocks[ix+1];if(!b.panel&&!nx.panel&&ix>0){}y+=gap}});
+  ctx.restore()}
+var POPST={glass:{n:'Стекло',bg:'rgba(28,20,24,.6)',tx:'#ffffff',nm:'#ffffff',rl:'#e3c084',ln:'rgba(227,192,132,.8)',bl:1},white:{n:'Белая',bg:'rgba(255,255,255,.95)',tx:'#2b2a2e',nm:'#26242a',rl:'#6b1a2e',ln:'#d2ae62'},wine:{n:'Бордо',bg:'rgba(90,16,34,.96)',tx:'#f3ebdd',nm:'#ffffff',rl:'#e3c084',ln:'#d2ae62'},graph:{n:'Графит',bg:'rgba(38,36,42,.96)',tx:'#f3ebdd',nm:'#ffffff',rl:'#d2ae62',ln:'#6b1a2e'},cream:{n:'Сливочная',bg:'rgba(243,235,221,.97)',tx:'#2b2a2e',nm:'#5a1022',rl:'#8a6a2a',ln:'#d2ae62'},lux:{n:'Люкс',bg:'rgba(30,8,16,.98)',tx:'#f3ebdd',nm:'#ffffff',rl:'#f0d79a',ln:'#d2ae62'}};
 var POPAN={pop:'Выскакивает',rise:'Поднимается',slide:'Слева',fade:'Проявляется'};
 function pwrap(ctx,txt,maxW){var out=[];String(txt||'').split('\n').forEach(function(par){var ws=par.split(/\s+/).filter(Boolean),cur='';ws.forEach(function(w){var t=cur?cur+' '+w:w;if(cur&&ctx.measureText(t).width>maxW){out.push(cur);cur=w}else cur=t});if(cur)out.push(cur)});return out}
 function drawPops(ctx,W,H,k,t){var L=P.pops;if(!L||!L.length)return;L.forEach(function(o){if(t<o.t0-1e-6||t>o.t0+o.d+1e-6)return;
   var st=POPST[o.st]||POPST.glass,u=t-o.t0,fi=Math.max(.05,o.fi==null?.45:o.fi),fo=Math.max(0,o.fo==null?.3:o.fo),r=o.d-u,ei=clamp(u/fi,0,1),eo=fo>0?clamp(r/fo,0,1):1,e3=function(x){return 1-Math.pow(1-x,3)},al=Math.min(e3(ei),e3(eo)),sc=1,dx=0,dy=0;
   if(al<=0)return;var an=o.an||'pop',ee=Math.min(e3(ei),e3(eo));
   if(an==='pop'){var b=1+2.7*Math.pow(ei-1,3)+1.7*Math.pow(ei-1,2);sc=(.55+.45*(eo<1?e3(eo):b))}else if(an==='rise')dy=(1-ee)*80*k;else if(an==='slide')dx=-(1-ee)*W*.55;
+  if(o.ty==='calc'){drawCalc(ctx,W,H,k,o,al,sc,dx,dy,st);return}
   var w=W*clamp(o.w==null?84:o.w,40,98)/100,pad=26*k,sh=o.sh==null?'c':o.sh,hasPh=o.im&&sh!=='n',pd=hasPh?w*clamp(o.ps==null?28:o.ps,12,48)/100:0,tx0=pad+(hasPh?pd+pad*.9:0),tw=w-tx0-pad;
   var nsz=(o.ns||34)*k,rsz=Math.max(18,(o.ns||34)*.74)*k,tsz=(o.ts||30)*k,fam=(FONTS[o.f]||FONTS.in||FONTS.cl)[1],q=o.q!==false;
   ctx.save();var nm=String(o.name||'').trim(),rl=String(o.role||'').trim(),tx=String(o.text||'').trim();if(q&&tx&&!/^[«"“]/.test(tx))tx='«'+tx+'»';
@@ -2369,7 +2459,7 @@ function play(){if(!P.clips.length)return;var tot=T();if(P.cur>=tot-.05)P.cur=0;
 function stop(end){P.playing=false;$('bPlay').textContent='Играть';(P.ins||[]).forEach(function(o){if(o.m&&o.m.kind==='v'&&!o.m.el.paused)o.m.el.pause()});P.clips.concat(slotClips()).forEach(function(c){if(c.kind==='v'&&!c.el.paused)c.el.pause()});if(P.music&&!P.music.el.paused)P.music.el.pause();if(end)P.cur=Math.min(P.cur,T());draw()}
 function seek(t){var was=P.playing;t=clamp(t,0,T());P.cur=t;if(was){playStart=performance.now()-t*1000;sync(t,true)}else sync(t,false);draw()}
 var tT=0;function toast(m,ms){var e=$('toast');e.textContent=m;e.style.display='block';clearTimeout(tT);tT=setTimeout(function(){e.style.display='none'},ms||4200)}
-window.__S={WINE:WINE,freezeGrab:freezeGrab,POPST:POPST,POPAN:POPAN,TRK:TRK,SFXK:SFXK,sfxBuf:sfxBuf,sfxStart:sfxStart,playSfx:playSfx,LST:LST,VKIND:VKIND,VDEF:VDEF,wmAlpha:wmAlpha,COVPRE:COVPRE,SUBPRE:SUBPRE,subApply:subApply,SS:SS,ICP:ICP,ICN:ICN,PLS:PLS,DIMS:DIMS,LAYS:LAYS,slotClips:slotClips,get P(){return P},set P(v){P=v},render:render,T:T,loc:loc,L:L,seek:seek,play:play,stop:stop,draw:draw,toast:toast,newP:newP,uid:uid,el:el,$:$,clamp:clamp,FONTS:FONTS,FILT:FILT,TCOL:TCOL,fmt:fmt,starts:starts,ensureAudio:ensureAudio,wire:wire,setGain:setGain,setMus:setMus,parseCols:parseCols,getAD:function(){return ADEST},getAC:function(){return AC},hasF:hasF,getHIT:function(){return HIT},setCv:function(c){cv=c},setExp:function(e){EXP=e},getExp:function(){return EXP},loop:loop,sync:sync,rr:rr,contentRect:contentRect};
+window.__S={CALC:CALC,WINE:WINE,freezeGrab:freezeGrab,POPST:POPST,POPAN:POPAN,TRK:TRK,SFXK:SFXK,sfxBuf:sfxBuf,sfxStart:sfxStart,playSfx:playSfx,LST:LST,VKIND:VKIND,VDEF:VDEF,wmAlpha:wmAlpha,COVPRE:COVPRE,SUBPRE:SUBPRE,subApply:subApply,SS:SS,ICP:ICP,ICN:ICN,PLS:PLS,DIMS:DIMS,LAYS:LAYS,slotClips:slotClips,get P(){return P},set P(v){P=v},render:render,T:T,loc:loc,L:L,seek:seek,play:play,stop:stop,draw:draw,toast:toast,newP:newP,uid:uid,el:el,$:$,clamp:clamp,FONTS:FONTS,FILT:FILT,TCOL:TCOL,fmt:fmt,starts:starts,ensureAudio:ensureAudio,wire:wire,setGain:setGain,setMus:setMus,parseCols:parseCols,getAD:function(){return ADEST},getAC:function(){return AC},hasF:hasF,getHIT:function(){return HIT},setCv:function(c){cv=c},setExp:function(e){EXP=e},getExp:function(){return EXP},loop:loop,sync:sync,rr:rr,contentRect:contentRect};
 var uiTime=function(){};window.__S.setUiTime=function(f){uiTime=f};var expFrame=function(){};window.__S.setExpFrame=function(f){expFrame=f};
 })();
 </script>
@@ -2711,8 +2801,8 @@ var TOOLS={
   sh.appendChild(seg('Карточка на кадре',[[false,'Нет'],[true,'Да']],function(){return !!cd.on},function(v){cd.on=v;if(v&&!cd.title&&!cd.lines){cd.title='Площадь и цена';cd.lines='Площадь: 75 м²\nПотолки: 3,2 м\nОтделка: чистовая\nОт 12 500 000 ₽'}buildPanel()}));
   if(cd.on){sh.appendChild(field('Заголовок карточки','text',function(){return cd.title},function(v){cd.title=v},'Например: Условия'));
     sh.appendChild(field('Пункты (каждый с новой строки)','area',function(){return cd.lines},function(v){cd.lines=v},'Первый год без комиссии'));
-    sh.appendChild(seg('Вид',[['wine','Бордо'],['graph','Графит'],['cream','Светлая'],['glass','Стекло']],function(){return cd.look},function(v){cd.look=v}));
-    sh.appendChild(rng('Ширина',function(){return cd.w},function(v){cd.w=v},40,96,1,function(v){return v+'%'}));posSet(sh,'Карточка',cd);
+    sh.appendChild(seg('Вид',[['lux','Люкс'],['wine','Бордо'],['graph','Графит'],['cream','Светлая'],['glass','Стекло']],function(){return cd.look},function(v){cd.look=v}));
+    sh.appendChild(seg('Золотая рамка',[[true,'Да'],[false,'Нет']],function(){return cd.fr!=null?!!cd.fr:cd.look==='lux'},function(v){cd.fr=v}));sh.appendChild(seg('Линии между пунктами',[[true,'Да'],[false,'Нет']],function(){return !!cd.sp},function(v){cd.sp=v}));sh.appendChild(rng('Ширина',function(){return cd.w},function(v){cd.w=v},40,96,1,function(v){return v+'%'}));posSet(sh,'Карточка',cd);
     sh.appendChild(seg('Выравнивание текста',[['l','Слева'],['c','По центру'],['r','Справа']],function(){return cd.al||'l'},function(v){cd.al=v;buildPanel()}));
     sh.appendChild(acc('Карточка: заголовок',function(b){typo(b,cd,'t',{f:'ms',fw:800,ls:0})}));
     sh.appendChild(acc('Карточка: пункты',function(b){typo(b,cd,'l',{f:'in',fw:500,ls:0});b.appendChild(rng('Межстрочный интервал',function(){return cd.lh==null?100:cd.lh},function(v){cd.lh=v},70,200,1,function(v){return v+'%'}));if((cd.al||'l')==='l'){b.appendChild(seg('Точки перед пунктами',[[true,'Да'],[false,'Нет']],function(){return cd.bu!==false},function(v){cd.bu=v}));b.appendChild(colF('Цвет точек',cd,'bc',null))}}));
@@ -2752,17 +2842,17 @@ var TOOLS={
   sh.appendChild(rng('Выше ↔ ниже',function(){return o.y},function(v){o.y=v},0,100,.25,function(v){return Math.round(v)+'%'}));
   sh.appendChild(rng('Левее ↔ правее',function(){return o.x},function(v){o.x=v},0,100,.25,function(v){return Math.round(v)+'%'}));
   sh.appendChild(timing(o));sh.appendChild(row(btn('Удалить эту иконку','d',function(){removeLayer('icon',o.id)})))},
- filt:function(sh){var p=P(),c=curClip();sh.appendChild(head('Фильтр'));if(!c){sh.appendChild(el('p',{'class':'hint'},'Сначала добавьте кадр.'));return}
-  sh.appendChild(seg('Для этого кадра',Object.keys(FILT).map(function(k){return[k,FILT[k][0]]}),function(){return c.f},function(v){c.f=v}));
-  sh.appendChild(row(btn('Применить ко всем','',function(){p.clips.forEach(function(x){x.f=c.f});toast('Фильтр применён ко всем')})));
-  if(!S.hasF)sh.appendChild(el('p',{'class':'hint'},'Этот браузер не поддерживает фильтры на холсте. Они заработают в Chrome.'))},
+ filt:function(sh){var p=P(),c=curClip();function zonesF(pp,v){if(pp.lay&&pp.lay.zones)pp.lay.zones.forEach(function(z){if(z.m)z.m.f=v})}sh.appendChild(head('Фильтр'));if(!c){sh.appendChild(el('p',{'class':'hint'},'Сначала добавьте кадр.'));return}
+  sh.appendChild(seg('Для этого кадра',Object.keys(FILT).map(function(k){return[k,FILT[k][0]]}),function(){return c.f},function(v){c.f=v;zonesF(p,v)}));
+  sh.appendChild(row(btn('Применить ко всем','',function(){p.clips.forEach(function(x){x.f=c.f});zonesF(p,c.f);toast('Фильтр применён ко всем')})));
+  },
  exp:function(sh){var p=P();sh.appendChild(head('Скачать'));
   sh.appendChild(row(btn('Этот кадр, PNG','p',function(){exportPng(P().clips.indexOf(curClip()))}),btn('Все кадры, PNG','',exportAllPng)));
   if(p.mode==='video'){sh.appendChild(seg('Способ сборки',[['hq','Точный: без тормозов'],['live','Быстрый: запись экрана']],function(){return exportMode},function(v){exportMode=v;buildPanel()}));if(ISIOS)sh.appendChild(el('p',{'class':'hint'},'На iPhone после сборки нажмите «Сохранить в Фото» и выберите «Сохранить видео».'));if(exportMode==='hq')sh.appendChild(el('p',{'class':'hint'},'Кадры считаются по одному: дольше, зато плавно и в высоком качестве. Экран не выключайте.'));sh.appendChild(seg('Размер файла',[['5','Малый ~5 Мбит/с'],['8','Для Instagram ~8'],['16','Максимум ~16']],function(){return exportBR},function(v){exportBR=v;buildPanel()}));(function(){var tt=S.T(),mb=tt*(+exportBR)*(exportQ==='720'?.55:1)/8;sh.appendChild(el('p',{'class':'hint'},'Примерно '+(mb<10?mb.toFixed(1):Math.round(mb))+' МБ на '+Math.round(tt)+' с. Instagram всё равно пережимает ролик, поэтому 8 Мбит/с хватает: картинка остаётся чёткой, а файл лёгкий. Для рилса лучше не длиннее 90 с.'))})();sh.appendChild(seg('Качество видео',[['720','720×1280, быстрее'],['1080','1080×1920, максимум']],function(){return exportQ},function(v){exportQ=v}));sh.appendChild(row(btn('Собрать видео','g',exportVideo)));
     sh.appendChild(el('p',{'class':'hint'},'Запись идёт в реальном времени: оставайтесь на странице. Формат MP4, иначе WebM.'))}}
 };
 var BG_PHOTO=[['cut','Кадр','clip',[['clip','Кадр'],['filt','Фильтр']]],['txt','Текст','text',[['text','Текст'],['veil','Шторка'],['nums','Цифры']]],['lay','Слои','ov',[['ov','Фото'],['icons','Иконки'],['draw','Рисунок'],['mark','Метка и QR']]],['sty','Стиль','lay',[['lay','Макет'],['tpl','Мои макеты'],['frame','Рамка']]],['out','Готово','exp',[['exp','Скачать']]]];
-var BG_VIDEO=[['cut','Монтаж','clip',[['clip','Клип'],['ins','Врезки'],['filt','Фильтр']]],['txt','Текст','text',[['text','Текст'],['subs','Субтитры'],['veil','Шторка'],['pop','Карточки'],['nums','Цифры']]],['lay','Слои','ov',[['ov','Фото'],['icons','Иконки'],['draw','Рисунок'],['mark','Метка и QR']]],['sty','Стиль','lay',[['lay','Макет'],['tpl','Мои макеты'],['frame','Рамка']]],['snd','Звук','snd',[['snd','Звук'],['sfx','Эффекты']]],['out','Готово','exp',[['exp','Скачать']]]];
+var BG_VIDEO=[['cut','Монтаж','clip',[['clip','Клип'],['ins','Врезки'],['filt','Фильтр']]],['txt','Текст','text',[['text','Текст'],['subs','Субтитры'],['veil','Шторка'],['pop','Карточки'],['calc','Расчёт'],['nums','Цифры']]],['lay','Слои','ov',[['ov','Фото'],['icons','Иконки'],['draw','Рисунок'],['mark','Метка и QR']]],['sty','Стиль','lay',[['lay','Макет'],['tpl','Мои макеты'],['frame','Рамка']]],['snd','Звук','snd',[['snd','Звук'],['sfx','Эффекты']]],['out','Готово','exp',[['exp','Скачать']]]];
 var GLAST={};
 function bgs(){return P().mode==='photo'?BG_PHOTO:BG_VIDEO}
 function groupOf(t){var a=bgs();for(var i=0;i<a.length;i++)for(var j=0;j<a[i][3].length;j++)if(a[i][3][j][0]===t)return a[i];return null}
@@ -2891,7 +2981,7 @@ $('bUndo').onclick=undo;$('bRedo').onclick=redo;
 ['input','change','click','pointerup','keyup'].forEach(function(ev){document.addEventListener(ev,uq,true)});
 document.addEventListener('keydown',function(e){var t=e.target,tg=t&&t.tagName;if(tg==='INPUT'&&t.type!=='range'||tg==='TEXTAREA')return;if((e.ctrlKey||e.metaKey)&&!e.altKey){var k=(e.key||'').toLowerCase();if(k==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if(k==='y'){e.preventDefault();redo()}}});
 /* ---------- карточки / я в кадре / стоп-кадр / кривая скорости ---------- */
-function curPop(){var p=P(),a=p.pops||[];if(!a.length)return null;var o=p.sel&&p.sel.k==='pop'?a.filter(function(x){return x.id===p.sel.id})[0]:null;return o||a[0]}
+function curPop(c){var p=P(),a=(p.pops||[]).filter(function(x){return (x.ty==='calc')===!!c});if(!a.length)return null;var o=p.sel&&p.sel.k==='pop'?a.filter(function(x){return x.id===p.sel.id})[0]:null;return o||a[0]}
 var POPTARGET=null;
 function addPop(im,replace){var p=P();if(!p.clips.length){toast('Сначала добавьте основное видео или фото.');return}
   if(replace){replace.im=im;buildPanel();S.draw();return}
@@ -2901,7 +2991,7 @@ $('fPop').addEventListener('change',async function(e){var f=e.target.files[0];e.
 TOOLS.pop=function(sh){var p=P();sh.appendChild(head('Всплывающие карточки'));
   sh.appendChild(el('p',{'class':'hint'},'На несколько секунд появляется карточка: ваше фото, имя и цитата. Хорошо для акцента на мысли. Текст, фото, цвет, место и время настраиваются.'));
   sh.appendChild(row(btn('＋ Карточка с фото','p',function(){POPTARGET=null;$('fPop').click()}),btn('＋ Без фото','',function(){addPop(null)})));
-  var a=p.pops||[];if(!a.length)return;var o=curPop(),T=S.T();
+  var a=(p.pops||[]).filter(function(x){return x.ty!=='calc'});if(!a.length)return;var o=curPop(false),T=S.T();
   var ch=el('div',{'class':'chips wrap'});a.forEach(function(x,i){var b=el('button',{type:'button','aria-pressed':String(x===o)},'Карточка '+(i+1)+' · '+x.t0.toFixed(1)+' с');b.onclick=function(){p.sel={k:'pop',id:x.id};S.seek(x.t0+.7);buildPanel()};ch.appendChild(b)});sh.appendChild(ch);
   function U(){S.draw()}
   sh.appendChild(acc('Текст',function(b){
@@ -2932,6 +3022,53 @@ TOOLS.pop=function(sh){var p=P();sh.appendChild(head('Всплывающие к�
     b.appendChild(rng('Приближение (лицо крупнее)',function(){return o.pz||1},function(v){o.pz=v},1,3,.05,function(v){return '×'+v.toFixed(2)}));
     b.appendChild(row(btn(o.im?'Заменить фото':'Выбрать фото','',function(){POPTARGET=o;$('fPop').click()}),o.im?btn('Убрать фото','',function(){o.im=null;buildPanel();U()}):null))}));
   sh.appendChild(row(btn('Копия','',function(){var c=Object.assign({},o);c.id=S.uid();c.t0=Math.round(clampN(P().cur,0,Math.max(0,T-.5))*10)/10;p.pops.push(c);p.sel={k:'pop',id:c.id};buildPanel();U()}),btn('Удалить карточку','d',function(){p.pops.splice(p.pops.indexOf(o),1);p.sel=null;buildPanel();U()})))};
+/* ---- расчёт ипотеки на ролике ---- */
+function popsOf(c){return (P().pops||[]).filter(function(x){return (x.ty==='calc')===!!c})}
+function addCalc(){var p=P();if(!p.clips.length){toast('Сначала добавьте основное видео или фото.');return}
+  var T=S.T(),t0=Math.round(Math.min(Math.max(0,p.cur),Math.max(0,T-.5))*10)/10,o={id:S.uid(),ty:'calc',t0:t0,d:Math.round(Math.max(1.5,Math.min(7,T-t0))*10)/10,x:50,y:50,w:90,st:'lux',an:'rise',fi:.55,fo:.35,mode:'paste',raw:'',m:{},bl:{},sz:100,rd:34,fr:true,nf:'ms',f:'in',title:'РАСЧЁТ ИПОТЕКИ'};
+  (p.pops=p.pops||[]).push(o);p.sel={k:'pop',id:o.id};openTool('calc');S.seek(Math.min(T,t0+1));toast('Расчёт добавлен. Вставьте цифры из Excel или посчитайте здесь.',4500)}
+TOOLS.calc=function(sh){var p=P();sh.appendChild(head('Расчёт ипотеки'));
+  sh.appendChild(el('p',{'class':'hint'},'Вставьте цифры из Excel, и красивая карточка расчёта появится на ролике в нужную секунду.'));
+  sh.appendChild(row(btn('＋ Добавить расчёт','p',addCalc)));
+  var a=popsOf(true);if(!a.length)return;var o=curPop(true),T=S.T(),DM=S.CALC.DM;function U(){S.draw()}
+  var ch=el('div',{'class':'chips wrap'});a.forEach(function(x,i){var b=el('button',{type:'button','aria-pressed':String(x===o)},'Расчёт '+(i+1)+' · '+x.t0.toFixed(1)+' с');b.onclick=function(){p.sel={k:'pop',id:x.id};S.seek(x.t0+1);buildPanel()};ch.appendChild(b)});sh.appendChild(ch);
+  o.m=o.m||{};o.bl=o.bl||{};
+  sh.appendChild(acc('Цифры',function(b){
+    b.appendChild(seg('Откуда цифры',[['paste','Из Excel'],['manual','Посчитать здесь']],function(){return o.mode||'paste'},function(v){o.mode=v;buildPanel()}));
+    if((o.mode||'paste')==='paste'){
+      b.appendChild(field('Вставьте из Excel (вкладка «Рилс», O13:P33)','area',function(){return o.raw||''},function(v){o.raw=v;var st=S.CALC.status(o);var h=b.querySelector('.cstat');if(h)h.textContent=st.ok?'Распознано строк: '+st.c+'. Всё в порядке.':(o.raw?'Пока не распознано (строк: '+st.c+'). Скопируйте весь диапазон, включая подписи слева.':'Пока пусто: показан пример по цифрам ниже.')},'Платёж\t35 015 ₽\nСумма кредита\t3 990 000 ₽\n…'));
+      var st0=S.CALC.status(o);b.appendChild(el('p',{'class':'hint cstat'},st0.ok?'Распознано строк: '+st0.c+'. Всё в порядке.':(o.raw?'Пока не распознано (строк: '+st0.c+'). Скопируйте весь диапазон, включая подписи слева.':'Пока пусто: показан пример по цифрам ниже. Нажмите «Посчитать здесь», чтобы менять их.')));
+      b.appendChild(row(btn('Очистить вставленное','',function(){o.raw='';buildPanel();U()})))}
+    else{
+      b.appendChild(seg('Программа',[['fam','Семейная · регионы'],['msk','Семейная · Москва, СПб'],['izh','Семейная · ИЖС'],['it','ИТ-ипотека']],function(){return o.m.prog||DM.prog},function(v){o.m.prog=v;buildPanel()}));
+      b.appendChild(field('Стоимость объекта, ₽','text',function(){return o.m.cost||DM.cost},function(v){o.m.cost=v}));
+      b.appendChild(field('Первоначальный взнос, ₽','text',function(){return o.m.pv||DM.pv},function(v){o.m.pv=v}));
+      var pr=o.m.prog||DM.prog;
+      if(pr==='fam'||pr==='msk')b.appendChild(seg('Детей в семье',[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5+']],function(){return +o.m.kids||1},function(v){o.m.kids=v}));
+      b.appendChild(row(field('Срок, лет','text',function(){return o.m.term||DM.term},function(v){o.m.term=v}),field('Ставка, %','text',function(){return o.m.rate||DM.rate},function(v){o.m.rate=v})));
+      if(pr==='it')b.appendChild(row(field('Льготная часть до, ₽','text',function(){return o.m.lim1||DM.lim1},function(v){o.m.lim1=v}),field('Ставка сверх, %','text',function(){return o.m.r2||DM.r2},function(v){o.m.r2=v})));
+      else b.appendChild(field('Ключевая ставка через 15 лет, % (прогноз)','text',function(){return o.m.key||DM.key},function(v){o.m.key=v}));
+      b.appendChild(field('Подпись внизу','text',function(){return o.m.sign==null?DM.sign:o.m.sign},function(v){o.m.sign=v}))}},true));
+  sh.appendChild(acc('Что показывать',function(b){var chs=el('div',{'class':'chips wrap'});[['hd','Заголовок',1],['pay','Платёж',1],['loan','Кредит и проценты',1],['obj','Объект и взнос',1],['term','Срок и ставка',1],['after','После 15 лет',1],['sign','Подпись',0]].forEach(function(q){var on=function(){return q[2]?o.bl[q[0]]!==false:o.bl[q[0]]===true},bb=el('button',{type:'button','aria-pressed':String(on())},q[1]);bb.onclick=function(){o.bl[q[0]]=q[2]?!on():!on();bb.setAttribute('aria-pressed',String(on()));U()};chs.appendChild(bb)});b.appendChild(chs);
+    b.appendChild(field('Надпись сверху','text',function(){return o.title==null?'РАСЧЁТ ИПОТЕКИ':o.title},function(v){o.title=v},'РАСЧЁТ ИПОТЕКИ'))}));
+  sh.appendChild(acc('Время и появление',function(b){
+    b.appendChild(rng('Когда появится',function(){return o.t0},function(v){o.t0=Math.round(v*10)/10;U()},0,Math.max(.5,T-.5),.1,function(v){return v.toFixed(1)+' с'}));
+    b.appendChild(rng('Сколько на экране',function(){return o.d},function(v){o.d=Math.round(v*10)/10;U()},1,Math.max(2,Math.min(20,T)),.1,function(v){return v.toFixed(1)+' с'}));
+    b.appendChild(seg('Как появляется',Object.keys(S.POPAN).map(function(k){return[k,S.POPAN[k]]}),function(){return o.an||'rise'},function(v){o.an=v}));
+    b.appendChild(rng('Скорость появления',function(){return o.fi==null?.55:o.fi},function(v){o.fi=v},.1,1.5,.05,function(v){return v.toFixed(2)+' с'}));
+    b.appendChild(rng('Скорость ухода',function(){return o.fo==null?.35:o.fo},function(v){o.fo=v},0,1.5,.05,function(v){return v?v.toFixed(2)+' с':'сразу'}));
+    b.appendChild(row(btn('Начало = текущее время','',function(){o.t0=Math.round(clampN(P().cur,0,Math.max(0,T-.5))*10)/10;buildPanel();U()}),btn('Показать расчёт','',function(){S.seek(o.t0+Math.min(1.2,o.d/2))})))}));
+  sh.appendChild(acc('Вид и место',function(b){
+    var kc=el('div',{'class':'chips wrap'});Object.keys(S.POPST).forEach(function(k){var bb=el('button',{type:'button','aria-pressed':String((o.st||'lux')===k)},S.POPST[k].n);bb.onclick=function(){o.st=k;[].forEach.call(kc.children,function(x){x.setAttribute('aria-pressed','false')});bb.setAttribute('aria-pressed','true');U()};kc.appendChild(bb)});var kf=el('div',{'class':'f'});kf.appendChild(el('label',null,'Цвет карточки'));kf.appendChild(kc);b.appendChild(kf);
+    b.appendChild(seg('Золотая рамка',[[true,'Да'],[false,'Нет']],function(){return o.fr!==false},function(v){o.fr=v}));
+    b.appendChild(seg('Быстро поставить',[[24,'Сверху'],[50,'По центру'],[74,'Снизу']],function(){return o.y<36?24:o.y<62?50:74},function(v){o.y=v;buildPanel()}));
+    b.appendChild(rng('Размер всей карточки',function(){return o.sz==null?100:o.sz},function(v){o.sz=v},60,140,1,function(v){return v+'%'}));
+    b.appendChild(rng('Ширина',function(){return o.w==null?90:o.w},function(v){o.w=v},50,98,1,function(v){return v+'%'}));
+    b.appendChild(rng('Левее ↔ правее',function(){return o.x==null?50:o.x},function(v){o.x=v},0,100,1,function(v){return Math.round(v)+'%'}));
+    b.appendChild(rng('Выше ↔ ниже',function(){return o.y==null?50:o.y},function(v){o.y=v},0,100,1,function(v){return Math.round(v)+'%'}));
+    b.appendChild(rng('Скругление углов',function(){return o.rd==null?34:o.rd},function(v){o.rd=v},0,80,1,function(v){return v?v+' px':'острые'}));
+    var fc=el('div',{'class':'chips wrap'});['ms','in','pf','bd','cl','ts'].forEach(function(k){if(!FONTS[k])return;var bb=el('button',{type:'button','aria-pressed':String((o.nf||'ms')===k)},FONTS[k][0]);bb.onclick=function(){o.nf=k;[].forEach.call(fc.children,function(x){x.setAttribute('aria-pressed','false')});bb.setAttribute('aria-pressed','true');U()};fc.appendChild(bb)});var ff=el('div',{'class':'f'});ff.appendChild(el('label',null,'Шрифт цифр'));ff.appendChild(fc);b.appendChild(ff)}));
+  sh.appendChild(row(btn('Копия','',function(){var c=JSON.parse(JSON.stringify(o));c.id=S.uid();c.t0=Math.round(clampN(P().cur,0,Math.max(0,T-.5))*10)/10;p.pops.push(c);p.sel={k:'pop',id:c.id};buildPanel();U()}),btn('Удалить расчёт','d',function(){p.pops.splice(p.pops.indexOf(o),1);p.sel=null;buildPanel();U()})))};
 /* ---- стоп-кадр и кривая скорости ---- */
 function shiftFrom(p,at,d){(p.sfx||[]).forEach(function(o){if(o.t>=at)o.t+=d});(p.ins||[]).concat(p.pops||[]).forEach(function(o){if(o.t0>=at)o.t0+=d});(p.subs||[]).forEach(function(o){if(o.t0>=at)o.t0+=d;if(o.t1>=at)o.t1+=d});if(p.wm&&p.wm.iv)p.wm.iv.forEach(function(q){if(q.a>=at)q.a+=d;if(q.b>=0&&q.b>=at)q.b+=d});
   [p.texts,p.icons||[],p.ovs].forEach(function(a){a.forEach(function(o){if(o.t0===0&&o.t1<0)return;if(o.t0>=at)o.t0+=d;if(o.t1>=0&&o.t1>=at)o.t1+=d})})}
