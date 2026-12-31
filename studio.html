@@ -3309,7 +3309,6 @@ function fsClose(){$('fs').classList.remove('on');cancelAnimationFrame(fsRaf);S.
 $('bFs').addEventListener('click',fsOpen);$('bFs').addEventListener('pointerdown',function(e){e.stopPropagation()});$('fsX').addEventListener('click',fsClose);
 $('fsP').addEventListener('click',function(e){e.stopPropagation();if(P().playing)S.stop();else S.play()});$('fs').addEventListener('click',function(e){if(e.target===$('fs')||e.target===$('fsc'))fsClose()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('fs').classList.contains('on'))fsClose()});
-var FD=null;
 function fitPvw(){var st=$('stage'),p=P(),d=S.DIMS[p.fmt]||S.DIMS['916'],cs=getComputedStyle(st),aw=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(aw<10||ah<10)return;var r=d[0]/d[1],w=Math.min(aw,ah*r),h=w/r;pvw.style.width=Math.floor(w)+'px';pvw.style.height=Math.floor(h)+'px'}
 function setFmt(f){var p=P();p.fmt=S.DIMS[f]?f:'916';var d=S.DIMS[p.fmt];cv.width=d[0]/2;cv.height=d[1]/2;fitPvw();S.draw()}
 if(window.ResizeObserver)new ResizeObserver(fitPvw).observe($('stage'));window.addEventListener('resize',fitPvw);
@@ -3414,7 +3413,7 @@ function saveBlob(b,name){var u=URL.createObjectURL(b),a=el('a',{href:u,download
 async function loadFonts(){try{var L=[];Object.keys(FONTS).forEach(function(k){L.push(document.fonts.load(FONTS[k][2]+' 40px '+FONTS[k][1].split(',')[0]))});L.push(document.fonts.load('800 40px Montserrat'),document.fonts.load('700 40px Montserrat'),document.fonts.load('500 40px Inter'));await Promise.race([Promise.all(L),new Promise(function(r){setTimeout(r,3000)})])}catch(e){}}
 async function frameBlob(i){var p=P(),c=p.clips[i];if(!c)return null;var st=S.starts()[i],lt=Math.min(.3,S.L(c)/2),t=st+lt;
   if(c.kind==='v'){var src=clamp(c.a+lt*c.speed,0,Math.max(0,c.el.duration-.05));if(Math.abs(c.el.currentTime-src)>.02){c.el.currentTime=src;try{await waitEvt(c.el,'seeked',2500)}catch(e){}}}
-  await loadFonts();var xc=document.createElement('canvas');var dm=S.DIMS[p.fmt]||S.DIMS['916'];xc.width=dm[0];xc.height=dm[1];var keepSel=p.sel,keepSafe=p.safe;S.render(xc.getContext('2d'),dm[0],dm[1],t,false);
+  await loadFonts();var xc=document.createElement('canvas');var dm=S.DIMS[p.fmt]||S.DIMS['916'];xc.width=dm[0];xc.height=dm[1];S.render(xc.getContext('2d'),dm[0],dm[1],t,false);
   return new Promise(function(ok){xc.toBlob(ok,'image/png')})}
 async function exportPng(i){if(i<0||!P().clips.length){toast('Сначала добавьте кадр.');return}toast('Готовлю PNG…',8000);var b=await frameBlob(i);if(!b){toast('Не получилось.');return}var nm='kalashnikovestate-kadr-'+(i+1)+'.png';if(ISIOS&&await toPhotos(b,nm))return;saveBlob(b,nm);toast('PNG сохранён',2500)}
 async function exportAllPng(){var p=P();if(!p.clips.length){toast('Сначала добавьте кадры.');return}toast('Готовлю все кадры…',30000);var files=[];
