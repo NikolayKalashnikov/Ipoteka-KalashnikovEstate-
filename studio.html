@@ -154,6 +154,8 @@ body.drawing #pvw{cursor:crosshair;touch-action:none}
 </div></div></div>
 <div id="prog"><div class="bx"><b id="pT">Собираю видео</b><div class="bar"><i id="pB"></i></div><div class="hint" id="pM"></div><button class="b" id="pX">Остановить</button></div></div>
 <input type="file" id="fMedia" accept="video/*,image/*" multiple hidden>
+<input type="file" id="fRev" accept="image/*" multiple hidden>
+<input type="file" id="fSelf" accept="video/*" hidden>
 <input type="file" id="fOv" accept="image/*" multiple hidden>
 <input type="file" id="fCover" accept="image/*" hidden>
 
@@ -2369,7 +2371,11 @@ function trNew(ctx,W,H,k,l,d){var c=l.c,tr=c.tr,p=Math.min(1,l.lt/d),s=p*p*(3-2*
     return true}
   return false}
 
-function drawMainTr(ctx,W,H,k,l){var c=l.c,tr=c.tr||'none';if(c.fz){drawFreeze(ctx,W,H,k,l);return}
+function drawMainTr(ctx,W,H,k,l){var c=l.c,kb=c.kind==='i'&&!c.fz&&c.kb;if(!kb||kb==='none'){drawMainTr0(ctx,W,H,k,l);return}
+  var dd=Math.max(.2,L(c)),p=Math.max(0,Math.min(1,l.lt/dd));p=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;var z=1,tx=0;
+  if(kb==='in')z=1+.14*p;else if(kb==='out')z=1.14-.14*p;else{z=1.12;tx=(kb==='l'?1:-1)*(.5-p)*.06*W}
+  ctx.save();ctx.translate(W/2+tx,H/2);ctx.scale(z,z);ctx.translate(-W/2,-H/2);drawMainTr0(ctx,W,H,k,l);ctx.restore()}
+function drawMainTr0(ctx,W,H,k,l){var c=l.c,tr=c.tr||'none';if(c.fz){drawFreeze(ctx,W,H,k,l);return}
   if(l.i===0||tr==='none'){drawMedia(ctx,W,H,c,k);return}
   var d=Math.min(Math.max(.15,c.trd||.45),Math.max(.2,L(c)*.8));if(l.lt>=d){drawMedia(ctx,W,H,c,k);return}
   var p=l.lt/d,e=1-Math.pow(1-p,3),a=1-p;
@@ -2509,6 +2515,55 @@ async function addFiles(files){
     if(c){putClip(c);n++;if(!first)first=c}}
   if(n){P().sel={k:'clip',id:first.id};var st=S.starts(),ix=P().clips.indexOf(first);S.ensureAudio();S.seek(st[ix]+.01);toast('Добавлено: '+n,2200)}else if($('toast').style.display!=='none'){}
   afterEdit(true)}
+var REV={fac:true,pl:true,sec:1.6,calc:true,cta:true,hook:true};
+function collage4(ims,W,H){var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d'),w=W/2,h=H/2;x.fillStyle='#000';x.fillRect(0,0,W,H);
+  ims.slice(0,4).forEach(function(im,i){x.save();x.beginPath();x.rect((i%2)*w,Math.floor(i/2)*h,w,h);x.clip();x.translate((i%2)*w,Math.floor(i/2)*h);var sc=Math.max(w/im.width,h/im.height);x.drawImage(im,(w-im.width*sc)/2,(h-im.height*sc)/2,im.width*sc,im.height*sc);x.restore()});return c}
+function revText(o){return Object.assign({id:S.uid(),t:'',sub:'',x:50,y:50,size:100,c:'#ffffff',f:'ms',plate:false,t0:0,t1:-1,ai:'fade',ao:'fade',ad:.4,sd:1,sdc:'#000000',sda:60,sdb:16,sdx:0,sdy:3,st:0,stc:'#000000',op:100},o)}
+async function buildReview(files){var p=P(),arr=[].slice.call(files);if(!arr.length)return;if(p.mode!=='video'){toast('Обзор собирается в разделе «Видео».',4000);return}
+  toast('Собираю обзор из '+arr.length+' фото…',30000);var cl=[];
+  for(var i=0;i<arr.length;i++){var c=await addImage(arr[i]);if(c)cl.push(c)}
+  if(!cl.length)return;var dm=S.DIMS[p.fmt]||S.DIMS['916'],out=[],sec=REV.sec,n=0;
+  var facN=REV.fac&&cl.length>=5?4:0,plan=REV.pl&&cl.length-facN>=2?cl.pop():null;
+  if(facN){var fc=cl.splice(0,4),im=collage4(fc.map(function(x){return x.img}),dm[0],dm[1]),k=baseClip('i','Фасад · 4 стороны');k.img=im;k.th=shrink(im,im.width,im.height,360);k.dur=Math.max(2,sec+.6);k.kb='in';out.push(k)}
+  cl.forEach(function(c,i){c.dur=sec;c.kb=i%2?'out':'in';if(out.length)c.tr='zoom',c.trd=.3;out.push(c)});
+  if(plan){plan.name='Планировка';plan.dur=Math.max(3,sec*2);plan.fit=true;plan.kb='in';plan.tr='zoom';plan.trd=.3;out.push(plan)}
+  var t=0;p.clips.forEach(function(c){t+=S.L(c)});var t0=t;out.forEach(function(c){t+=S.L(c);p.clips.push(c)});
+  var hookEnd=t0+out[0].dur,calcT=t;
+  if(REV.calc){var sc=baseClip('s','Расчёт');sc.dur=8;sc.tr='zoom';sc.trd=.3;p.clips.push(sc);
+    (p.pops=p.pops||[]).push({id:S.uid(),ty:'calc',t0:calcT+.2,d:7.6,x:50,y:47,w:100,st:'lux',an:'rise',fi:.5,fo:.3,mode:'paste',raw:'',m:{},bl:{},sz:100,rd:0,fr:false,nf:'ms',f:'in',title:'РАСЧЁТ ИПОТЕКИ'});t+=8}
+  if(REV.hook)p.texts.push(revText({t:'ЖК «НАЗВАНИЕ»',sub:'сдача · застройщик',y:12,size:90,t0:t0,t1:hookEnd,ai:'fade'}));
+  if(REV.cta)p.texts.push(revText({t:'По всем вопросам пишите в личку',sub:'Расчёт по этой квартире',y:90,size:62,t0:Math.max(t0,t-3.2),t1:-1}));
+  p.frame.on=false;p.frame.bot=false;p.lay=null;
+  p.sel={k:'clip',id:out[0].id};afterEdit(true);S.ensureAudio();S.seek(t0+.01);
+  toast('Обзор собран · '+out.length+' кадров'+(REV.calc?' · вставьте цифры в «Расчёт»':'')+' · поправьте название ЖК',7000)}
+function revUI(){var w=el('div',{'class':'f'});w.appendChild(head('Обзор из фото'));
+  w.appendChild(el('p',{'class':'hint'},'Выберите все фото по порядку: фасад (4 первых), двор, холл…, квартира, последнее — планировка. Соберётся рилс без рамок и скруглений.'));
+  var Y=[[true,'Да'],[false,'Нет']];
+  w.appendChild(seg('Фасад: первые 4 фото в одном кадре',Y,function(){return REV.fac},function(v){REV.fac=v}));
+  w.appendChild(seg('Последнее фото — планировка',Y,function(){return REV.pl},function(v){REV.pl=v}));
+  w.appendChild(rng('Секунд на фото',function(){return REV.sec},function(v){REV.sec=v},1,3,.1,function(v){return v.toFixed(1)+' с'}));
+  w.appendChild(seg('Карточка расчёта в конце',Y,function(){return REV.calc},function(v){REV.calc=v}));
+  w.appendChild(seg('Название ЖК в начале',Y,function(){return REV.hook},function(v){REV.hook=v}));
+  w.appendChild(seg('Призыв «пишите в личку»',Y,function(){return REV.cta},function(v){REV.cta=v}));
+  w.appendChild(row(btn('✦ Выбрать фото и собрать','p',function(){$('fRev').click()})));
+  w.appendChild(el('p',{'class':'hint'},'Ваше видео для личного присутствия (10–20 с, со звуком). Субтитры потом добавляются как обычно.'));
+  w.appendChild(seg('Куда вставить моё видео',[['start','В начало'],['sel','После выбранного'],['calc','Перед расчётом'],['end','В конец']],function(){return SELFW},function(v){SELFW=v}));
+  w.appendChild(row(btn('＋ Вставить моё видео','',function(){$('fSelf').click()})));return w}
+var SELFW='sel';
+async function insertSelf(f){var p=P();if(!f)return;toast('Загружаю видео…',20000);var c=await addVideo(f);if(!c)return;
+  var cl=p.clips,i0=cl[0]&&cl[0].cover?1:0,ix;
+  if(SELFW==='start')ix=i0;else if(SELFW==='end')ix=cl.length;
+  else if(SELFW==='calc'){ix=cl.length;cl.forEach(function(x,j){if(x.kind==='s'&&x.name==='Расчёт')ix=j})}
+  else{var cur=curClip(),j=cur?cl.indexOf(cur):-1;ix=j>=0?j+1:cl.length}
+  var st=S.starts(),tIns=ix<cl.length?st[ix]:S.T(),d=S.L(c);
+  p.texts.forEach(function(o){if(o.t0>=tIns-1e-6){o.t0+=d;if(o.t1>=0)o.t1+=d}else if(o.t1>tIns+1e-6)o.t1+=d});
+  (p.pops||[]).forEach(function(o){if(o.t0>=tIns-1e-6)o.t0+=d});
+  (p.subs||[]).forEach(function(o){if(o.t0>=tIns-1e-6){o.t0+=d;o.t1+=d;if(o.wt)o.wt=o.wt.map(function(w){return w+d})}});
+  (p.sfx||[]).forEach(function(o){if(o.t>=tIns-1e-6)o.t+=d});
+  c.name='Я в кадре';cl.splice(ix,0,c);p.sel={k:'clip',id:c.id};S.ensureAudio();afterEdit(true);S.seek(tIns+.01);
+  toast('Видео вставлено · '+d.toFixed(1)+' с. Укоротить: «Начало/Конец клипа». Субтитры: Текст → Субтитры → «Распознать речь».',9000)}
+$('fSelf').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';insertSelf(f)});
+$('fRev').addEventListener('change',function(e){var f=e.target.files;buildReview(f);e.target.value=''});
 function afterEdit(rebuildPanel){uq();buildStrip();syncEmpty();setScrubMax();if(rebuildPanel!==false)buildPanel();S.draw()}
 function syncEmpty(){var has=P().clips.length>0||P().texts.length>0||P().ovs.length>0;$('empty').style.display=P().clips.length?'none':'flex'}
 /* ===== лента клипов ===== */
@@ -2564,6 +2619,7 @@ function chipsFor(list,k,label,mk){var c=el('div',{'class':'chips'}),p=P();list.
 /* ===== панели инструментов ===== */
 var TOOLS={
  clip:function(sh){var p=P(),c=curClip(),ix=c?p.clips.indexOf(c):-1;sh.appendChild(head(p.mode==='photo'?'Кадр':'Клип'));
+  if(p.mode==='video')sh.appendChild(revUI());
   if(!c){sh.appendChild(el('p',{'class':'hint'},'Нажмите «＋ Добавить» и выберите видео или фото.'));return}
   sh.appendChild(el('p',{'class':'hint'},(p.mode==='photo'?'Кадр ':'Клип ')+(ix+1)+' из '+p.clips.length+' · '+S.L(c).toFixed(1)+' с'));
   if(p.mode==='video')sh.appendChild(coverUI());
@@ -2577,6 +2633,8 @@ var TOOLS={
       if(c.rg)b.appendChild(row(btn('Вернуть как было','',function(){unrampClip()})))}))}}
   else{sh.appendChild(rng('Сколько секунд показывать',function(){return c.dur},function(v){c.dur=v;fixCur()},c.fz?.4:1,20,.1,function(v){return v.toFixed(1)+' с'}));
     if(c.fz){sh.appendChild(seg('Белая рамка-снимок',[[true,'Да'],[false,'Нет']],function(){return c.fz.fr!==false},function(v){c.fz.fr=v}));sh.appendChild(seg('Вспышка',[[true,'Да'],[false,'Нет']],function(){return c.fz.fl!==false},function(v){c.fz.fl=v}))}}
+  if(c.kind==='i'&&!c.fz){sh.appendChild(seg('Движение фото',[['none','Нет'],['in','Наезд'],['out','Отъезд'],['l','Вправо'],['r','Влево']],function(){return c.kb||'none'},function(v){c.kb=v}));
+    sh.appendChild(btn('Наезд на все фото','',function(){P.clips.forEach(function(x){if(x.kind==='i'&&!x.fz&&!x.cover)x.kb=(x.kb==='in'?'out':'in')});S.draw();toast('Фото плавно движутся: наезд/отъезд по очереди')}))}
   sh.appendChild(rng('Увеличить',function(){return Math.round(c.zoom*100)},function(v){c.zoom=v/100},100,250,1,function(v){return v+'%'}));
   sh.appendChild(seg('Как класть в кадр',[[false,'Заполнить'],[true,'Вписать, фон размыт']],function(){return !!c.fit},function(v){c.fit=v}));
   if(ix>0){[['Переход · плавные',['none','dip','flash','zoom','whip','blur','glitch']],['Переход · шторки и сдвиги',['slide','slideu','wipel','wiper','wipeu','blinds','curtain','iris']],['Переход · вино',['wine','pour','stain']]].forEach(function(g){sh.appendChild(seg(g[0],g[1].map(function(k){return [k,S.TRK[k]]}),function(){return c.tr||'none'},function(v){c.tr=v;if((v==='wine'||v==='pour'||v==='stain')&&(!c.trd||c.trd<.7))c.trd=.9;S.draw();buildPanel()}))});
@@ -3040,7 +3098,7 @@ TOOLS.calc=function(sh){var p=P();sh.appendChild(head('Расчёт ипотек
       var st0=S.CALC.status(o);b.appendChild(el('p',{'class':'hint cstat'},st0.ok?'Распознано строк: '+st0.c+'. Всё в порядке.':(o.raw?'Пока не распознано (строк: '+st0.c+'). Скопируйте весь диапазон, включая подписи слева.':'Пока пусто: показан пример по цифрам ниже. Нажмите «Посчитать здесь», чтобы менять их.')));
       b.appendChild(row(btn('Очистить вставленное','',function(){o.raw='';buildPanel();U()})))}
     else{
-      b.appendChild(seg('Программа',[['fam','Семейная · регионы'],['msk','Семейная · Москва, СПб'],['izh','Семейная · ИЖС'],['it','ИТ-ипотека']],function(){return o.m.prog||DM.prog},function(v){o.m.prog=v;buildPanel()}));
+      b.appendChild(seg('Программа',[['fam','Семейная · регионы'],['msk','Семейная · Москва, СПб'],['izh','Семейная · ИЖС']],function(){return o.m.prog||DM.prog},function(v){o.m.prog=v;buildPanel()}));
       b.appendChild(field('Стоимость объекта, ₽','text',function(){return o.m.cost||DM.cost},function(v){o.m.cost=v}));
       b.appendChild(field('Первоначальный взнос, ₽','text',function(){return o.m.pv||DM.pv},function(v){o.m.pv=v}));
       var pr=o.m.prog||DM.prog;
