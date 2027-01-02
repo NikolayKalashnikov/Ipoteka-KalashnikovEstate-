@@ -158,7 +158,6 @@ body.drawing #pvw{cursor:crosshair;touch-action:none}
 <button class="c" data-m="photo"><b>Фото</b><span>Сторис и посты в фирменной рамке: цифры, текст, наложенные фото. Скачать PNG</span></button>
 <button class="c" data-m="video"><b>Видео</b><span>Рилс: склейка клипов, обрезка, скорость, текст, субтитры, музыка. Скачать видео</span></button>
 <a class="c" href="index.html"><b>Калькулятор</b><span>Расчёт ипотеки для клиента. Оттуда цифры уходят сюда</span></a>
-<a class="c" href="photo.html"><b>Расширенный редактор</b><span>Прежний редактор со всеми шаблонами</span></a>
 </div></div></div>
 <div id="prog"><div class="bx"><b id="pT">Собираю видео</b><div class="bar"><i id="pB"></i></div><div class="hint" id="pM"></div><button class="b" id="pX">Остановить</button></div></div>
 <input type="file" id="fMedia" accept="video/*,image/*" multiple hidden>
@@ -2428,30 +2427,12 @@ function drawMainTr0(ctx,W,H,k,l){var c=l.c,tr=c.tr||'none';if(c.fz){drawFreeze(
   if(trNew(ctx,W,H,k,l,d))return;
   drawMedia(ctx,W,H,c,k)}
 var RT=0,LAYP=null;
-var FGS=null,FGM=null;
-function fgBox(W,H){var f=P.fgm;return{x:(f.x-f.w/2)/100*W,y:(f.y-f.h/2)/100*H,w:f.w/100*W,h:f.h/100*H}}
-function fgPath(c,b,sh){var cx=b.x+b.w/2;c.beginPath();
-  if(sh==='oval')c.ellipse(cx,b.y+b.h/2,b.w/2,b.h/2,0,0,Math.PI*2);
-  else if(sh==='rect'){rr(c,b.x,b.y,b.w,b.h,Math.min(b.w,b.h)*.08)}
-  else{c.ellipse(cx,b.y+.27*b.h,.29*b.w,.27*b.h,0,0,Math.PI*2);c.moveTo(cx-.14*b.w,b.y+.4*b.h);c.rect(cx-.14*b.w,b.y+.4*b.h,.28*b.w,.22*b.h);
-    var r=.22*b.w,x0=b.x,y0=b.y+.56*b.h,w=b.w,h=b.h*.44+b.h;c.moveTo(x0+r,y0);c.arcTo(x0+w,y0,x0+w,y0+h,r);c.lineTo(x0+w,y0+h);c.lineTo(x0,y0+h);c.arcTo(x0,y0,x0+w,y0,r);c.closePath()}}
-function fgSnap(ctx){var cv0=ctx.canvas;if(!FGS){FGS=document.createElement('canvas');FGM=document.createElement('canvas')}
-  if(FGS.width!==cv0.width||FGS.height!==cv0.height){FGS.width=FGM.width=cv0.width;FGS.height=FGM.height=cv0.height}
-  var c=FGS.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,FGS.width,FGS.height);c.drawImage(cv0,0,0)}
-function drawFg(ctx,W,H,k){var f=P.fgm,m=FGM.getContext('2d'),sx=FGM.width/W,b=fgBox(W,H),bl=(f.f==null?26:f.f)*k;
-  m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.globalAlpha=1;m.clearRect(0,0,FGM.width,FGM.height);m.save();m.scale(sx,sx);m.fillStyle='#fff';
-  if(hasF&&bl>0){m.filter='blur('+bl.toFixed(1)+'px)';fgPath(m,b,f.sh);m.fill();m.filter='none'}
-  else if(bl>0){m.shadowColor='#fff';m.shadowBlur=bl*sx;m.shadowOffsetX=20000;m.translate(-20000/sx,0);fgPath(m,b,f.sh);m.fill();m.shadowColor='transparent';m.shadowBlur=0;m.shadowOffsetX=0}
-  else{fgPath(m,b,f.sh);m.fill()}
-  m.restore();m.globalCompositeOperation='source-in';m.drawImage(FGS,0,0);m.globalCompositeOperation='source-over';
-  ctx.save();ctx.drawImage(FGM,0,0,W,H);ctx.restore()}
 function render(ctx,W,H,t,ui){RT=t;
   var k=Math.min(W,H)/W0;ctx.save();ctx.clearRect(0,0,W,H);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
   var l=loc(t);if(l){drawMainTr(ctx,W,H,k,l);drawIns(ctx,W,H,k,t,l)}
   
   var hit=[];
   var lh_=drawLayout(ctx,W,H,k,ui);lh_.forEach(function(h){hit.push(h)});
-  var FG=!!(P.fgm&&P.fgm.on&&P.texts.some(function(o){return o.bh&&vis(o,t)}));if(FG)fgSnap(ctx);
   if(ui&&l&&l.c.kind==='l'&&l.c.lay)drawLayout(ctx,W,H,k,true,l.c.lay,true).forEach(function(h){hit.push(h)});
   drawVeils(ctx,W,H,k);drawShade(ctx,W,H,k);
   if(l&&l.c.cover)drawCover(ctx,W,H,k,l.c);
@@ -2464,10 +2445,7 @@ function render(ctx,W,H,t,ui){RT=t;
   var qb=drawQr(ctx,W,H,k,P.qr);if(qb)hit.push({k:'qr',id:'qr',b:qb});
   (P.icons||[]).forEach(function(o){if(vis(o,t)){var b=drawIcon(ctx,W,H,k,o);if(b)hit.push({k:'icon',id:o.id,b:b})}});
   drawDraw(ctx,W,H,k,P.draw);
-  var drT=function(o){var b=o.kn?drawKnock(ctx,W,H,k,o,t):drawText(ctx,W,H,k,o,t);if(b)hit.push({k:'text',id:o.id,b:b})};
-  if(FG){var fb=fgBox(W,H);if(ui&&P.fgm.edit!==false)hit.push({k:'fgm',id:'fgm',b:fb});P.texts.forEach(function(o){if(o.bh&&vis(o,t))drT(o)});drawFg(ctx,W,H,k);
-    if(ui&&P.fgm.edit!==false){ctx.save();ctx.setLineDash([10*k,8*k]);ctx.lineWidth=3*k;ctx.strokeStyle='#5fd4ff';fgPath(ctx,fb,P.fgm.sh);ctx.stroke();ctx.restore()}}
-  P.texts.forEach(function(o){if(vis(o,t)&&!(FG&&o.bh))drT(o)});
+  P.texts.forEach(function(o){if(vis(o,t)){var b=o.kn?drawKnock(ctx,W,H,k,o,t):drawText(ctx,W,H,k,o,t);if(b)hit.push({k:'text',id:o.id,b:b})}});
   drawPops(ctx,W,H,k,t);drawSubs(ctx,W,H,k,t);
   if(ui){HIT=hit;var sel=P.sel;if(sel){hit.forEach(function(h){if(h.k===sel.k&&h.id===sel.id){ctx.save();ctx.setLineDash([14*k,9*k]);ctx.lineWidth=3.5*k;ctx.strokeStyle='#e3c084';ctx.strokeRect(h.b.x,h.b.y,h.b.w,h.b.h);ctx.restore()}})}
     if(P.safe&&H>W*1.5){ctx.save();ctx.fillStyle='rgba(255,60,90,.22)';ctx.fillRect(0,0,W,250*k);ctx.fillRect(0,H-340*k,W,340*k);ctx.restore()}}
@@ -2746,7 +2724,7 @@ var TOOLS={
   else{sh.appendChild(rng('Сколько секунд показывать',function(){return c.dur},function(v){c.dur=v;fixCur()},c.fz?.4:1,20,.1,function(v){return v.toFixed(1)+' с'}));
     if(c.fz){sh.appendChild(seg('Белая рамка-снимок',[[true,'Да'],[false,'Нет']],function(){return c.fz.fr!==false},function(v){c.fz.fr=v}));sh.appendChild(seg('Вспышка',[[true,'Да'],[false,'Нет']],function(){return c.fz.fl!==false},function(v){c.fz.fl=v}))}}
   if(c.kind==='i'&&!c.fz){sh.appendChild(seg('Движение фото',[['none','Нет'],['in','Наезд'],['out','Отъезд'],['l','Вправо'],['r','Влево']],function(){return c.kb||'none'},function(v){c.kb=v}));
-    sh.appendChild(btn('Наезд на все фото','',function(){P.clips.forEach(function(x){if((x.kind==='i'||x.kind==='l')&&!x.fz&&!x.cover)x.kb=(x.kb==='in'?'out':'in')});S.draw();toast('Фото плавно движутся: наезд/отъезд по очереди')}))}
+    sh.appendChild(btn('Наезд на все фото','',function(){P().clips.forEach(function(x){if((x.kind==='i'||x.kind==='l')&&!x.fz&&!x.cover)x.kb=(x.kb==='in'?'out':'in')});S.draw();toast('Фото плавно движутся: наезд/отъезд по очереди')}))}
   if(c.kind!=='l')sh.appendChild(rng('Увеличить',function(){return Math.round(c.zoom*100)},function(v){c.zoom=v/100},100,250,1,function(v){return v+'%'}));
   if(c.kind!=='l')sh.appendChild(seg('Как класть в кадр',[[false,'Заполнить'],[true,'Вписать, фон размыт']],function(){return !!c.fit},function(v){c.fit=v}));
   trUI(sh,c,ix);},
@@ -2767,16 +2745,6 @@ var TOOLS={
     b.appendChild(colF('Цвет 1',L,'c1',o.c));b.appendChild(colF('Цвет 2',L,'c2',L.c1||o.c));
     if(['stripes','slant','slant2'].indexOf(L.st||'solid')>=0){b.appendChild(rng('Сколько полос',function(){return L.n||8},function(v){L.n=Math.round(v);U()},2,40,1,function(v){return Math.round(v)}));if(L.st!=='stripes')b.appendChild(rng('Наклон скоса',function(){return L.sk==null?10:L.sk},function(v){L.sk=v;U()},0,60,1,function(v){return v+' px'}))}
     b.appendChild(rng(vert?'Толщина линии':'Толщина линии',function(){return L.th==null?(vert?8:6):L.th},function(v){L.th=v;U()},1,60,1,function(v){return v+' px'}))}
-  sh.appendChild(acc('Текст за человеком',function(b){b.appendChild(el('p',{'class':'hint'},'Это то же видео поверх текста, но видно его только внутри области на экране. Подвиньте область на себя, и текст окажется за вами. Лучше работает, когда вы сидите почти неподвижно.'));
-    b.appendChild(seg('Где текст',[[false,'Поверх'],[true,'За человеком']],function(){return !!o.bh},function(v){o.bh=v;if(v){var pp=P();pp.fgm=pp.fgm||{x:50,y:62,w:50,h:74,sh:'bust',f:26,edit:true};pp.fgm.on=true;toast('Голубой контур на экране: подвиньте его на себя пальцем, размер ниже.',6000)}buildPanel();S.draw()}));
-    if(o.bh){var F=P().fgm;b.appendChild(seg('Форма',[['bust','Силуэт'],['oval','Овал'],['rect','Прямоугольник']],function(){return F.sh},function(v){F.sh=v;S.draw()}));
-      b.appendChild(rng('Влево ↔ вправо',function(){return F.x},function(v){F.x=v},0,100,.5,function(v){return Math.round(v)+'%'}));
-      b.appendChild(rng('Вверх ↔ вниз',function(){return F.y},function(v){F.y=v},0,100,.5,function(v){return Math.round(v)+'%'}));
-      b.appendChild(rng('Ширина',function(){return F.w},function(v){F.w=v},15,100,.5,function(v){return Math.round(v)+'%'}));
-      b.appendChild(rng('Высота',function(){return F.h},function(v){F.h=v},15,100,.5,function(v){return Math.round(v)+'%'}));
-      b.appendChild(rng('Мягкость края',function(){return F.f==null?26:F.f},function(v){F.f=v},0,80,1,function(v){return v?v+' px':'резкий'}));
-      b.appendChild(seg('Контур на экране',[[true,'Показать'],[false,'Скрыть']],function(){return F.edit!==false},function(v){F.edit=v;S.draw()}));
-      b.appendChild(btn('Выключить эффект','d',function(){o.bh=false;if(!P().texts.some(function(q){return q.bh}))F.on=false;buildPanel();S.draw()}))}}));
   sh.appendChild(acc('Буквы-вырез',function(b){b.appendChild(el('p',{'class':'hint'},'Буквы прорезаны в цветной плашке: внутри видно ваше фото или видео. «Весь кадр» закрывает цветом всё фото, а буквы остаются прозрачными. Лучше жирный шрифт и крупный размер.'));
     b.appendChild(seg('Вырез',[[true,'Вкл'],[false,'Выкл']],function(){return !!o.kn},function(v){o.kn=v;buildPanel()}));
     if(o.kn){b.appendChild(seg('Вариант',[['plate','Плашка'],['full','Окно'],['reveal','Проявление'],['zoom','Увеличение']],function(){return o.knm||'plate'},function(v){o.knm=v;buildPanel()}));
@@ -3452,11 +3420,11 @@ function dEnd(e){if(!dItem||e.pointerId!==dPid)return;e.stopImmediatePropagation
 pvw.addEventListener('pointerup',dEnd);pvw.addEventListener('pointercancel',dEnd);
 function toCv(e){var r=pvw.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*cv.width,y:(e.clientY-r.top)/r.height*cv.height}}
 function hitAt(pt){var H=S.getHIT();for(var i=H.length-1;i>=0;i--){var b=H[i].b,m=14;if(pt.x>=b.x-m&&pt.x<=b.x+b.w+m&&pt.y>=b.y-m&&pt.y<=b.y+b.h+m)return H[i]}return null}
-function selObj(){var p=P(),s=p.sel;if(!s)return null;if(s.k==='zone'){var LQ=S.curLay(),zq=LQ&&LQ.zones[s.id];return zq&&zq.pip?zq:null}if(s.k==='text')return selOf(p.texts,'text');if(s.k==='ov')return selOf(p.ovs,'ov');if(s.k==='icon')return selOf(p.icons||[],'icon');if(s.k==='num')return curClip();if(s.k==='label')return p.label;if(s.k==='qr')return p.qr;if(s.k==='card')return p.card;if(s.k==='fgm')return p.fgm;return null}
+function selObj(){var p=P(),s=p.sel;if(!s)return null;if(s.k==='zone'){var LQ=S.curLay(),zq=LQ&&LQ.zones[s.id];return zq&&zq.pip?zq:null}if(s.k==='text')return selOf(p.texts,'text');if(s.k==='ov')return selOf(p.ovs,'ov');if(s.k==='icon')return selOf(p.icons||[],'icon');if(s.k==='num')return curClip();if(s.k==='label')return p.label;if(s.k==='qr')return p.qr;if(s.k==='card')return p.card;return null}
 pvw.addEventListener('pointerdown',function(e){ptr[e.pointerId]={x:e.clientX,y:e.clientY};try{pvw.setPointerCapture(e.pointerId)}catch(x){}
   var ids=Object.keys(ptr);if(ids.length===2){var a=ptr[ids[0]],b=ptr[ids[1]],o=selObj();if(o){var s=P().sel;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:s.k,base:s.k==='zone'?o.w*100:s.k==='text'||s.k==='label'||s.k==='qr'?o.size:s.k==='card'?o.w:s.k==='ov'||s.k==='icon'?o.s:(o.ns||100)};drag=null}return}
   var h=hitAt(toCv(e));if(h&&h.k==='zone'){var pz=P();pz.sel={k:'zone',id:h.id};zoneTap=h.id;var LZ=S.curLay(),zd=LZ&&LZ.zones[h.id];if(zd&&zd.pip&&zd.m){var pt0=toCv(e);drag={k:'pipz',id:h.id,sx:pt0.x,sy:pt0.y,ox:zd.x,oy:zd.y,moved:false}}if(S.curScene()){if(tool!=='clip')openTool('clip');else buildPanel()}else if(tool!=='lay')openTool('lay');else buildPanel();S.draw();return}
-  if(h){var p=P();p.sel={k:h.k,id:h.id};var o2=selObj(),pt=toCv(e);drag={k:h.k,sx:pt.x,sy:pt.y,ox:o2.x,oy:o2.y,ny:o2.ny==null?100:o2.ny,hb:h.b,moved:false};if(tool!==h.k&&(tool||h.k)){openTool(h.k==='fgm'?'text':h.k==='num'?'nums':h.k==='icon'?'icons':(h.k==='label'||h.k==='qr'||h.k==='card')?'mark':h.k)}else buildPanel();S.draw()}});
+  if(h){var p=P();p.sel={k:h.k,id:h.id};var o2=selObj(),pt=toCv(e);drag={k:h.k,sx:pt.x,sy:pt.y,ox:o2.x,oy:o2.y,ny:o2.ny==null?100:o2.ny,hb:h.b,moved:false};if(tool!==h.k&&(tool||h.k)){openTool(h.k==='num'?'nums':h.k==='icon'?'icons':(h.k==='label'||h.k==='qr'||h.k==='card')?'mark':h.k)}else buildPanel();S.draw()}});
 pvw.addEventListener('pointermove',function(e){if(!ptr[e.pointerId])return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};
   if(pinch){var ids=Object.keys(ptr);if(ids.length<2)return;var a=ptr[ids[0]],b=ptr[ids[1]],sc=Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,o=selObj();if(!o)return;
     if(pinch.k==='text')o.size=clamp(Math.round(pinch.base*sc),30,220);else if(pinch.k==='label'||pinch.k==='qr')o.size=clamp(Math.round(pinch.base*sc),50,200);else if(pinch.k==='zone')o.w=clamp(pinch.base*sc/100,.12,.95);else if(pinch.k==='card')o.w=clamp(Math.round(pinch.base*sc),40,96);else if(pinch.k==='ov')o.s=clamp(Math.round(pinch.base*sc),10,100);else if(pinch.k==='icon')o.s=clamp(Math.round(pinch.base*sc),3,80);else o.ns=clamp(Math.round(pinch.base*sc),50,160);S.draw();return}
